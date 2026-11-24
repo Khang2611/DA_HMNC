@@ -27,9 +27,14 @@ public class AccountService {
         this.bankingMapper = bankingMapper;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<AccountResponse> getAccountsByUserId(UUID userId) {
-        return accountRepository.findByUserId(userId).stream()
+        List<Account> accounts = accountRepository.findByUserId(userId);
+        if (accounts.isEmpty()) {
+            Account defaultAcc = createDefaultAccount(userId);
+            accounts = List.of(defaultAcc);
+        }
+        return accounts.stream()
                 .map(bankingMapper::toAccountResponse)
                 .toList();
     }

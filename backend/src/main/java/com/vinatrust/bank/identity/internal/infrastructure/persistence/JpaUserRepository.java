@@ -30,10 +30,12 @@ public interface JpaUserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByRole(Role role);
 
+    Page<User> findByRole(Role role, Pageable pageable);
+
     @Query("SELECT u FROM User u WHERE " +
            "(:role IS NULL OR u.role = :role) AND " +
-           "(:keyword IS NULL OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-           "OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-           "OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')))")
-    Page<User> findUsersFiltered(@Param("role") Role role, @Param("keyword") String keyword, Pageable pageable);
+           "(LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(u.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+    Page<User> searchUsers(@Param("role") Role role, @Param("keyword") String keyword, Pageable pageable);
 }
