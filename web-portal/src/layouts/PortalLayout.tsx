@@ -97,7 +97,7 @@ export const PortalLayout: React.FC = () => {
             </div>
           </div>
           <div>
-            <h1 className="font-bold text-white text-base leading-none">VinaTrust</h1>
+            <h1 className="font-bold text-white text-base leading-none">7Bank</h1>
             <span className="text-[10px] text-brand-light/50 tracking-wider uppercase font-semibold">
               Bank Portal
             </span>
@@ -177,7 +177,7 @@ export const PortalLayout: React.FC = () => {
         {/* Topbar */}
         <header className="h-16 bg-brand-surfaceL1/60 backdrop-blur-md border-b border-brand-borderSubtle px-6 flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-2 text-xs text-brand-light/60">
-            <span>VinaTrust</span>
+            <span>7Bank</span>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-white font-medium capitalize">
               {location.pathname.split('/').filter(Boolean).pop()?.replace('-', ' ') || 'Dashboard'}

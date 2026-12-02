@@ -14,7 +14,7 @@ export const ChatbotWidget: React.FC = () => {
     {
       id: '1',
       sender: 'bot',
-      text: 'Xin chào quý khách! Tôi là Trợ lý AI VinaTrust Bank. Tôi có thể hỗ trợ quý khách tra cứu số dư, hướng dẫn chuyển tiền, mở thẻ hoặc kết nối chuyên viên hỗ trợ 24/7.',
+      text: 'Xin chào quý khách! Tôi là Trợ lý AI 7Bank. Tôi có thể hỗ trợ quý khách tra cứu số dư, hướng dẫn chuyển tiền, mở thẻ hoặc kết nối chuyên viên hỗ trợ 24/7.',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -57,7 +57,7 @@ export const ChatbotWidget: React.FC = () => {
           <div className="w-6 h-6 rounded-full bg-brand-dark/20 flex items-center justify-center">
             <Sparkles className="w-3.5 h-3.5 text-brand-dark" />
           </div>
-          <span className="text-xs tracking-wide">Trợ lý AI VinaTrust</span>
+          <span className="text-xs tracking-wide">Trợ lý AI 7Bank</span>
           <span className="w-2 h-2 rounded-full bg-emerald-700 animate-ping" />
         </button>
       )}
@@ -75,7 +75,7 @@ export const ChatbotWidget: React.FC = () => {
               </div>
               <div>
                 <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                  Trợ lý AI VinaTrust Bank
+                  Trợ lý AI 7Bank
                   <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 font-semibold">
                     Online
                   </span>

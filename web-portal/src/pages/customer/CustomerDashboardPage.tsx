@@ -44,7 +44,7 @@ export const CustomerDashboardPage: React.FC = () => {
   // Transfer Form State
   const [transferForm, setTransferForm] = useState({
     toAccountNumber: '',
-    toBankCode: 'VINATRUST',
+    toBankCode: '7BANK',
     amount: '',
     description: '',
   });
@@ -124,7 +124,7 @@ export const CustomerDashboardPage: React.FC = () => {
         toAccountNumber: transferForm.toAccountNumber.trim(),
         toBankCode: transferForm.toBankCode,
         amount: numAmount,
-        transferChannel: transferForm.toBankCode === 'VINATRUST' ? 'INTERNAL' : 'NAPAS_247',
+        transferChannel: transferForm.toBankCode === '7BANK' ? 'INTERNAL' : 'NAPAS_247',
         authMethod: 'OTP',
         description: transferForm.description.trim() || `Chuyển tiền từ ${activeAccount.accountNumber}`,
       });
@@ -135,7 +135,7 @@ export const CustomerDashboardPage: React.FC = () => {
           type: 'success',
         });
         setIsTransferOpen(false);
-        setTransferForm({ toAccountNumber: '', toBankCode: 'VINATRUST', amount: '', description: '' });
+        setTransferForm({ toAccountNumber: '', toBankCode: '7BANK', amount: '', description: '' });
         loadBankingData();
       }
     } catch (err: unknown) {
@@ -286,7 +286,7 @@ export const CustomerDashboardPage: React.FC = () => {
               Xin chào, {user?.fullName || user?.username}!
             </h2>
             <p className="text-xs text-brand-light/60 mt-1">
-              Dữ liệu tài khoản kết nối thời gian thực với hệ thống VinaTrust Core Banking.
+              Dữ liệu tài khoản kết nối thời gian thực với hệ thống 7Bank Core Banking.
             </p>
           </div>
 
@@ -367,7 +367,7 @@ export const CustomerDashboardPage: React.FC = () => {
         <div className="glass-card rounded-2xl p-5 border border-brand-borderMauve/40">
           <div className="flex items-center justify-between mb-3 text-xs text-brand-light/70">
             <span className="flex items-center gap-1.5 font-medium">
-              <CreditCard className="w-4 h-4 text-brand-secondary" /> Thẻ ngân hàng VinaTrust
+              <CreditCard className="w-4 h-4 text-brand-secondary" /> Thẻ ngân hàng 7Bank
             </span>
             <button
               onClick={() => setIsIssueCardOpen(true)}
@@ -575,7 +575,7 @@ export const CustomerDashboardPage: React.FC = () => {
                   onChange={(e) => setTransferForm({ ...transferForm, toBankCode: e.target.value })}
                   className="glass-input w-full px-3 py-2 rounded-xl"
                 >
-                  <option value="VINATRUST">VinaTrust Bank (Nội bộ - Miễn phí)</option>
+                  <option value="7BANK">7Bank (Nội bộ - Miễn phí)</option>
                   <option value="VCB">Vietcombank</option>
                   <option value="TCB">Techcombank</option>
                   <option value="MB">MBBank</option>
@@ -707,7 +707,7 @@ export const CustomerDashboardPage: React.FC = () => {
             </button>
 
             <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-brand-secondary" /> Phát hành Thẻ VinaTrust mới
+              <CreditCard className="w-4 h-4 text-brand-secondary" /> Phát hành Thẻ 7Bank mới
             </h3>
             <p className="text-xs text-brand-light/60 mb-4">
               Thẻ ảo sẽ được liên kết với tài khoản thanh toán của bạn

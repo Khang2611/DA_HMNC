@@ -92,7 +92,7 @@ export const RegisterPage: React.FC = () => {
               <Shield className="w-7 h-7 text-brand-secondary" />
             </div>
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-white">Đăng ký Tài khoản VinaTrust</h1>
+          <h1 className="text-xl font-bold tracking-tight text-white">Đăng ký Tài khoản 7Bank</h1>
           <p className="text-xs text-brand-light/60 mt-1">Trở thành khách hàng và trải nghiệm dịch vụ ngân hàng số</p>
         </div>
 

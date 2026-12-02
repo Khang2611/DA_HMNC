@@ -104,7 +104,7 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white flex items-center justify-center gap-2">
-            VinaTrust Bank
+            7Bank
             <span className="text-xs px-2 py-0.5 rounded-full bg-brand-secondary/20 text-brand-secondary border border-brand-secondary/30">
               Web Portal
             </span>
