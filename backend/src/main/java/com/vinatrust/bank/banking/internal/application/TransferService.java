@@ -30,8 +30,8 @@ import java.util.UUID;
 @Service
 public class TransferService {
 
-    public static final String VINATRUST_BANK_CODE = "VINATRUST";
-    public static final String VINATRUST_BIN = "970403";
+    public static final String BANK_CODE = "7BANK";
+    public static final String BANK_BIN = "970403";
 
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
@@ -96,13 +96,13 @@ public class TransferService {
         accountRepository.save(sourceAccount);
 
         // 6. If Internal Transfer, credit destination account with Pessimistic Write Lock
-        boolean isInternal = VINATRUST_BANK_CODE.equalsIgnoreCase(request.toBankCode()) ||
-                VINATRUST_BIN.equalsIgnoreCase(request.toBankCode());
+        boolean isInternal = BANK_CODE.equalsIgnoreCase(request.toBankCode()) ||
+                BANK_BIN.equalsIgnoreCase(request.toBankCode());
 
         if (isInternal) {
             Account destAccount = accountRepository.findByAccountNumberForUpdate(request.toAccountNumber())
                     .orElseThrow(() -> new ResourceNotFoundException(
-                            "Không tìm thấy tài khoản người nhận '" + request.toAccountNumber() + "' tại VinaTrust Bank"));
+                            "Không tìm thấy tài khoản người nhận '" + request.toAccountNumber() + "' tại 7Bank"));
 
             if (destAccount.getId().equals(sourceAccount.getId())) {
                 throw new BusinessRuleException("Tài khoản nhận không được trùng với tài khoản chuyển");

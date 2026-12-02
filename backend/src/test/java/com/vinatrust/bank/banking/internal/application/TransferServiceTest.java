@@ -102,7 +102,7 @@ class TransferServiceTest {
         TransferRequest request = new TransferRequest(
                 sourceAccountId,
                 "9876543210",
-                "VINATRUST",
+                "7BANK",
                 new BigDecimal("5000000.0000"),
                 "INTERNAL",
                 "PIN",

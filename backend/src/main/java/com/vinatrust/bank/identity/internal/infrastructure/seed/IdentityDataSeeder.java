@@ -27,10 +27,10 @@ public class IdentityDataSeeder implements CommandLineRunner {
     @Value("${app.seed.admin.username:admin}")
     private String adminUsername;
 
-    @Value("${app.seed.admin.password:VinaTrustAdmin@2026}")
+    @Value("${app.seed.admin.password:7BankAdmin@2026}")
     private String adminPassword;
 
-    @Value("${app.seed.admin.email:admin@vinatrust.vn}")
+    @Value("${app.seed.admin.email:admin@7bank.vn}")
     private String adminEmail;
 
     @Value("${app.seed.admin.phone:0900000001}")

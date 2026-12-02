@@ -33,8 +33,8 @@ class IdentityDataSeederTest {
     void setUp() {
         seeder = new IdentityDataSeeder(userRepository, passwordEncoder);
         ReflectionTestUtils.setField(seeder, "adminUsername", "admin");
-        ReflectionTestUtils.setField(seeder, "adminPassword", "VinaTrustAdmin@2026");
-        ReflectionTestUtils.setField(seeder, "adminEmail", "admin@vinatrust.vn");
+        ReflectionTestUtils.setField(seeder, "adminPassword", "7BankAdmin@2026");
+        ReflectionTestUtils.setField(seeder, "adminEmail", "admin@7bank.vn");
         ReflectionTestUtils.setField(seeder, "adminPhone", "0900000001");
     }
 
@@ -43,7 +43,7 @@ class IdentityDataSeederTest {
     void run_WhenNoAdminExists_ShouldSeedSingleAdmin() {
         when(userRepository.existsByRole(Role.ADMIN)).thenReturn(false);
         when(userRepository.existsByUsername("admin")).thenReturn(false);
-        when(passwordEncoder.encode("VinaTrustAdmin@2026")).thenReturn("hashedAdminPass");
+        when(passwordEncoder.encode("7BankAdmin@2026")).thenReturn("hashedAdminPass");
 
         seeder.run();
 
@@ -52,7 +52,7 @@ class IdentityDataSeederTest {
 
         User seededAdmin = userCaptor.getValue();
         assertThat(seededAdmin.getUsername()).isEqualTo("admin");
-        assertThat(seededAdmin.getEmail()).isEqualTo("admin@vinatrust.vn");
+        assertThat(seededAdmin.getEmail()).isEqualTo("admin@7bank.vn");
         assertThat(seededAdmin.getPhone()).isEqualTo("0900000001");
         assertThat(seededAdmin.getRole()).isEqualTo(Role.ADMIN);
         assertThat(seededAdmin.getStatus()).isEqualTo(com.vinatrust.bank.identity.internal.domain.UserStatus.ACTIVE);

@@ -22,7 +22,7 @@ public class SmtpEmailSender implements EmailSender {
 
     public SmtpEmailSender(
             JavaMailSender mailSender,
-            @Value("${app.mail.from:no-reply@vinatrust.vn}") String fromEmail
+            @Value("${app.mail.from:no-reply@7bank.vn}") String fromEmail
     ) {
         this.mailSender = mailSender;
         this.fromEmail = fromEmail;
@@ -40,7 +40,7 @@ public class SmtpEmailSender implements EmailSender {
 
             helper.setFrom(fromEmail);
             helper.setTo(toEmail);
-            helper.setSubject("[VinaTrust Bank] Mã OTP xác thực kích hoạt tài khoản");
+            helper.setSubject("[7Bank] Mã OTP xác thực kích hoạt tài khoản");
 
             String htmlBody = buildHtmlOtpTemplate(fullName, otpCode, expirationMinutes);
             helper.setText(htmlBody, true);
@@ -72,22 +72,22 @@ public class SmtpEmailSender implements EmailSender {
             </head>
             <body>
                 <div class="card">
-                    <div class="logo">VinaTrust Bank</div>
+                    <div class="logo">7Bank</div>
                     <div class="title">Xác thực kích hoạt tài khoản</div>
                     <div class="content">
                         Xin chào <strong>%s</strong>,<br><br>
-                        Cảm ơn bạn đã đăng ký dịch vụ Ngân hàng số VinaTrust Bank. Để hoàn tất kích hoạt tài khoản và mở tài khoản thanh toán mặc định, vui lòng nhập mã OTP dưới đây:
+                        Cảm ơn bạn đã đăng ký dịch vụ Ngân hàng số 7Bank. Để hoàn tất kích hoạt tài khoản và mở tài khoản thanh toán mặc định, vui lòng nhập mã OTP dưới đây:
                     </div>
                     <div class="otp-box">
                         <div class="otp-code">%s</div>
                     </div>
                     <div class="notice">
                         * Mã xác thực có hiệu lực trong vòng <strong>%d phút</strong>.<br>
-                        * Tuyệt đối không chia sẻ mã này với bất kỳ ai (kể cả nhân viên VinaTrust Bank) để bảo mật tài khoản.
+                        * Tuyệt đối không chia sẻ mã này với bất kỳ ai (kể cả nhân viên 7Bank) để bảo mật tài khoản.
                     </div>
                     <div class="footer">
-                        Email này được gửi tự động từ hệ thống VinaTrust Bank.<br>
-                        © 2026 VinaTrust Bank. Tất cả các quyền được bảo lưu.
+                        Email này được gửi tự động từ hệ thống 7Bank.<br>
+                        © 2026 7Bank. Tất cả các quyền được bảo lưu.
                     </div>
                 </div>
             </body>
