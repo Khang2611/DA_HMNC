@@ -5,7 +5,7 @@ server:
 
 spring:
   application:
-    name: vinatrust-bank-backend
+    name: 7bank-backend
 
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/vinatrust_bank}
@@ -50,7 +50,7 @@ spring:
 # Application Configurations
 app:
   mail:
-    from: ${MAIL_FROM:no-reply@vinatrust.vn}
+    from: ${MAIL_FROM:no-reply@7bank.vn}
 
   verification:
     otp-expiration-minutes: 15
@@ -60,8 +60,8 @@ app:
   seed:
     admin:
       username: ${ADMIN_USERNAME:admin}
-      password: ${ADMIN_PASSWORD:VinaTrustAdmin@2026}
-      email: ${ADMIN_EMAIL:admin@vinatrust.vn}
+      password: ${ADMIN_PASSWORD:7BankAdmin@2026}
+      email: ${ADMIN_EMAIL:admin@7bank.vn}
       phone: ${ADMIN_PHONE:0900000001}
 
   security:

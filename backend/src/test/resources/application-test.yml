@@ -14,7 +14,7 @@ spring:
 
 app:
   mail:
-    from: no-reply@vinatrust.vn
+    from: no-reply@7bank.vn
   verification:
     otp-expiration-minutes: 15
     max-attempts: 5

@@ -1,8 +1,8 @@
-{
+﻿{
   "info": {
-    "_postman_id": "b3e0c091-8888-4f51-b0e2-vinatrust-bank-v2",
-    "name": "VinaTrust Bank - Complete API Suite (Modular Monolith)",
-    "description": "Bộ sưu tập Postman hoàn chỉnh cho hệ thống Ngân hàng số VinaTrust Bank.\nBao gồm đầy đủ các module:\n1. Auth & Identity (Đăng ký, Đăng nhập, Profile, Refresh Token, Đăng xuất)\n2. Admin Management (Lấy danh sách người dùng, lọc/tìm kiếm, phân quyền & gán đội chuyên trách, thu hồi phiên)\n3. Banking - Accounts (Danh sách tài khoản, chi tiết tài khoản)\n4. Banking - Money Transfers (Chuyển tiền nội bộ, Napas 247 liên ngân hàng, Lịch sử giao dịch)\n5. Banking - Cards (Phát hành thẻ ảo/vật lý, Khóa/Mở khóa thẻ, Báo mất thẻ vĩnh viễn)\n6. Banking - Savings (Mở sổ tiết kiệm kỳ hạn, Tất toán sổ)\n7. Banking - Loans (Nộp hồ sơ vay tiêu dùng, thế chấp, xem danh sách khoản vay)\n\nToàn bộ script test tự động trích xuất token (accessToken, adminAccessToken) và ID các thực thể để gọi liên hoàn không cần copy-paste thủ công.",
+    "_postman_id": "b3e0c091-8888-4f51-b0e2-7BANK-bank-v2",
+    "name": "7Bank - Complete API Suite (Modular Monolith)",
+    "description": "Bộ sưu tập Postman hoàn chỉnh cho hệ thống Ngân hàng số 7Bank.\nBao gồm đầy đủ các module:\n1. Auth & Identity (Đăng ký, Đăng nhập, Profile, Refresh Token, Đăng xuất)\n2. Admin Management (Lấy danh sách người dùng, lọc/tìm kiếm, phân quyền & gán đội chuyên trách, thu hồi phiên)\n3. Banking - Accounts (Danh sách tài khoản, chi tiết tài khoản)\n4. Banking - Money Transfers (Chuyển tiền nội bộ, Napas 247 liên ngân hàng, Lịch sử giao dịch)\n5. Banking - Cards (Phát hành thẻ ảo/vật lý, Khóa/Mở khóa thẻ, Báo mất thẻ vĩnh viễn)\n6. Banking - Savings (Mở sổ tiết kiệm kỳ hạn, Tất toán sổ)\n7. Banking - Loans (Nộp hồ sơ vay tiêu dùng, thế chấp, xem danh sách khoản vay)\n\nToàn bộ script test tự động trích xuất token (accessToken, adminAccessToken) và ID các thực thể để gọi liên hoàn không cần copy-paste thủ công.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -96,7 +96,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"customer_{{$randomInt}}\",\n  \"password\": \"VinaTrust@2026\",\n  \"fullName\": \"Nguyễn Văn Khang\",\n  \"email\": \"khang_{{$randomInt}}@vinatrust.vn\",\n  \"phone\": \"0987654321\"\n}"
+              "raw": "{\n  \"username\": \"customer_{{$randomInt}}\",\n  \"password\": \"7BANK@2026\",\n  \"fullName\": \"Nguyễn Văn Khang\",\n  \"email\": \"khang_{{$randomInt}}@7BANK.vn\",\n  \"phone\": \"0987654321\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/register",
@@ -233,7 +233,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"VinaTrustAdmin@2026\"\n}"
+              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"7BankAdmin@2026\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
@@ -283,7 +283,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"VinaTrustAdmin@2026\"\n}"
+              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"7BankAdmin@2026\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
@@ -831,7 +831,7 @@
       "description": "Chuyển tiền nội bộ, liên ngân hàng Napas và tra cứu lịch sử giao dịch",
       "item": [
         {
-          "name": "4.1 Chuyển tiền nội bộ VinaTrust Bank",
+          "name": "4.1 Chuyển tiền nội bộ 7Bank",
           "event": [
             {
               "listen": "test",
@@ -859,7 +859,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fromAccountId\": \"{{primaryAccountId}}\",\n  \"toAccountNumber\": \"1000888999\",\n  \"toBankCode\": \"VINATRUST\",\n  \"amount\": 50000.0000,\n  \"transferChannel\": \"INTERNAL\",\n  \"authMethod\": \"SMART_OTP\",\n  \"description\": \"Chuyen tien an trua\"\n}"
+              "raw": "{\n  \"fromAccountId\": \"{{primaryAccountId}}\",\n  \"toAccountNumber\": \"1000888999\",\n  \"toBankCode\": \"7BANK\",\n  \"amount\": 50000.0000,\n  \"transferChannel\": \"INTERNAL\",\n  \"authMethod\": \"SMART_OTP\",\n  \"description\": \"Chuyen tien an trua\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/banking/transfers",
@@ -873,7 +873,7 @@
                 "transfers"
               ]
             },
-            "description": "Chuyển khoản nội bộ giữa các tài khoản trong hệ thống VinaTrust Bank."
+            "description": "Chuyển khoản nội bộ giữa các tài khoản trong hệ thống 7Bank."
           }
         },
         {

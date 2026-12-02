@@ -21,10 +21,10 @@ export const AboutAppView: React.FC = () => {
       {/* ── App Brand Header ── */}
       <View style={styles.brandCard}>
         <View style={styles.logoCircle}>
-          <Text style={styles.logoLetter}>M</Text>
+          <Text style={styles.logoLetter}>7</Text>
         </View>
 
-        <Text style={styles.appName}>Mauve Banking</Text>
+        <Text style={styles.appName}>7Bank</Text>
         <Text style={styles.appTagline}>Trải nghiệm Ngân hàng số Tối giản & Tinh tế</Text>
 
         <View style={styles.versionBadge}>
@@ -116,7 +116,7 @@ export const AboutAppView: React.FC = () => {
           <View style={styles.noticeContent}>
             <Text style={styles.noticeTitle}>Tuyên bố miễn trừ trách nhiệm</Text>
             <Text style={styles.noticeText}>
-              Mauve Banking là ứng dụng di động mô phỏng giao dịch ngân hàng cá nhân dành cho mục đích nghiên cứu, phát triển và trình diễn công nghệ. Ứng dụng không kết nối đến hệ thống ngân hàng thực và không xử lý tiền tệ thực tế.
+              7Bank là ứng dụng di động mô phỏng giao dịch ngân hàng cá nhân dành cho mục đích nghiên cứu, phát triển và trình diễn công nghệ. Ứng dụng không kết nối đến hệ thống ngân hàng thực và không xử lý tiền tệ thực tế.
             </Text>
           </View>
         </View>
