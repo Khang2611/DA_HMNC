@@ -154,7 +154,7 @@ export const TransferMoneyScreen: React.FC<TransferMoneyScreenProps> = ({
   const [isLookingUpName, setIsLookingUpName] = useState(false);
   const [amountInput, setAmountInput] = useState('');
   const [rawAmount, setRawAmount] = useState(0);
-  const [description, setDescription] = useState('Quy Nguyen chuyen tien');
+  const [description, setDescription] = useState('Test chuyen tien');
 
   // Modals for selection
   const [isBankPickerOpen, setIsBankPickerOpen] = useState(false);
@@ -351,7 +351,7 @@ Cảm ơn quý khách đã sử dụng dịch vụ của Mauve Banking.`,
     setRecipientName('');
     setAmountInput('');
     setRawAmount(0);
-    setDescription('Quy Nguyen chuyen tien');
+    setDescription('Test chuyen tien');
     setCompletedTransfer(null);
   };
 

@@ -21,7 +21,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/banking/cards")
-@PreAuthorize("isAuthenticated()")
+@PreAuthorize("hasRole('CUSTOMER')")
 public class CardController {
 
     private final CardService cardService;

@@ -4,6 +4,7 @@ public enum Role {
     CUSTOMER,
     AGENT,
     TEAM_LEAD,
-    ADMIN
+    ADMIN,
+    AI_AGENT
 }
 

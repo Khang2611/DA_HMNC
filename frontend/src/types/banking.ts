@@ -116,6 +116,15 @@ export interface ChatMessage {
   text: string;
   timestamp: string;
   suggestedActions?: string[];
+  aiTransparencyLabel?: string;
+  citations?: string[];
+  route?: 'A' | 'B' | 'C' | 'BLOCKED';
+  selfServiceSteps?: string[];
+  deepLinkScreen?: string;
+  ticketCode?: string;
+  slaResolveDeadline?: string;
+  backendMessageId?: string;
+  confirmed?: boolean;
   financialCard?: {
     type: 'spending_summary' | 'transfer_preview' | 'balance_alert';
     title: string;

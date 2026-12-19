@@ -11,6 +11,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiRequest, REFRESH_TOKEN_STORAGE_KEY } from './apiClient';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Storage Keys
@@ -179,31 +180,51 @@ export async function loginWithPassword(
   phoneOrEmail: string,
   password: string,
 ): Promise<AuthResult> {
-  await _delay(900);
+  // 1. Try real Spring Boot JWT login first
+  try {
+    const authData = await apiRequest<{
+      accessToken: string;
+      refreshToken: string;
+    }>(
+      '/api/v1/auth/login',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          identifier: phoneOrEmail.replace(/\s+/g, ''),
+          password,
+        }),
+      },
+      false,
+    );
 
+    await AsyncStorage.multiSet([
+      [KEYS.SESSION_STATE, 'authenticated'],
+      [KEYS.AUTH_TOKEN, authData.accessToken],
+      [REFRESH_TOKEN_STORAGE_KEY, authData.refreshToken],
+      [KEYS.HAS_ACCOUNT, 'true'],
+    ]);
+    return { success: true };
+  } catch (err) {
+    // If backend returned an explicit auth error (not a network unreachable error), surface it
+    const msg = err instanceof Error ? err.message : '';
+    if (msg && !msg.toLowerCase().includes('network') && !msg.toLowerCase().includes('failed to fetch')) {
+      return { success: false, error: msg };
+    }
+  }
+
+  // 2. Fallback to offline demo credentials only when backend is unreachable
+  await _delay(500);
   const hasAccount = await hasRegisteredAccount();
-
-  // Demo login — always works with the demo credentials
   const isDemoLogin =
     (phoneOrEmail === '0901234567' || phoneOrEmail === '0901 234 567' ||
      phoneOrEmail === 'quy.nguyen@mauvebank.vn') &&
     password === MOCK_VALID_PASSWORD;
 
   if (!hasAccount && !isDemoLogin) {
-    return { success: false, error: 'Số điện thoại hoặc email chưa được đăng ký.' };
+    return { success: false, error: 'Không thể kết nối máy chủ đăng nhập.' };
   }
-
   if (password.length < 8) {
     return { success: false, error: 'Mật khẩu không đúng. Vui lòng thử lại.' };
-  }
-
-  // For demo: accept any password ≥ 8 chars if account is registered,
-  // or the fixed demo password
-  if (!isDemoLogin && password !== MOCK_VALID_PASSWORD) {
-    // Allow any ≥ 8 char password for accounts registered in this session
-    if (password.length < 8) {
-      return { success: false, error: 'Mật khẩu không đúng. Vui lòng thử lại.' };
-    }
   }
 
   await AsyncStorage.multiSet([

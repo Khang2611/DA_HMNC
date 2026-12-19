@@ -1,0 +1,466 @@
+openapi: 3.1.0
+info:
+  title: VinaTrust Bank AI Helpdesk Service API
+  version: 1.0.0
+  description: >
+    Stateless internal AI Engine contract for VinaTrust Bank Helpdesk (Stages S1-S5 & UC-09).
+    Strictly isolated from Core Banking; receives raw text only in-memory at /v1/triage to mask PII
+    and returns pii_map for encrypted storage in Spring Boot.
+
+servers:
+  - url: http://ai-service:8000
+    description: Internal Docker network
+  - url: http://localhost:8000
+    description: Local development
+
+security:
+  - InternalApiKeyAuth: []
+
+paths:
+  /v1/triage:
+    post:
+      operationId: triageMessage
+      summary: S1 Guardrail & PII Masking + S2 Multi-head Triage + S3 Decision Gate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriageRequest'
+      responses:
+        '200':
+          description: Triage and guardrail result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriageResponse'
+
+  /v1/answer:
+    post:
+      operationId: generateAnswer
+      summary: S4-A Hybrid RAG + Numeric Fact-Checker or S4-B Self-Service Guidance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerRequest'
+      responses:
+        '200':
+          description: Auto-generated response or fallback signal to Group C
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerResponse'
+
+  /v1/handover:
+    post:
+      operationId: buildHandoverPackage
+      summary: S5 Group C Handover Package (Triage Card, Top-3 Similar Tickets, Draft Reply)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverRequest'
+      responses:
+        '200':
+          description: Complete handover package for human agent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverResponse'
+
+  /v1/kb/reindex:
+    post:
+      operationId: reindexKnowledgeBase
+      summary: UC-09 Re-index BM25 and Dense Vector indices after KB update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KbReindexRequest'
+      responses:
+        '200':
+          description: Reindex result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KbReindexResponse'
+
+components:
+  securitySchemes:
+    InternalApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-Internal-Api-Key
+
+  schemas:
+    ActionGroup:
+      type: string
+      enum: [A, B, C]
+
+    TicketPriority:
+      type: string
+      enum: [P1, P2, P3, P4, NONE]
+
+    RouteDecision:
+      type: string
+      enum: [A, B, C, BLOCKED]
+
+    SupportTeam:
+      type: string
+      enum:
+        - EMERGENCY_FRAUD
+        - TRANSFER_DISPUTE_247
+        - CARD_POS
+        - PAYMENT_ACCOUNT
+        - DIGITAL_BANKING_TECH
+        - GENERAL_ADVISORY_OOD
+
+    HelpdeskIntent:
+      type: string
+      enum:
+        - app_technical_error
+        - card_issuance_info
+        - debited_not_received
+        - dispute_policy_info
+        - fee_inquiry
+        - interest_rate_inquiry
+        - loan_product_info
+        - lost_stolen_card
+        - otp_phishing_scam
+        - out_of_domain
+        - self_change_limit
+        - self_check_balance_stmt
+        - self_lock_unlock_card
+        - self_reset_pin_pass
+        - self_update_kyc
+        - transfer_limit_info
+        - unauthorized_transaction
+        - wrong_transfer
+
+    RiskFlag:
+      type: string
+      enum:
+        - account_takeover
+        - lost_card
+        - otp_leak
+        - phishing
+        - scam
+        - unauthorized_tx
+
+    ChatTurn:
+      type: object
+      required: [role, masked_content]
+      properties:
+        role:
+          type: string
+          enum: [customer, assistant, agent]
+        masked_content:
+          type: string
+
+    ExtractedEntity:
+      type: object
+      required: [type, raw]
+      properties:
+        type:
+          type: string
+          description: e.g., AMOUNT, CHANNEL, CARD_TYPE, TIME
+        raw:
+          type: string
+        start:
+          type: integer
+          nullable: true
+        end:
+          type: integer
+          nullable: true
+        value_norm:
+          type: string
+          nullable: true
+
+    TriageRequest:
+      type: object
+      required: [session_id, text]
+      properties:
+        session_id:
+          type: string
+        text:
+          type: string
+          description: Raw customer text (masked in-memory, never logged or persisted by AI service)
+        masked_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatTurn'
+          default: []
+
+    TriageResponse:
+      type: object
+      required:
+        - session_id
+        - masked_text
+        - pii_map
+        - entities
+        - intent
+        - action_group
+        - priority
+        - assigned_team
+        - risk_flags
+        - hard_rule_triggered
+        - confidence
+        - route
+      properties:
+        session_id:
+          type: string
+        masked_text:
+          type: string
+        pii_map:
+          type: object
+          additionalProperties:
+            type: string
+          description: Mapping of placeholder token (e.g. [PHONE_1]) to original value for Spring encrypted storage
+        entities:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExtractedEntity'
+        intent:
+          $ref: '#/components/schemas/HelpdeskIntent'
+        secondary_intent:
+          allOf:
+            - $ref: '#/components/schemas/HelpdeskIntent'
+          nullable: true
+        action_group:
+          $ref: '#/components/schemas/ActionGroup'
+        priority:
+          $ref: '#/components/schemas/TicketPriority'
+        assigned_team:
+          $ref: '#/components/schemas/SupportTeam'
+        risk_flags:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiskFlag'
+        hard_rule_triggered:
+          type: boolean
+        confidence:
+          type: number
+          format: float
+          minimum: 0.0
+          maximum: 1.0
+        route:
+          $ref: '#/components/schemas/RouteDecision'
+        block_reason:
+          type: string
+          nullable: true
+        missing_info:
+          type: array
+          items:
+            type: string
+          default: []
+
+    AnswerRequest:
+      type: object
+      required: [session_id, masked_text, intent, action_group]
+      properties:
+        session_id:
+          type: string
+        masked_text:
+          type: string
+        intent:
+          $ref: '#/components/schemas/HelpdeskIntent'
+        action_group:
+          type: string
+          enum: [A, B]
+        masked_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatTurn'
+          default: []
+
+    UsedNumber:
+      type: object
+      required: [raw, value]
+      properties:
+        raw:
+          type: string
+        value:
+          type: string
+        unit:
+          type: string
+          nullable: true
+
+    AnswerResponse:
+      type: object
+      required:
+        - session_id
+        - answer
+        - ai_transparency_label
+        - citations
+        - used_numbers
+        - fact_check_passed
+        - fallback_to_c
+      properties:
+        session_id:
+          type: string
+        answer:
+          type: string
+        ai_transparency_label:
+          type: string
+          default: "Nội dung có AI hỗ trợ"
+        citations:
+          type: array
+          items:
+            type: string
+          description: List of KB doc_ids (e.g. KB_01)
+        used_numbers:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsedNumber'
+        fact_check_passed:
+          type: boolean
+        fallback_to_c:
+          type: boolean
+        fallback_reason:
+          type: string
+          nullable: true
+        self_service_steps:
+          type: array
+          items:
+            type: string
+          default: []
+        deep_link_screen:
+          type: string
+          nullable: true
+          description: Target screen in mobile app for Group B (e.g. CardManagementScreen)
+
+    HandoverRequest:
+      type: object
+      required: [session_id, masked_text, triage_result]
+      properties:
+        session_id:
+          type: string
+        masked_text:
+          type: string
+        triage_result:
+          $ref: '#/components/schemas/TriageResponse'
+        masked_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatTurn'
+          default: []
+
+    TriageCard:
+      type: object
+      required: [summary, intent, action_group, priority, assigned_team]
+      properties:
+        summary:
+          type: string
+        intent:
+          $ref: '#/components/schemas/HelpdeskIntent'
+        action_group:
+          $ref: '#/components/schemas/ActionGroup'
+        priority:
+          $ref: '#/components/schemas/TicketPriority'
+        assigned_team:
+          $ref: '#/components/schemas/SupportTeam'
+        risk_flags:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiskFlag'
+          default: []
+        entities:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExtractedEntity'
+          default: []
+        missing_info:
+          type: array
+          items:
+            type: string
+          default: []
+
+    SimilarTicketItem:
+      type: object
+      required: [ticket_id, intent, priority, customer_summary, resolution_steps, agent_response_masked, similarity_score]
+      properties:
+        ticket_id:
+          type: string
+        intent:
+          $ref: '#/components/schemas/HelpdeskIntent'
+        priority:
+          $ref: '#/components/schemas/TicketPriority'
+        customer_summary:
+          type: string
+        resolution_steps:
+          type: array
+          items:
+            type: string
+        agent_response_masked:
+          type: string
+        similarity_score:
+          type: number
+          format: float
+
+    HandoverResponse:
+      type: object
+      required: [session_id, triage_card, similar_tickets, draft_reply]
+      properties:
+        session_id:
+          type: string
+        triage_card:
+          $ref: '#/components/schemas/TriageCard'
+        similar_tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/SimilarTicketItem'
+          maxItems: 3
+        draft_reply:
+          type: string
+        safety_note:
+          type: string
+          nullable: true
+
+    KbDocumentInput:
+      type: object
+      required: [doc_id, title, content, action_group, key_numbers]
+      properties:
+        doc_id:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        action_group:
+          $ref: '#/components/schemas/ActionGroup'
+        key_numbers:
+          type: array
+          items:
+            type: string
+
+    KbReindexRequest:
+      type: object
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/KbDocumentInput'
+          nullable: true
+          description: Optional override list; if null, reloads from configured KB JSON source
+        force_rebuild:
+          type: boolean
+          default: true
+
+    KbReindexResponse:
+      type: object
+      required: [status, indexed_count]
+      properties:
+        status:
+          type: string
+        indexed_count:
+          type: integer
+        model_versions:
+          type: object
+          additionalProperties:
+            type: string
+          default: {}
+

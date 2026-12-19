@@ -1,0 +1,83 @@
+{
+  "hard_rules_all_692": {
+    "tp": 91,
+    "fp": 0,
+    "fn": 25,
+    "p1_precision": 1.0,
+    "p1_recall": 0.7845,
+    "ab_false_positives": 0,
+    "ab_fp_samples": []
+  },
+  "hard_rules_val_144": {
+    "tp": 27,
+    "fp": 0,
+    "fn": 5,
+    "p1_precision": 1.0,
+    "p1_recall": 0.8438,
+    "ab_false_positives": 0,
+    "ab_fp_samples": []
+  },
+  "ml_only_val": {
+    "n_samples": 144,
+    "n_groups": 36,
+    "action_group_macro_f1": {
+      "mean": 0.9256,
+      "ci95": [
+        0.8282,
+        0.9936
+      ]
+    },
+    "intent_macro_f1": {
+      "mean": 0.7094,
+      "ci95": [
+        0.5329,
+        0.834
+      ]
+    },
+    "p1_recall": 0.9688,
+    "c_to_b_misroute_rate": 0.0
+  },
+  "combined_val": {
+    "n_samples": 144,
+    "n_groups": 36,
+    "action_group_macro_f1": {
+      "mean": 0.9198,
+      "ci95": [
+        0.8201,
+        0.9883
+      ]
+    },
+    "intent_macro_f1": {
+      "mean": 0.7275,
+      "ci95": [
+        0.5422,
+        0.8502
+      ]
+    },
+    "p1_recall": 1.0,
+    "c_to_b_misroute_rate": 0.0,
+    "slice_accuracy": {
+      "boundary_case": {
+        "n": 16,
+        "group_accuracy": 0.625
+      },
+      "multi_intent": {
+        "n": 12,
+        "group_accuracy": 0.75
+      },
+      "no_accent": {
+        "n": 36,
+        "group_accuracy": 0.9167
+      },
+      "typo": {
+        "n": 36,
+        "group_accuracy": 0.9167
+      }
+    }
+  },
+  "no_kb_support_rejection": {
+    "total_no_kb_support": 16,
+    "routed_or_fallback_to_c": 16,
+    "rejection_rate": 1.0
+  }
+}

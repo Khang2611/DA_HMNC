@@ -44,13 +44,32 @@ services:
       JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-604800000}
       MAIL_HOST: ${MAIL_HOST:-mailpit}
       MAIL_PORT: ${MAIL_PORT:-1025}
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_INTERNAL_API_KEY: ${AI_INTERNAL_API_KEY:-vinatrust-internal-ai-dev-key}
     ports:
       - "${SERVER_PORT:-8080}:8080"
     networks:
       - vinatrust-network
 
   # ----------------------------------------------------------------------------
-  # 3. Mailpit (Mock SMTP Server & Web Inspection UI for Local Dev & Testing)
+  # 3. AI Helpdesk Service (Stateless Python FastAPI - No Core Banking DB access)
+  # ----------------------------------------------------------------------------
+  ai-service:
+    build:
+      context: ./AIService
+      dockerfile: Dockerfile
+    container_name: vinatrust-ai-service
+    restart: unless-stopped
+    environment:
+      AI_ENV: ${AI_ENV:-dev}
+      AI_INTERNAL_API_KEY: ${AI_INTERNAL_API_KEY:-vinatrust-internal-ai-dev-key}
+    expose:
+      - "8000"
+    networks:
+      - vinatrust-network
+
+  # ----------------------------------------------------------------------------
+  # 4. Mailpit (Mock SMTP Server & Web Inspection UI for Local Dev & Testing)
   # ----------------------------------------------------------------------------
   mailpit:
     image: axllent/mailpit:latest

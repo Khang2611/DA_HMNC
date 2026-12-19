@@ -242,6 +242,10 @@ public class AuthService {
         User user = userRepository.findByUsernameOrEmailOrPhone(identifier)
                 .orElseThrow(() -> new BadCredentialsException("Thông tin đăng nhập không chính xác"));
 
+        if (user.getRole() == Role.AI_AGENT) {
+            throw new BusinessRuleException("Tài khoản hệ thống AI_AGENT không hỗ trợ đăng nhập trực tiếp.");
+        }
+
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new BadCredentialsException("Thông tin đăng nhập không chính xác");
         }

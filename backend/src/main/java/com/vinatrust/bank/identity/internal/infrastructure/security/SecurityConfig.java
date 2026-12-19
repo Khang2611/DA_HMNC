@@ -50,6 +50,10 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/actuator/health"
                         ).permitAll()
+                        .requestMatchers("/api/v1/banking/**").hasRole("CUSTOMER")
+                        .requestMatchers("/api/v1/support/agent/**").hasAnyRole("AGENT", "TEAM_LEAD")
+                        .requestMatchers("/api/v1/support/lead/**").hasRole("TEAM_LEAD")
+                        .requestMatchers("/api/v1/support/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())
