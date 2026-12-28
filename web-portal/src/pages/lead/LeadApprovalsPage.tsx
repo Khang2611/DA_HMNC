@@ -20,6 +20,7 @@ export const LeadApprovalsPage: React.FC = () => {
   const [selectedDetail, setSelectedDetail] = useState<TicketDetailDto | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmittingDecision, setIsSubmittingDecision] = useState(false);
   const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   const loadApprovals = useCallback(async () => {
@@ -57,6 +58,8 @@ export const LeadApprovalsPage: React.FC = () => {
   };
 
   const handleApprove = async (ticketId: string) => {
+    if (isSubmittingDecision) return;
+    setIsSubmittingDecision(true);
     try {
       await supportApi.approveP1Ticket(ticketId, 'Trưởng nhóm phê duyệt P1');
       setToast({ text: 'Đã phê duyệt ca P1 thành công!', type: 'success' });
@@ -65,14 +68,18 @@ export const LeadApprovalsPage: React.FC = () => {
     } catch (err: unknown) {
       const msg = axios.isAxiosError(err) ? err.response?.data?.message || 'Phê duyệt thất bại.' : 'Phê duyệt thất bại.';
       setToast({ text: msg, type: 'error' });
+    } finally {
+      setIsSubmittingDecision(false);
     }
   };
 
   const handleReject = async (ticketId: string) => {
+    if (isSubmittingDecision) return;
     if (!rejectReason.trim()) {
       setToast({ text: 'Vui lòng nhập lý do từ chối.', type: 'error' });
       return;
     }
+    setIsSubmittingDecision(true);
     try {
       await supportApi.rejectP1Ticket(ticketId, rejectReason.trim(), 'Trả lại Agent sửa');
       setToast({ text: 'Đã từ chối và trả ca P1 về chuyên viên chỉnh sửa.', type: 'success' });
@@ -82,6 +89,8 @@ export const LeadApprovalsPage: React.FC = () => {
     } catch (err: unknown) {
       const msg = axios.isAxiosError(err) ? err.response?.data?.message || 'Từ chối thất bại.' : 'Từ chối thất bại.';
       setToast({ text: msg, type: 'error' });
+    } finally {
+      setIsSubmittingDecision(false);
     }
   };
 
@@ -213,16 +222,18 @@ export const LeadApprovalsPage: React.FC = () => {
                   />
                   <div className="flex justify-end gap-2">
                     <button
+                      disabled={isSubmittingDecision}
                       onClick={() => handleReject(selectedDetail.ticket.id)}
-                      className="px-4 py-2 rounded-xl bg-red-500/15 text-red-300 border border-red-500/30 text-xs font-medium hover:bg-red-500/25 flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-red-500/15 text-red-300 border border-red-500/30 text-xs font-medium hover:bg-red-500/25 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                     >
                       <XCircle className="w-3.5 h-3.5" /> Từ chối trả về
                     </button>
                     <button
+                      disabled={isSubmittingDecision}
                       onClick={() => handleApprove(selectedDetail.ticket.id)}
-                      className="btn-primary px-4 py-2 rounded-xl text-xs flex items-center gap-1.5"
+                      className="btn-primary px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Phê duyệt & Gửi khách
+                      <CheckCircle2 className="w-3.5 h-3.5" /> {isSubmittingDecision ? 'Đang xử lý...' : 'Phê duyệt & Gửi khách'}
                     </button>
                   </div>
                 </div>

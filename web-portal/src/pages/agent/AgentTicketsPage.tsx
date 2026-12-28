@@ -46,6 +46,7 @@ export const AgentTicketsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [replyText, setReplyText] = useState('');
   const [chatText, setChatText] = useState('');
+  const [isSubmittingAction, setIsSubmittingAction] = useState(false);
   const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   const loadTickets = useCallback(async () => {
@@ -96,18 +97,23 @@ export const AgentTicketsPage: React.FC = () => {
   };
 
   const handleClaim = async (id: string) => {
+    if (isSubmittingAction) return;
+    setIsSubmittingAction(true);
     try {
       await supportApi.claimTicket(id);
       setToast({ text: 'Đã tiếp nhận xử lý ticket.', type: 'success' });
       await Promise.all([loadTickets(), loadDetail(id)]);
     } catch (err) {
       showError(err, 'Không thể nhận ticket.');
+    } finally {
+      setIsSubmittingAction(false);
     }
   };
 
   const handleReplyOrSubmit = async () => {
-    if (!detail || !replyText.trim()) return;
+    if (!detail || !replyText.trim() || isSubmittingAction) return;
     const t = detail.ticket;
+    setIsSubmittingAction(true);
     try {
       if (t.priority === 'P1') {
         await supportApi.submitForApproval(t.id, replyText.trim(), 'Agent trình duyệt P1');
@@ -120,29 +126,37 @@ export const AgentTicketsPage: React.FC = () => {
       await Promise.all([loadTickets(), loadDetail(t.id)]);
     } catch (err) {
       showError(err, 'Thao tác phản hồi thất bại.');
+    } finally {
+      setIsSubmittingAction(false);
     }
   };
 
   const handleSendChat = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!detail || !chatText.trim()) return;
+    if (!detail || !chatText.trim() || isSubmittingAction) return;
+    setIsSubmittingAction(true);
     try {
       await supportApi.sendStaffChat(detail.ticket.id, chatText.trim());
       setChatText('');
       await loadDetail(detail.ticket.id);
     } catch (err) {
       showError(err, 'Không gửi được tin nhắn.');
+    } finally {
+      setIsSubmittingAction(false);
     }
   };
 
   const handleCloseTicket = async () => {
-    if (!detail) return;
+    if (!detail || isSubmittingAction) return;
+    setIsSubmittingAction(true);
     try {
       await supportApi.closeTicket(detail.ticket.id, 'Hoàn tất xử lý trên Portal');
       setToast({ text: 'Đã đóng ticket thành công.', type: 'success' });
       await Promise.all([loadTickets(), loadDetail(detail.ticket.id)]);
     } catch (err) {
       showError(err, 'Không thể đóng ticket.');
+    } finally {
+      setIsSubmittingAction(false);
     }
   };
 
@@ -150,13 +164,16 @@ export const AgentTicketsPage: React.FC = () => {
     action: () => Promise<unknown>,
     successMsg: string
   ) => {
-    if (!detail) return;
+    if (!detail || isSubmittingAction) return;
+    setIsSubmittingAction(true);
     try {
       await action();
       setToast({ text: successMsg, type: 'success' });
       await loadDetail(detail.ticket.id);
     } catch (err) {
       showError(err, 'Thao tác Core Banking thất bại.');
+    } finally {
+      setIsSubmittingAction(false);
     }
   };
 
@@ -310,18 +327,30 @@ export const AgentTicketsPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleClaim(detail.ticket.id)}
-                    className="px-3 py-1.5 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-500/30 text-xs font-medium hover:bg-blue-500/30 flex items-center gap-1.5"
-                  >
-                    <UserCheck className="w-3.5 h-3.5" /> Nhận ca
-                  </button>
-                  <button
-                    onClick={handleCloseTicket}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-medium hover:bg-emerald-500/30 flex items-center gap-1.5"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Đóng ticket
-                  </button>
+                  {['NEW', 'ASSIGNED', 'REOPENED', 'SLA_WARNING', 'ESCALATED'].includes(detail.ticket.status) &&
+                    !detail.ticket.assignedAgentId && (
+                      <button
+                        onClick={() => handleClaim(detail.ticket.id)}
+                        disabled={isSubmittingAction}
+                        className="px-3 py-1.5 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-500/30 text-xs font-medium hover:bg-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                      >
+                        <UserCheck className="w-3.5 h-3.5" /> {isSubmittingAction ? 'Đang xử lý...' : 'Nhận ca'}
+                      </button>
+                    )}
+                  {detail.ticket.assignedAgentId && (
+                    <span className="px-2.5 py-1 rounded-xl bg-blue-500/10 text-blue-300 border border-blue-500/20 text-[11px] font-medium flex items-center gap-1">
+                      <UserCheck className="w-3 h-3" /> Đã nhận ca
+                    </span>
+                  )}
+                  {!['CLOSED', 'LABELED_S8', 'PENDING_APPROVAL'].includes(detail.ticket.status) && (
+                    <button
+                      onClick={handleCloseTicket}
+                      disabled={isSubmittingAction}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-medium hover:bg-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Đóng ticket
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -369,24 +398,26 @@ export const AgentTicketsPage: React.FC = () => {
                         </div>
                         <div className="flex gap-1.5">
                           <button
+                            disabled={isSubmittingAction || acc.status !== 'ACTIVE'}
                             onClick={() =>
                               handleBankingAction(
                                 () => supportApi.freezeAccount(detail.ticket.id, acc.accountId, 'Agent phong tỏa theo ticket'),
                                 `Đã phong tỏa tài khoản ${acc.accountNumber}`
                               )
                             }
-                            className="text-[10px] px-2 py-1 rounded bg-red-500/15 text-red-300 border border-red-500/30"
+                            className="text-[10px] px-2 py-1 rounded bg-red-500/15 text-red-300 border border-red-500/30 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             Phong tỏa TK
                           </button>
                           <button
+                            disabled={isSubmittingAction || acc.status === 'ACTIVE'}
                             onClick={() =>
                               handleBankingAction(
                                 () => supportApi.unfreezeAccount(detail.ticket.id, acc.accountId, 'Agent mở phong tỏa'),
                                 `Đã mở phong tỏa tài khoản ${acc.accountNumber}`
                               )
                             }
-                            className="text-[10px] px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                            className="text-[10px] px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             Mở TK
                           </button>
@@ -405,35 +436,38 @@ export const AgentTicketsPage: React.FC = () => {
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           <button
+                            disabled={isSubmittingAction || card.status !== 'ACTIVE'}
                             onClick={() =>
                               handleBankingAction(
                                 () => supportApi.lockCustomerCard(detail.ticket.id, card.cardId, 'Tạm khóa theo ticket'),
                                 `Đã tạm khóa thẻ **** ${card.cardLast4}`
                               )
                             }
-                            className="text-[10px] px-2 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1"
+                            className="text-[10px] px-2 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
                           >
                             <Lock className="w-2.5 h-2.5" /> Khóa
                           </button>
                           <button
+                            disabled={isSubmittingAction || card.status !== 'LOCKED'}
                             onClick={() =>
                               handleBankingAction(
                                 () => supportApi.unlockCustomerCard(detail.ticket.id, card.cardId, 'Mở khóa theo ticket'),
                                 `Đã mở khóa thẻ **** ${card.cardLast4}`
                               )
                             }
-                            className="text-[10px] px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1"
+                            className="text-[10px] px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
                           >
                             <Unlock className="w-2.5 h-2.5" /> Mở
                           </button>
                           <button
+                            disabled={isSubmittingAction || card.status === 'LOST' || card.status === 'CLOSED'}
                             onClick={() =>
                               handleBankingAction(
                                 () => supportApi.permanentlyLockCard(detail.ticket.id, card.cardId, 'Khóa vĩnh viễn mất thẻ'),
                                 `Đã khóa vĩnh viễn thẻ **** ${card.cardLast4}`
                               )
                             }
-                            className="text-[10px] px-2 py-1 rounded bg-red-500/15 text-red-300 border border-red-500/30"
+                            className="text-[10px] px-2 py-1 rounded bg-red-500/15 text-red-300 border border-red-500/30 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             Khóa vĩnh viễn
                           </button>
@@ -471,37 +505,46 @@ export const AgentTicketsPage: React.FC = () => {
               </div>
 
               {/* Official Reply / Submit Approval */}
-              <div className="space-y-2 pt-2 border-t border-brand-borderSubtle">
-                <label className="text-xs font-semibold text-white block">
-                  {detail.ticket.priority === 'P1'
-                    ? 'Đề xuất phản hồi trình Trưởng nhóm phê duyệt (Maker-Checker P1):'
-                    : 'Phản hồi chính thức gửi khách hàng:'}
-                </label>
-                <textarea
-                  rows={3}
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  placeholder="Nhập nội dung phản hồi..."
-                  className="glass-input w-full px-3 py-2 rounded-xl text-xs"
-                />
-                <div className="flex justify-end">
-                  <button
-                    onClick={handleReplyOrSubmit}
-                    disabled={!replyText.trim()}
-                    className="btn-primary px-4 py-2 rounded-xl text-xs flex items-center gap-1.5"
-                  >
-                    {detail.ticket.priority === 'P1' ? (
-                      <>
-                        <ShieldAlert className="w-3.5 h-3.5" /> Trình duyệt Maker-Checker P1
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-3.5 h-3.5" /> Gửi phản hồi chính thức
-                      </>
-                    )}
-                  </button>
+              {['PENDING_APPROVAL', 'CLOSED', 'LABELED_S8'].includes(detail.ticket.status) ? (
+                <div className="p-3 rounded-xl bg-brand-surfaceL2/70 border border-brand-borderSubtle text-xs text-brand-light/70">
+                  {detail.ticket.status === 'PENDING_APPROVAL'
+                    ? 'Ca P1 này đã được trình Trưởng nhóm phê duyệt (PENDING_APPROVAL). Vui lòng chờ kết quả từ Trưởng nhóm.'
+                    : `Ticket hiện đang ở trạng thái ${detail.ticket.status}, không cần gửi thêm phản hồi chính thức.`}
                 </div>
-              </div>
+              ) : (
+                <div className="space-y-2 pt-2 border-t border-brand-borderSubtle">
+                  <label className="text-xs font-semibold text-white block">
+                    {detail.ticket.priority === 'P1'
+                      ? 'Đề xuất phản hồi trình Trưởng nhóm phê duyệt (Maker-Checker P1):'
+                      : 'Phản hồi chính thức gửi khách hàng:'}
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={replyText}
+                    onChange={(e) => setReplyText(e.target.value)}
+                    placeholder="Nhập nội dung phản hồi..."
+                    className="glass-input w-full px-3 py-2 rounded-xl text-xs"
+                    disabled={isSubmittingAction}
+                  />
+                  <div className="flex justify-end">
+                    <button
+                      onClick={handleReplyOrSubmit}
+                      disabled={!replyText.trim() || isSubmittingAction}
+                      className="btn-primary px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {detail.ticket.priority === 'P1' ? (
+                        <>
+                          <ShieldAlert className="w-3.5 h-3.5" /> {isSubmittingAction ? 'Đang trình duyệt...' : 'Trình duyệt Maker-Checker P1'}
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-3.5 h-3.5" /> {isSubmittingAction ? 'Đang gửi...' : 'Gửi phản hồi chính thức'}
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

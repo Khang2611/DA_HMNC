@@ -36,6 +36,7 @@ export const CustomerDashboardPage: React.FC = () => {
   const [loans, setLoans] = useState<LoanResponse[]>([]);
   const [transactions, setTransactions] = useState<TransferResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isActionLoading, setIsActionLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   // Modals state
@@ -253,6 +254,8 @@ export const CustomerDashboardPage: React.FC = () => {
 
   // Handle Toggle Card Lock
   const handleToggleCardLock = async (card: CardResponse) => {
+    if (isActionLoading) return;
+    setIsActionLoading(true);
     try {
       if (card.status === 'ACTIVE') {
         await bankingApi.lockCard(card.id);
@@ -261,29 +264,39 @@ export const CustomerDashboardPage: React.FC = () => {
         await bankingApi.unlockCard(card.id);
         setToastMessage({ text: `Đã mở khóa thẻ **** ${card.cardLast4} thành công`, type: 'success' });
       }
-      loadBankingData();
+      await loadBankingData();
     } catch {
       setToastMessage({ text: 'Thao tác cập nhật trạng thái thẻ thất bại', type: 'error' });
+    } finally {
+      setIsActionLoading(false);
     }
   };
 
   const handleSettleSavings = async (savingsId: string) => {
+    if (isActionLoading) return;
+    setIsActionLoading(true);
     try {
       await bankingApi.settleSavings(savingsId);
       setToastMessage({ text: 'Tất toán sổ tiết kiệm và hoàn gốc + lãi về tài khoản thành công!', type: 'success' });
-      loadBankingData();
+      await loadBankingData();
     } catch {
       setToastMessage({ text: 'Tất toán sổ tiết kiệm thất bại.', type: 'error' });
+    } finally {
+      setIsActionLoading(false);
     }
   };
 
   const handleReportLostCard = async (card: CardResponse) => {
+    if (isActionLoading) return;
+    setIsActionLoading(true);
     try {
       await bankingApi.reportLostCard(card.id);
       setToastMessage({ text: `Đã báo mất và vô hiệu hóa vĩnh viễn thẻ **** ${card.cardLast4}`, type: 'success' });
-      loadBankingData();
+      await loadBankingData();
     } catch {
       setToastMessage({ text: 'Báo mất thẻ thất bại.', type: 'error' });
+    } finally {
+      setIsActionLoading(false);
     }
   };
 
