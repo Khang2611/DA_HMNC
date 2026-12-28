@@ -48,6 +48,32 @@ export const LeadApprovalsPage: React.FC = () => {
     loadApprovals();
   }, [loadApprovals]);
 
+  // Silent 3s polling for pending P1 approvals and selected ticket conversation
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      try {
+        const [pendRes, allRes] = await Promise.all([
+          supportApi.listTickets(undefined, 'PENDING_APPROVAL'),
+          supportApi.listTickets(),
+        ]);
+        const pend = pendRes.data || [];
+        const all = allRes.data || [];
+        setPendingTickets(pend);
+        setAllTicketsCount({
+          total: all.length,
+          escalated: all.filter((t) => t.status === 'ESCALATED' || t.slaWarned).length,
+        });
+        if (selectedDetail?.ticket?.id) {
+          const detRes = await supportApi.getTicketDetail(selectedDetail.ticket.id);
+          setSelectedDetail(detRes.data);
+        }
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [selectedDetail?.ticket?.id]);
+
   const handleSelect = async (ticketId: string) => {
     try {
       const res = await supportApi.getTicketDetail(ticketId);

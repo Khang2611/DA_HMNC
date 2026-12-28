@@ -17,7 +17,7 @@ import java.util.List;
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
 
-    @Value("${app.cors.allowed-origins:http://localhost:8081,http://localhost:19006,http://localhost:3000,http://localhost:5173,http://localhost:5174,http://127.0.0.1:8081,http://127.0.0.1:5174}")
+    @Value("${app.cors.allowed-origins:http://localhost:8081,http://localhost:19006,http://localhost:3000,http://localhost:5173,http://localhost:5174,http://127.0.0.1:8081,http://127.0.0.1:5174,http://192.168.*:*,http://172.*:*,http://10.*:*}")
     private List<String> allowedOrigins;
 
     @Value("${app.cors.allowed-methods:GET,POST,PUT,PATCH,DELETE,OPTIONS}")

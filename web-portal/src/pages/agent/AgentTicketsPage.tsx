@@ -81,11 +81,38 @@ export const AgentTicketsPage: React.FC = () => {
     loadTickets();
   }, [loadTickets]);
 
+  // Silent 3s polling for incoming tickets in queue
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      try {
+        const res = await supportApi.listTickets(teamFilter === 'ALL' ? undefined : teamFilter);
+        setTickets(res.data || []);
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [teamFilter]);
+
   useEffect(() => {
     if (selectedId) {
       loadDetail(selectedId);
     }
   }, [selectedId, loadDetail]);
+
+  // Poll selected ticket conversation & status every 3s for real-time customer messages
+  useEffect(() => {
+    if (!selectedId) return;
+    const timer = setInterval(async () => {
+      try {
+        const detRes = await supportApi.getTicketDetail(selectedId);
+        setDetail(detRes.data);
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [selectedId]);
 
   const filteredTickets = tickets.filter((t) =>
     priorityFilter === 'ALL' ? true : t.priority === priorityFilter
