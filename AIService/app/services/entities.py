@@ -25,6 +25,8 @@ CHANNEL_TERMS: list[tuple[str, str]] = [
     ("napas", "napas_247"),
     ("citad", "citad"),
     ("pos", "pos"),
+    ("trực tuyến", "online"),
+    ("truc tuyen", "online"),
     ("online", "online"),
     ("internet banking", "internet_banking"),
     ("ví điện tử", "e_wallet"),
@@ -33,6 +35,7 @@ CHANNEL_TERMS: list[tuple[str, str]] = [
 CARD_TYPE_TERMS: list[tuple[str, str]] = [
     ("thẻ tín dụng", "credit_card"),
     ("the tin dung", "credit_card"),
+    ("ttd", "credit_card"),
     ("thẻ ghi nợ", "debit_card"),
     ("the ghi no", "debit_card"),
     ("thẻ visa", "visa"),
@@ -40,10 +43,16 @@ CARD_TYPE_TERMS: list[tuple[str, str]] = [
     ("mastercard", "mastercard"),
     ("thẻ atm", "atm_card"),
     ("thẻ cứng", "physical_card"),
+    ("hạng vàng", "gold_card"),
+    ("hang vang", "gold_card"),
+    ("hạng chuẩn", "standard_card"),
+    ("hang chuan", "standard_card"),
+    ("platinum", "platinum_card"),
+    ("bạch kim", "platinum_card"),
 ]
 
 TIME_RE = re.compile(
-    r"\b(\d+\s*(?:phút|giờ|tiếng|ngày\s+làm\s+việc|ngày|tháng|năm)|hôm\s+qua|tối\s+qua|sáng\s+nay|trưa\s+nay|nãy\s+giờ|vừa\s+nãy|lúc\s+nãy|hiện\s+tại)\b",
+    r"\b(\d+\s*(?:phút|giờ|tiếng|ngày\s+làm\s+việc|ngày|tháng|năm)|hôm\s+qua|hôm\s+nay|tối\s+qua|sáng\s+nay|trưa\s+nay|nãy\s+giờ|vừa\s+nãy|lúc\s+nãy|hiện\s+tại|tuần\s+trước|tháng\s+trước|năm\s+nay)\b",
     flags=re.IGNORECASE | re.UNICODE,
 )
 

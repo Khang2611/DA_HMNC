@@ -42,6 +42,13 @@ UNIT_NUM_RE = re.compile(
     flags=re.IGNORECASE | re.UNICODE,
 )
 
+RANGE_NUM_RE = re.compile(
+    r"\btừ\s+(?P<num1>\d{1,3}(?:\.\d{3})*(?:,\d+)?|\d+(?:,\d+)?)\s+(?:đến|tới|-)\s+"
+    r"(?P<num2>\d{1,3}(?:\.\d{3})*(?:,\d+)?|\d+(?:,\d+)?)\s*"
+    r"(?P<unit>%|đồng|vnđ|vnd|triệu|tỷ|ngàn|nghìn|ngày\s+làm\s+việc|ngày|tháng|năm|giờ|phút|giây|bước|lần|ký\s+tự)",
+    flags=re.IGNORECASE | re.UNICODE,
+)
+
 UNIT_ALIASES: dict[str, str] = {
     "%": "percent",
     "đồng": "vnd",
@@ -118,23 +125,35 @@ def _tokenize_bm25(text: str) -> list[str]:
     return TOKEN_RE.findall(lowered) + TOKEN_RE.findall(plain)
 
 
+def _normalize_num_unit(raw_num_str: str, raw_unit_str: str) -> tuple[str, str]:
+    raw_num = raw_num_str.replace(".", "").replace(",", ".")
+    val = float(raw_num)
+    raw_unit = re.sub(r"\s+", " ", raw_unit_str.strip().lower())
+    unit = UNIT_ALIASES.get(raw_unit, raw_unit)
+    if unit == "million_vnd":
+        val *= 1_000_000
+        unit = "vnd"
+    elif unit == "billion_vnd":
+        val *= 1_000_000_000
+        unit = "vnd"
+    elif unit == "thousand_vnd":
+        val *= 1_000
+        unit = "vnd"
+    val_str = str(int(val)) if val.is_integer() else str(val)
+    return val_str, unit
+
+
 def _extract_used_numbers(text: str) -> list[UsedNumber]:
     results: list[UsedNumber] = []
+    seen: set[tuple[str, str]] = set()
+    for m in RANGE_NUM_RE.finditer(text):
+        val_str, unit = _normalize_num_unit(m.group("num1"), m.group("unit"))
+        key = (val_str, unit)
+        if key not in seen:
+            seen.add(key)
+            results.append(UsedNumber(raw=f"{m.group('num1')} {m.group('unit').strip()}", value=val_str, unit=unit))
     for m in UNIT_NUM_RE.finditer(text):
-        raw_num = m.group("num").replace(".", "").replace(",", ".")
-        val = float(raw_num)
-        raw_unit = re.sub(r"\s+", " ", m.group("unit").strip().lower())
-        unit = UNIT_ALIASES.get(raw_unit, raw_unit)
-        if unit == "million_vnd":
-            val *= 1_000_000
-            unit = "vnd"
-        elif unit == "billion_vnd":
-            val *= 1_000_000_000
-            unit = "vnd"
-        elif unit == "thousand_vnd":
-            val *= 1_000
-            unit = "vnd"
-        val_str = str(int(val)) if val.is_integer() else str(val)
+        val_str, unit = _normalize_num_unit(m.group("num"), m.group("unit"))
         results.append(UsedNumber(raw=m.group(0).strip(), value=val_str, unit=unit))
     return results
 
@@ -166,15 +185,21 @@ class Bm25KnowledgeIndex:
         self.df = Counter()
 
         for doc in documents:
-            self.doc_lookup[doc["doc_id"]] = doc
-            secs = doc.get("sections") or [
+            doc_copy = dict(doc)
+            if not doc_copy.get("key_numbers_with_units"):
+                extracted = _extract_used_numbers(f"{doc_copy.get('title', '')} {doc_copy.get('content', '')}")
+                doc_copy["key_numbers_with_units"] = [
+                    {"raw": u.raw, "value": u.value, "unit": u.unit} for u in extracted
+                ]
+            self.doc_lookup[doc_copy["doc_id"]] = doc_copy
+            secs = doc_copy.get("sections") or [
                 {
-                    "section_id": f"{doc['doc_id']}#S1",
-                    "doc_id": doc["doc_id"],
-                    "title": doc["title"],
-                    "action_group": doc["action_group"],
-                    "text": doc["content"],
-                    "key_numbers_with_units": doc.get("key_numbers_with_units", []),
+                    "section_id": f"{doc_copy['doc_id']}#S1",
+                    "doc_id": doc_copy["doc_id"],
+                    "title": doc_copy["title"],
+                    "action_group": doc_copy["action_group"],
+                    "text": doc_copy["content"],
+                    "key_numbers_with_units": doc_copy.get("key_numbers_with_units", []),
                 }
             ]
             for sec in secs:
@@ -265,7 +290,7 @@ class AnswerService:
 
     def reindex(self, documents: list[dict] | None = None) -> int:
         count = self.kb_index.reload(documents)
-        if self.hybrid_retriever is not None and documents is not None:
+        if self.hybrid_retriever is not None:
             self.hybrid_retriever.reindex_sections(self.kb_index.sections)
         return count
 

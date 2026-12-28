@@ -116,7 +116,7 @@ def train_triage_baseline(dataset_path: Path | None = None, artifact_path: Path 
         data = json.load(f)
 
     train_rows = [r for r in data if r["split"] == "train"]
-    texts = [r["text_raw"] for r in train_rows]
+    texts = [run_s1_guardrail(r["text_raw"])[0] for r in train_rows]
     y_intent = [r["intent"] for r in train_rows]
     y_group = [r["action_group"] for r in train_rows]
     y_prio = [r["priority"] if r["priority"] is not None else "NONE" for r in train_rows]

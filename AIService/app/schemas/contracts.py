@@ -151,6 +151,7 @@ class KbDocumentInput(BaseModel):
     content: str
     action_group: ActionGroup
     key_numbers: list[str] = Field(default_factory=list)
+    key_numbers_with_units: list[dict] = Field(default_factory=list)
 
 
 class KbReindexRequest(BaseModel):
