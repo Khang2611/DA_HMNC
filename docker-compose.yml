@@ -44,6 +44,11 @@ services:
       JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-604800000}
       MAIL_HOST: ${MAIL_HOST:-mailpit}
       MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@7bank.vn}
       AI_SERVICE_URL: http://ai-service:8000
       AI_INTERNAL_API_KEY: ${AI_INTERNAL_API_KEY:-vinatrust-internal-ai-dev-key}
       SUPPORT_VAULT_SECRET: ${SUPPORT_VAULT_SECRET:-VinaTrustPiiVaultKey2026!ChangeInProd}
