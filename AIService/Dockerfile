@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 ARG REQUIREMENTS_FILE=requirements.txt
 
-COPY requirements.txt requirements-ml.txt ./
+COPY requirements.txt requirements-ml.txt requirements-onnx.txt ./
 RUN pip install --no-cache-dir -r "${REQUIREMENTS_FILE}"
 
 RUN useradd --create-home --shell /bin/bash appuser
