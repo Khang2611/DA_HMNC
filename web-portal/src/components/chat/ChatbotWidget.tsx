@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Sparkles, X, Send, Bot, CheckCircle2, AlertTriangle, Ticket, BookOpen, Star } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Sparkles, X, Send, Bot, CheckCircle2, AlertTriangle, Ticket, BookOpen, Star, RotateCcw } from 'lucide-react';
 import { supportApi } from '../../api/supportApi';
-import { SupportChatResponse } from '../../types/support';
+import { ConversationMessageDto, SupportChatResponse } from '../../types/support';
+import { useAuth } from '../../auth/AuthContext';
 import axios from 'axios';
 
 interface ChatMessage {
@@ -22,19 +23,139 @@ interface ChatMessage {
   confirmed?: boolean;
 }
 
-export const ChatbotWidget: React.FC = () => {
+interface ChatbotWidgetProps {
+  externalConversationId?: string | null;
+  openSignal?: number;
+}
+
+const createWelcomeMessage = (): ChatMessage => ({
+  id: 'welcome',
+  sender: 'bot',
+  text: 'Xin chào quý khách! Tôi là Trợ lý AI 7Bank. Tôi có thể giải đáp chính sách, hướng dẫn thao tác hoặc chuyển ngay yêu cầu khẩn cấp (mất thẻ, lộ OTP, tra soát) tới chuyên viên 24/7.',
+  timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+});
+
+function mapHistoryToChatMessages(history: ConversationMessageDto[]): ChatMessage[] {
+  return history.map((m) => {
+    const isUser = m.actorRole === 'CUSTOMER';
+    const prefix =
+      m.actorRole === 'TEAM_LEAD'
+        ? '[Trưởng nhóm hỗ trợ]: '
+        : m.actorRole === 'AGENT'
+        ? '[Chuyên viên hỗ trợ]: '
+        : '';
+    return {
+      id: m.id,
+      replyMessageId: m.id,
+      sender: isUser ? 'user' : 'bot',
+      text: `${prefix}${m.maskedContent}`,
+      timestamp: new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      aiTransparencyLabel: m.aiTransparencyLabel,
+    };
+  });
+}
+
+export const ChatbotWidget: React.FC<ChatbotWidgetProps> = ({
+  externalConversationId,
+  openSignal,
+}) => {
+  const { user } = useAuth();
+  const storageKey = `7bank_chat_conv_${user?.id || user?.username || 'guest'}`;
+
   const [isOpen, setIsOpen] = useState(false);
-  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversationId, setConversationId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(storageKey);
+    } catch {
+      return null;
+    }
+  });
   const [isSending, setIsSending] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome',
-      sender: 'bot',
-      text: 'Xin chào quý khách! Tôi là Trợ lý AI 7Bank. Tôi có thể giải đáp chính sách, hướng dẫn thao tác hoặc chuyển ngay yêu cầu khẩn cấp (mất thẻ, lộ OTP, tra soát) tới chuyên viên 24/7.',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([createWelcomeMessage()]);
   const [input, setInput] = useState('');
+  const loadedConvRef = useRef<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const persistConversationId = useCallback(
+    (id: string | null) => {
+      setConversationId(id);
+      try {
+        if (id) localStorage.setItem(storageKey, id);
+        else localStorage.removeItem(storageKey);
+      } catch {
+        // Ignore storage error
+      }
+    },
+    [storageKey]
+  );
+
+  // Sync external conversation selection (from Customer Ticket list)
+  useEffect(() => {
+    if (openSignal && externalConversationId) {
+      loadedConvRef.current = null;
+      persistConversationId(externalConversationId);
+      setIsOpen(true);
+    }
+  }, [externalConversationId, openSignal, persistConversationId]);
+
+  // Load full history on F5 / conversation switch, and poll every 3s for staff replies
+  useEffect(() => {
+    if (!conversationId) return;
+    let cancelled = false;
+
+    const syncMessages = async (isInitialLoad: boolean) => {
+      try {
+        const res = await supportApi.getConversationMessages(conversationId);
+        if (cancelled) return;
+        const history = res.data || [];
+        if (isInitialLoad) {
+          loadedConvRef.current = conversationId;
+          setMessages(history.length > 0 ? mapHistoryToChatMessages(history) : [createWelcomeMessage()]);
+          return;
+        }
+        setMessages((prev) => {
+          const existingIds = new Set(
+            prev.flatMap((p) => [p.id, p.replyMessageId].filter(Boolean) as string[])
+          );
+          const additions = mapHistoryToChatMessages(history).filter(
+            (m) => !existingIds.has(m.id) && m.sender !== 'user'
+          );
+          return additions.length > 0 ? [...prev, ...additions] : prev;
+        });
+      } catch {
+        if (isInitialLoad) {
+          persistConversationId(null);
+          setMessages([createWelcomeMessage()]);
+        }
+      }
+    };
+
+    const needInitial = loadedConvRef.current !== conversationId;
+    if (needInitial) {
+      syncMessages(true);
+    }
+
+    const timer = setInterval(() => {
+      syncMessages(false);
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [conversationId, persistConversationId]);
+
+  useEffect(() => {
+    if (isOpen) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isOpen]);
+
+  const handleResetConversation = () => {
+    loadedConvRef.current = null;
+    persistConversationId(null);
+    setMessages([createWelcomeMessage()]);
+  };
 
   const appendMessage = (msg: ChatMessage) => {
     setMessages((prev) => [...prev, msg]);
@@ -63,7 +184,8 @@ export const ChatbotWidget: React.FC = () => {
 
       const data: SupportChatResponse = res.data;
       if (data.conversationId) {
-        setConversationId(data.conversationId);
+        loadedConvRef.current = data.conversationId;
+        persistConversationId(data.conversationId);
       }
 
       appendMessage({
@@ -161,12 +283,23 @@ export const ChatbotWidget: React.FC = () => {
                 </p>
               </div>
             </div>
-            <button
-              onClick={() => setIsOpen(false)}
-              className="text-brand-light/60 hover:text-white p-1 rounded-lg hover:bg-brand-surfaceL1"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              {conversationId && (
+                <button
+                  onClick={handleResetConversation}
+                  title="Cuộc trò chuyện mới"
+                  className="text-brand-light/60 hover:text-white p-1 rounded-lg hover:bg-brand-surfaceL1"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                onClick={() => setIsOpen(false)}
+                className="text-brand-light/60 hover:text-white p-1 rounded-lg hover:bg-brand-surfaceL1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <div className="flex-1 p-3.5 overflow-y-auto space-y-3 text-xs">
@@ -258,6 +391,7 @@ export const ChatbotWidget: React.FC = () => {
             {isSending && (
               <div className="text-[11px] text-brand-light/50 italic">Trợ lý AI đang phân tích yêu cầu...</div>
             )}
+            <div ref={messagesEndRef} />
           </div>
 
           <div className="px-3 py-1.5 border-t border-brand-borderSubtle/60 flex items-center gap-1.5 overflow-x-auto text-[10px]">

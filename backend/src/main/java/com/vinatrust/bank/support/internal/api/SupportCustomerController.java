@@ -5,6 +5,7 @@ import com.vinatrust.bank.shared.util.SecurityUtils;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.ConfirmSelfServiceRequest;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.ConfirmSelfServiceResponse;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.ConversationMessageDto;
+import com.vinatrust.bank.support.internal.api.dto.SupportDtos.CustomerTicketDto;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.SendSupportMessageRequest;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.SupportChatResponse;
 import com.vinatrust.bank.support.internal.application.SupportChatService;
@@ -58,6 +59,13 @@ public class SupportCustomerController {
         UUID customerId = SecurityUtils.getCurrentUserId();
         List<ConversationMessageDto> messages = supportChatService.getConversationMessages(conversationId, customerId);
         return ResponseEntity.ok(ApiResponse.success("Lấy lịch sử hội thoại thành công", messages));
+    }
+
+    @GetMapping("/tickets")
+    public ResponseEntity<ApiResponse<List<CustomerTicketDto>>> getMyTickets() {
+        UUID customerId = SecurityUtils.getCurrentUserId();
+        List<CustomerTicketDto> tickets = supportChatService.getCustomerTickets(customerId);
+        return ResponseEntity.ok(ApiResponse.success("Lấy danh sách ticket hỗ trợ thành công", tickets));
     }
 }
 

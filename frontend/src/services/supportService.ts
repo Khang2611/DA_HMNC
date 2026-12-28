@@ -86,3 +86,26 @@ export async function getConversationMessages(
   );
 }
 
+export interface CustomerTicket {
+  id: string;
+  ticketCode: string;
+  conversationId: string;
+  status: string;
+  intent: string;
+  actionGroup: 'A' | 'B' | 'C';
+  priority: string;
+  assignedTeam: string;
+  assignedTeamLabel: string;
+  finalReply?: string | null;
+  csatScore?: number | null;
+  slaResolveDeadline?: string | null;
+  firstResponseAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  closedAt?: string | null;
+}
+
+export async function getMyTickets(): Promise<CustomerTicket[]> {
+  return apiRequest<CustomerTicket[]>('/api/v1/support/tickets');
+}
+

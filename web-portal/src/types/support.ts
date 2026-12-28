@@ -177,3 +177,22 @@ export interface CustomerBankingSnapshotDto {
   }[];
 }
 
+export interface CustomerTicketDto {
+  id: string;
+  ticketCode: string;
+  conversationId: string;
+  status: TicketStatus;
+  intent: string;
+  actionGroup: 'A' | 'B' | 'C';
+  priority: TicketPriority;
+  assignedTeam: SupportTeam;
+  assignedTeamLabel: string;
+  finalReply?: string | null;
+  csatScore?: number | null;
+  slaResolveDeadline?: string | null;
+  firstResponseAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  closedAt?: string | null;
+}
+

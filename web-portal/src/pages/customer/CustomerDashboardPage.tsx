@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import { bankingApi } from '../../api/bankingApi';
+import { supportApi } from '../../api/supportApi';
 import {
   AccountResponse,
   CardResponse,
@@ -8,6 +9,7 @@ import {
   TransferResponse,
   LoanResponse,
 } from '../../types/banking';
+import { CustomerTicketDto } from '../../types/support';
 import { ChatbotWidget } from '../../components/chat/ChatbotWidget';
 import {
   Wallet,
@@ -23,6 +25,9 @@ import {
   X,
   AlertCircle,
   CheckCircle2,
+  Ticket,
+  MessageSquare,
+  Clock,
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -35,6 +40,9 @@ export const CustomerDashboardPage: React.FC = () => {
   const [savings, setSavings] = useState<SavingsResponse[]>([]);
   const [loans, setLoans] = useState<LoanResponse[]>([]);
   const [transactions, setTransactions] = useState<TransferResponse[]>([]);
+  const [tickets, setTickets] = useState<CustomerTicketDto[]>([]);
+  const [chatConvId, setChatConvId] = useState<string | null>(null);
+  const [chatOpenSignal, setChatOpenSignal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -94,11 +102,12 @@ export const CustomerDashboardPage: React.FC = () => {
   const loadBankingData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [accRes, cardRes, savRes, loanRes] = await Promise.all([
+      const [accRes, cardRes, savRes, loanRes, ticketRes] = await Promise.all([
         bankingApi.getAccounts().catch(() => ({ data: [] })),
         bankingApi.getCards().catch(() => ({ data: [] })),
         bankingApi.getSavings().catch(() => ({ data: [] })),
         bankingApi.getLoans().catch(() => ({ data: [] })),
+        supportApi.getMyTickets().catch(() => ({ data: [] })),
       ]);
 
       const accList = accRes.data || [];
@@ -106,6 +115,7 @@ export const CustomerDashboardPage: React.FC = () => {
       setCards(cardRes.data || []);
       setSavings(savRes.data || []);
       setLoans(loanRes.data || []);
+      setTickets(ticketRes.data || []);
 
       if (accList.length > 0) {
         const histRes = await bankingApi.getHistory(accList[0].id).catch(() => ({ data: [] }));
@@ -763,6 +773,85 @@ export const CustomerDashboardPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Customer Support Tickets Section */}
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+            <Ticket className="w-4 h-4 text-brand-secondary" /> Ticket hỗ trợ của tôi ({tickets.length})
+          </h3>
+          <button
+            onClick={loadBankingData}
+            className="text-xs text-brand-secondary hover:underline flex items-center gap-1"
+          >
+            <RefreshCw className="w-3 h-3" /> Làm mới
+          </button>
+        </div>
+
+        {tickets.length === 0 ? (
+          <div className="text-xs text-brand-light/40 py-4 text-center">
+            Quý khách chưa có ticket hỗ trợ nào. Nếu cần hỗ trợ khẩn cấp hoặc tra soát, hãy nhắn tin với Trợ lý AI 7Bank ở góc phải bên dưới.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {tickets.map((t) => (
+              <div
+                key={t.id}
+                className="p-3.5 rounded-xl bg-brand-surfaceL2/70 border border-brand-borderSubtle space-y-2 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-bold text-white">{t.ticketCode}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                        t.priority === 'P1'
+                          ? 'bg-red-500/20 text-red-300'
+                          : t.priority === 'P2'
+                          ? 'bg-amber-500/20 text-amber-300'
+                          : 'bg-brand-secondary/20 text-brand-secondary'
+                      }`}
+                    >
+                      {t.priority}
+                    </span>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand-surfaceL1 border border-brand-borderMauve/30 text-brand-light/80 font-medium">
+                    {t.status}
+                  </span>
+                </div>
+
+                <div className="text-[11px] text-brand-light/70">
+                  Đội xử lý: <span className="text-white font-medium">{t.assignedTeamLabel || t.assignedTeam}</span>
+                </div>
+
+                {t.slaResolveDeadline && (
+                  <div className="text-[10px] text-brand-light/50 flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> Hạn SLA: {new Date(t.slaResolveDeadline).toLocaleString('vi-VN')}
+                  </div>
+                )}
+
+                {t.finalReply && (
+                  <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-200 leading-relaxed">
+                    <span className="font-semibold">Phản hồi chính thức: </span>
+                    {t.finalReply}
+                  </div>
+                )}
+
+                <div className="pt-1 flex justify-end">
+                  <button
+                    onClick={() => {
+                      setChatConvId(t.conversationId);
+                      setChatOpenSignal((n) => n + 1);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-secondary/15 text-brand-secondary border border-brand-secondary/30 hover:bg-brand-secondary/25 text-[11px] font-medium"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" /> Mở hội thoại
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Transfer Modal */}
       {isTransferOpen && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
@@ -1153,7 +1242,7 @@ export const CustomerDashboardPage: React.FC = () => {
       )}
 
       {/* Floating Chatbot Widget for Customer */}
-      <ChatbotWidget />
+      <ChatbotWidget externalConversationId={chatConvId} openSignal={chatOpenSignal} />
     </div>
   );
 };

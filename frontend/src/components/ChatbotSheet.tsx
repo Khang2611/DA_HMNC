@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   View,
   Text,
@@ -8,6 +9,7 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatMessage } from '../types/banking';
@@ -15,15 +17,19 @@ import { Palette, Typography, Spacing, Radius } from '../theme/tokens';
 import { GlassView } from './GlassView';
 import {
   confirmSelfService,
+  CustomerTicket,
   getConversationMessages,
+  getMyTickets,
   sendSupportMessage,
 } from '../services/supportService';
+
+const ACTIVE_CONV_STORAGE_KEY = '@7bank_active_conversation_id';
 
 const WELCOME_CHAT_MESSAGES: ChatMessage[] = [
   {
     id: 'msg_welcome',
     sender: 'assistant',
-    text: 'Xin chào Quý khách! Tôi là Trợ lý AI Helpdesk VinaTrust Bank. Quý khách cần hỗ trợ về biểu phí, thẻ, giao dịch hay sự cố khẩn cấp nào ạ?',
+    text: 'Xin chào Quý khách! Tôi là Trợ lý AI Helpdesk 7Bank. Quý khách cần hỗ trợ về biểu phí, thẻ, giao dịch hay sự cố khẩn cấp nào ạ?',
     timestamp: 'Hôm nay',
   },
 ];
@@ -33,49 +39,131 @@ interface ChatbotSheetProps {
 }
 
 /**
- * Native Mauve AI Banking Assistant.
+ * Native 7Bank AI Banking Assistant.
  * Built with Apple-inspired minimalist bubbles, suggested actions, and clean financial cards.
  */
 export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList<ChatMessage>>(null);
+  const loadedConvRef = useRef<string | undefined>(undefined);
   const [messages, setMessages] = useState<ChatMessage[]>(WELCOME_CHAT_MESSAGES);
   const [conversationId, setConversationId] = useState<string | undefined>(undefined);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [showTickets, setShowTickets] = useState(false);
+  const [tickets, setTickets] = useState<CustomerTicket[]>([]);
+  const [loadingTickets, setLoadingTickets] = useState(false);
 
-  // Poll live staff messages when a conversation is active
+  // Restore active conversationId on mount
+  useEffect(() => {
+    AsyncStorage.getItem(ACTIVE_CONV_STORAGE_KEY)
+      .then((saved) => {
+        if (saved) setConversationId(saved);
+      })
+      .catch(() => {});
+  }, []);
+
+  const persistConversation = (id?: string) => {
+    setConversationId(id);
+    if (id) {
+      AsyncStorage.setItem(ACTIVE_CONV_STORAGE_KEY, id).catch(() => {});
+    } else {
+      AsyncStorage.removeItem(ACTIVE_CONV_STORAGE_KEY).catch(() => {});
+    }
+  };
+
+  // Load full history on restore/switch & poll live staff messages when a conversation is active
   useEffect(() => {
     if (!conversationId) return;
-    const timer = setInterval(async () => {
+    let cancelled = false;
+
+    const syncHistory = async (isInitial: boolean) => {
       try {
         const history = await getConversationMessages(conversationId);
-        const staffMsgs = history.filter(
-          (m) => m.actorRole === 'AGENT' || m.actorRole === 'TEAM_LEAD',
-        );
-        if (staffMsgs.length === 0) return;
+        if (cancelled) return;
+        const mapped: ChatMessage[] = history.map((m) => {
+          const isUser = m.actorRole === 'CUSTOMER';
+          const prefix =
+            m.actorRole === 'TEAM_LEAD'
+              ? '[Trưởng nhóm]: '
+              : m.actorRole === 'AGENT'
+              ? '[Chuyên viên Hỗ trợ]: '
+              : '';
+          return {
+            id: m.id,
+            backendMessageId: m.id,
+            sender: isUser ? 'user' : 'assistant',
+            text: `${prefix}${m.maskedContent}`,
+            aiTransparencyLabel: m.aiTransparencyLabel ?? undefined,
+            timestamp: new Date(m.createdAt).toLocaleTimeString('vi-VN', {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+          };
+        });
+
+        if (isInitial) {
+          loadedConvRef.current = conversationId;
+          setMessages(mapped.length > 0 ? mapped : WELCOME_CHAT_MESSAGES);
+          return;
+        }
+
         setMessages((prev) => {
           const existingIds = new Set(prev.map((p) => p.backendMessageId || p.id));
-          const additions: ChatMessage[] = staffMsgs
-            .filter((m) => !existingIds.has(m.id))
-            .map((m) => ({
-              id: m.id,
-              backendMessageId: m.id,
-              sender: 'assistant',
-              text: `[Chuyên viên ${m.actorRole === 'TEAM_LEAD' ? 'Trưởng nhóm' : 'Hỗ trợ'}]: ${m.maskedContent}`,
-              timestamp: new Date(m.createdAt).toLocaleTimeString('vi-VN', {
-                hour: '2-digit',
-                minute: '2-digit',
-              }),
-            }));
+          const additions = mapped.filter(
+            (m) => !existingIds.has(m.id) && m.sender !== 'user',
+          );
           return additions.length > 0 ? [...prev, ...additions] : prev;
         });
       } catch {
-        // Ignore transient polling errors
+        if (isInitial) {
+          persistConversation(undefined);
+          setMessages(WELCOME_CHAT_MESSAGES);
+        }
       }
+    };
+
+    if (loadedConvRef.current !== conversationId) {
+      syncHistory(true);
+    }
+
+    const timer = setInterval(() => {
+      syncHistory(false);
     }, 3000);
-    return () => clearInterval(timer);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
   }, [conversationId]);
+
+  const handleOpenTickets = async () => {
+    const next = !showTickets;
+    setShowTickets(next);
+    if (next) {
+      setLoadingTickets(true);
+      try {
+        const list = await getMyTickets();
+        setTickets(list);
+      } catch {
+        setTickets([]);
+      } finally {
+        setLoadingTickets(false);
+      }
+    }
+  };
+
+  const handleSelectTicket = (convId: string) => {
+    loadedConvRef.current = undefined;
+    persistConversation(convId);
+    setShowTickets(false);
+  };
+
+  const handleNewChat = () => {
+    loadedConvRef.current = undefined;
+    persistConversation(undefined);
+    setMessages(WELCOME_CHAT_MESSAGES);
+    setShowTickets(false);
+  };
 
   const handleConfirmGroupB = async (msg: ChatMessage, resolved: boolean) => {
     if (!msg.backendMessageId || msg.confirmed) return;
@@ -139,7 +227,8 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
         message: content,
         channel: 'MOBILE_APP',
       });
-      setConversationId(res.conversationId);
+      loadedConvRef.current = res.conversationId;
+      persistConversation(res.conversationId);
 
       const botTime = new Date();
       const botReply: ChatMessage = {
@@ -190,16 +279,70 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
             <Text style={styles.avatarText}>✦</Text>
           </View>
           <View>
-            <Text style={styles.headerTitle}>Trợ lý Mauve AI</Text>
+            <Text style={styles.headerTitle}>Trợ lý 7Bank AI</Text>
             <Text style={styles.headerSubtitle}>Trực tuyến • Bảo mật cấp ngân hàng</Text>
           </View>
         </View>
-        {onClose && (
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <Text style={styles.closeText}>✕</Text>
+        <View style={styles.headerActions}>
+          <TouchableOpacity onPress={handleOpenTickets} style={styles.headerPillBtn}>
+            <Text style={styles.headerPillText}>{showTickets ? 'Chat' : 'Tickets'}</Text>
           </TouchableOpacity>
-        )}
+          {conversationId && (
+            <TouchableOpacity onPress={handleNewChat} style={styles.headerPillBtn}>
+              <Text style={styles.headerPillText}>Mới</Text>
+            </TouchableOpacity>
+          )}
+          {onClose && (
+            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+              <Text style={styles.closeText}>✕</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </GlassView>
+
+      {showTickets ? (
+        <View style={styles.ticketsContainer}>
+          {loadingTickets ? (
+            <ActivityIndicator color={Palette.primary} style={{ marginTop: 24 }} />
+          ) : tickets.length === 0 ? (
+            <Text style={styles.emptyTicketsText}>
+              Quý khách chưa có ticket hỗ trợ nào.
+            </Text>
+          ) : (
+            <FlatList
+              data={tickets}
+              keyExtractor={(t) => t.id}
+              contentContainerStyle={styles.listContent}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  onPress={() => handleSelectTicket(item.conversationId)}
+                  style={styles.ticketCard}
+                >
+                  <View style={styles.ticketRow}>
+                    <Text style={styles.ticketCode}>{item.ticketCode}</Text>
+                    <Text style={styles.ticketBadge}>{item.priority} • {item.status}</Text>
+                  </View>
+                  <Text style={styles.ticketTeam}>
+                    Đội xử lý: {item.assignedTeamLabel || item.assignedTeam}
+                  </Text>
+                  {item.slaResolveDeadline && (
+                    <Text style={styles.ticketMeta}>
+                      Hạn SLA: {new Date(item.slaResolveDeadline).toLocaleString('vi-VN')}
+                    </Text>
+                  )}
+                  {item.finalReply ? (
+                    <Text style={styles.ticketReply} numberOfLines={2}>
+                      Phản hồi: {item.finalReply}
+                    </Text>
+                  ) : null}
+                  <Text style={styles.ticketAction}>Nhấn để mở hội thoại →</Text>
+                </TouchableOpacity>
+              )}
+            />
+          )}
+        </View>
+      ) : (
+        <>
 
       {/* Message Stream */}
       <FlatList
@@ -309,7 +452,7 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
         <TextInput
           value={inputText}
           onChangeText={setInputText}
-          placeholder="Hỏi trợ lý tài chính Mauve AI..."
+          placeholder="Hỏi trợ lý tài chính 7Bank AI..."
           placeholderTextColor={Palette.secondary}
           style={styles.textInput}
           onSubmitEditing={() => handleSend()}
@@ -322,6 +465,8 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
           <Text style={styles.sendButtonText}>↑</Text>
         </TouchableOpacity>
       </GlassView>
+        </>
+      )}
     </KeyboardAvoidingView>
   );
 };
@@ -507,5 +652,77 @@ const styles = StyleSheet.create({
     color: Palette.white,
     fontSize: 20,
     fontWeight: 'bold',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerPillBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radius.pill,
+    backgroundColor: 'rgba(193, 160, 172, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(193, 160, 172, 0.3)',
+  },
+  headerPillText: {
+    fontSize: Typography.fontSize.caption2,
+    color: Palette.light,
+    fontWeight: '600',
+  },
+  ticketsContainer: {
+    flex: 1,
+  },
+  emptyTicketsText: {
+    textAlign: 'center',
+    color: Palette.secondary,
+    marginTop: 32,
+    fontSize: Typography.fontSize.subheadline,
+  },
+  ticketCard: {
+    backgroundColor: '#241D2C',
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(193, 160, 172, 0.2)',
+    padding: Spacing.md,
+    marginBottom: Spacing.sm,
+  },
+  ticketRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  ticketCode: {
+    color: Palette.white,
+    fontWeight: '700',
+    fontSize: Typography.fontSize.subheadline,
+  },
+  ticketBadge: {
+    color: Palette.primary,
+    fontSize: Typography.fontSize.caption2,
+    fontWeight: '600',
+  },
+  ticketTeam: {
+    color: Palette.light,
+    fontSize: Typography.fontSize.caption1,
+    marginBottom: 2,
+  },
+  ticketMeta: {
+    color: Palette.secondary,
+    fontSize: Typography.fontSize.caption2,
+    marginBottom: 4,
+  },
+  ticketReply: {
+    color: '#A7F3D0',
+    fontSize: Typography.fontSize.caption1,
+    marginBottom: 4,
+  },
+  ticketAction: {
+    color: Palette.primary,
+    fontSize: Typography.fontSize.caption2,
+    fontWeight: '600',
+    textAlign: 'right',
   },
 });

@@ -72,5 +72,25 @@ public final class SupportDtos {
             Instant createdAt
     ) {
     }
+
+    public record CustomerTicketDto(
+            UUID id,
+            String ticketCode,
+            UUID conversationId,
+            com.vinatrust.bank.support.contracts.enums.TicketStatus status,
+            String intent,
+            com.vinatrust.bank.support.contracts.enums.ActionGroup actionGroup,
+            com.vinatrust.bank.support.contracts.enums.TicketPriority priority,
+            com.vinatrust.bank.support.contracts.enums.SupportTeam assignedTeam,
+            String assignedTeamLabel,
+            String finalReply,
+            Short csatScore,
+            Instant slaResolveDeadline,
+            Instant firstResponseAt,
+            Instant createdAt,
+            Instant updatedAt,
+            Instant closedAt
+    ) {
+    }
 }
 

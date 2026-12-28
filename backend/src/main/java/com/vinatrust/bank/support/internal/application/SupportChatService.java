@@ -12,6 +12,7 @@ import com.vinatrust.bank.support.contracts.enums.TicketStatus;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.ConfirmSelfServiceRequest;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.ConfirmSelfServiceResponse;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.ConversationMessageDto;
+import com.vinatrust.bank.support.internal.api.dto.SupportDtos.CustomerTicketDto;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.SendSupportMessageRequest;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.SupportChatResponse;
 import com.vinatrust.bank.support.internal.domain.AiTriageLog;
@@ -284,6 +285,30 @@ public class SupportChatService {
                 .map(m -> new ConversationMessageDto(
                         m.getId(), m.getDialogTurn(), m.getActorRole(), m.getMaskedContent(),
                         m.isAiAssisted(), m.getAiTransparencyLabel(), m.getCreatedAt()
+                ))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CustomerTicketDto> getCustomerTickets(UUID customerId) {
+        return ticketRepo.findByCustomerIdOrderByCreatedAtDesc(customerId).stream()
+                .map(t -> new CustomerTicketDto(
+                        t.getId(),
+                        t.getTicketCode(),
+                        t.getConversationId(),
+                        t.getStatus(),
+                        t.getIntent(),
+                        t.getActionGroup(),
+                        t.getPriority(),
+                        t.getAssignedTeam(),
+                        t.getAssignedTeam().getReportLabel(),
+                        t.getFinalReply(),
+                        t.getCsatScore(),
+                        t.getSlaResolveDeadline(),
+                        t.getFirstResponseAt(),
+                        t.getCreatedAt(),
+                        t.getUpdatedAt(),
+                        t.getClosedAt()
                 ))
                 .toList();
     }

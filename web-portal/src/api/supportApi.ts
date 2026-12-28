@@ -6,6 +6,7 @@ import {
   ConfirmSelfServiceResponse,
   ConversationMessageDto,
   CustomerBankingSnapshotDto,
+  CustomerTicketDto,
   SendSupportMessageRequest,
   SupportChatResponse,
   SupportTeam,
@@ -38,6 +39,11 @@ export const supportApi = {
     const response = await axiosClient.get<ApiResponse<ConversationMessageDto[]>>(
       `/support/conversations/${conversationId}/messages`
     );
+    return response.data;
+  },
+
+  getMyTickets: async () => {
+    const response = await axiosClient.get<ApiResponse<CustomerTicketDto[]>>('/support/tickets');
     return response.data;
   },
 
