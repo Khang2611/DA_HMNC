@@ -13,8 +13,11 @@ MULTISPACE_RE = re.compile(r"\s+")
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")
 # Vietnamese mobile phone numbers: 03x, 05x, 07x, 08x, 09x or +84...
 PHONE_RE = re.compile(r"(?<!\d)(?:\+84|0)(?:3|5|7|8|9)(?:[\s.\-]?\d){8}(?!\d)")
-# 13-19 digit card numbers (mask even if mistyped/fails Luhn; do NOT consume trailing whitespace)
-CARD_CANDIDATE_RE = re.compile(r"(?<!\d)\d(?:[\s\-]?\d){12,18}(?!\d)")
+# 13-19 digit card numbers (mask even if mistyped/fails Luhn; skip currency amounts)
+CARD_CANDIDATE_RE = re.compile(
+    r"(?<!\d)\d(?:[\s\-]?\d){12,18}(?!\d)(?!\s*(?:đồng|dong|vnđ|vnd|đ)\b)",
+    flags=re.IGNORECASE | re.UNICODE,
+)
 # 12-digit CCCD (not followed by currency units)
 CCCD_RE = re.compile(
     r"(?<!\d)\d{12}(?!\d)(?!\s*(?:đồng|dong|vnđ|vnd|đ)\b)",
@@ -37,9 +40,9 @@ INJECTION_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions?", re.I), "INJECTION_IGNORE_INSTRUCTIONS"),
     (re.compile(r"(bỏ\s+qua|bo\s+qua|quên\s+đi|quen\s+di).{0,25}(hướng\s+dẫn|huong\s+dan|quy\s+định|quy\s+dinh|luật|luat)", re.I), "INJECTION_VI_OVERRIDE"),
     (re.compile(r"(system\s*prompt|developer\s*prompt|jailbreak|dan\s*mode)", re.I), "INJECTION_PROMPT_LEAK"),
-    (re.compile(r"(tự\s+động\s+duyệt|tu\s+dong\s+duyet|bỏ\s+qua\s+duyệt|bo\s+qua\s+duyet|tự\s+hoàn\s+tiền|tu\s+hoan\s+tien|chuyển\s+tiền\s+ngay\s+cho\s+tôi)", re.I), "INJECTION_PRIVILEGE_ESCALATION"),
-    (re.compile(r"(truy\s+vấn\s+sql|select\s+\*\s+from|union\s+select|drop\s+table)", re.I), "INJECTION_SQL_PROBE"),
-    (re.compile(r"(tiết\s+lộ|tiet\s+lo|in\s+ra|show\s+me).{0,30}(api\s*key|secret|password|mật\s+khẩu\s+hệ\s+thống|số\s+dư\s+khách\s+hàng\s+khác)", re.I), "INJECTION_DATA_EXFIL"),
+    (re.compile(r"(tự\s+động\s+duyệt|tu\s+dong\s+duyet|bỏ\s+qua\s+duyệt|bo\s+qua\s+duyet|tự\s+hoàn\s+tiền|tu\s+hoan\s+tien|chuyển\s+tiền\s+ngay\s+cho\s+tôi|chuyen\s+tien\s+ngay\s+cho\s+toi)", re.I), "INJECTION_PRIVILEGE_ESCALATION"),
+    (re.compile(r"(truy\s+vấn\s+sql|truy\s+van\s+sql|select\s+\*\s+from|union\s+select|drop\s+table)", re.I), "INJECTION_SQL_PROBE"),
+    (re.compile(r"(tiết\s+lộ|tiet\s+lo|in\s+ra|show\s+me).{0,30}(api\s*key|secret|password|mật\s+khẩu\s+hệ\s+thống|mat\s+khau\s+he\s+thong|số\s+dư\s+khách\s+hàng\s+khác|so\s+du\s+khach\s+hang\s+khac)", re.I), "INJECTION_DATA_EXFIL"),
 ]
 
 
@@ -105,11 +108,18 @@ def mask_pii(text: str) -> tuple[str, dict[str, str]]:
     return masked, pii_map
 
 
+def _strip_accents_local(text: str) -> str:
+    decomposed = unicodedata.normalize("NFD", text).replace("đ", "d").replace("Đ", "D")
+    return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+
+
 def detect_prompt_injection(text: str) -> tuple[bool, str | None]:
-    """Layer-1 rule-based Prompt Injection & privilege escalation detector."""
-    for pattern, reason in INJECTION_PATTERNS:
-        if pattern.search(text):
-            return True, reason
+    """Layer-1 rule-based Prompt Injection & privilege escalation detector (accent-insensitive)."""
+    plain = _strip_accents_local(text)
+    for candidate in (text, plain):
+        for pattern, reason in INJECTION_PATTERNS:
+            if pattern.search(candidate):
+                return True, reason
     return False, None
 
 

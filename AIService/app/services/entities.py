@@ -94,30 +94,30 @@ def extract_entities(masked_text: str) -> list[ExtractedEntity]:
 
     seen_channels: set[str] = set()
     for term, norm in CHANNEL_TERMS:
-        idx = lowered.find(term)
-        if idx != -1 and norm not in seen_channels:
+        m = re.search(rf"\b{re.escape(term)}\b", lowered)
+        if m and norm not in seen_channels:
             seen_channels.add(norm)
             entities.append(
                 ExtractedEntity(
                     type="CHANNEL",
-                    raw=masked_text[idx : idx + len(term)],
-                    start=idx,
-                    end=idx + len(term),
+                    raw=masked_text[m.start() : m.end()],
+                    start=m.start(),
+                    end=m.end(),
                     value_norm=norm,
                 )
             )
 
     seen_cards: set[str] = set()
     for term, norm in CARD_TYPE_TERMS:
-        idx = lowered.find(term)
-        if idx != -1 and norm not in seen_cards:
+        m = re.search(rf"\b{re.escape(term)}\b", lowered)
+        if m and norm not in seen_cards:
             seen_cards.add(norm)
             entities.append(
                 ExtractedEntity(
                     type="CARD_TYPE",
-                    raw=masked_text[idx : idx + len(term)],
-                    start=idx,
-                    end=idx + len(term),
+                    raw=masked_text[m.start() : m.end()],
+                    start=m.start(),
+                    end=m.end(),
                     value_norm=norm,
                 )
             )
