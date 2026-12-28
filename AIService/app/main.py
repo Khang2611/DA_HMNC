@@ -46,7 +46,12 @@ def verify_internal_api_key(
 
 @app.get("/health")
 def health_check() -> dict[str, str]:
-    return {"status": "ok", "service": "ai-service"}
+    return {
+        "status": "ok",
+        "service": "ai-service",
+        "triage_backend": triage_service.active_backend,
+        "rag_backend": answer_service.active_backend,
+    }
 
 
 @app.post(
@@ -91,5 +96,9 @@ def reindex_kb(payload: KbReindexRequest) -> KbReindexResponse:
     return KbReindexResponse(
         status="ok",
         indexed_count=count,
-        model_versions={"stage": "1", "retriever": "bm25", "triage": "tfidf_lr_v1"},
+        model_versions={
+            "stage": "2",
+            "retriever": answer_service.active_backend,
+            "triage": triage_service.active_backend,
+        },
     )

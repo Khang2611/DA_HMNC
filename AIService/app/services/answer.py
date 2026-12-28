@@ -3,6 +3,7 @@ S4-A (BM25 Baseline + Numeric Check) & S4-B (Self-Service 3-Step Guidance + Deep
 """
 
 import json
+import logging
 import math
 import re
 from collections import Counter
@@ -12,6 +13,8 @@ from app.core.config import settings
 from app.core.enums import HelpdeskIntent
 from app.schemas.contracts import AnswerRequest, AnswerResponse, UsedNumber
 from app.services.hard_rules import strip_accents
+
+logger = logging.getLogger(__name__)
 
 TOKEN_RE = re.compile(r"\w+", flags=re.UNICODE)
 
@@ -186,6 +189,26 @@ class Bm25KnowledgeIndex:
         self.avg_len = (total_len / len(self.tf)) if self.tf else 1.0
         return len(self.doc_lookup)
 
+    def rank_all(self, query: str) -> list[tuple[int, float]]:
+        """Return (section_index, bm25_score) sorted descending across all sections."""
+        q_tokens = _tokenize_bm25(query)
+        n_docs = len(self.sections)
+        scored: list[tuple[int, float]] = []
+        for idx in range(n_docs):
+            doc_len = sum(self.tf[idx].values()) or 1
+            score = 0.0
+            for tok in q_tokens:
+                if tok not in self.tf[idx]:
+                    continue
+                df = self.df[tok]
+                idf = math.log(1.0 + (n_docs - df + 0.5) / (df + 0.5))
+                freq = self.tf[idx][tok]
+                denom = freq + self.k1 * (1.0 - self.b + self.b * (doc_len / self.avg_len))
+                score += idf * (freq * (self.k1 + 1.0)) / denom
+            scored.append((idx, score))
+        scored.sort(key=lambda x: x[1], reverse=True)
+        return scored
+
     def search(self, query: str, action_group: str | None = None, top_k: int = 3) -> list[tuple[dict, float]]:
         q_tokens = _tokenize_bm25(query)
         n_docs = len(self.sections)
@@ -211,13 +234,40 @@ class Bm25KnowledgeIndex:
 
 
 class AnswerService:
-    """Stage 1 S4-A (BM25 template answer + numeric check) and S4-B (3-step self-service)."""
+    """S4-A (Hybrid RAG or BM25 fallback + Numeric Check) and S4-B (3-step self-service)."""
 
-    def __init__(self) -> None:
+    def __init__(self, backend: str | None = None, hybrid_dir: Path | None = None) -> None:
         self.kb_index = Bm25KnowledgeIndex()
+        self.requested_backend = (backend or settings.rag_backend).lower()
+        self.hybrid_dir = hybrid_dir or settings.hybrid_rag_artifact_dir
+        self.hybrid_retriever = None
+        self.active_backend = "bm25"
+
+        if self.requested_backend in ("auto", "hybrid"):
+            self._try_load_hybrid()
+
+    def _try_load_hybrid(self) -> None:
+        try:
+            from app.services.hybrid_rag import HybridRagRetriever
+
+            self.hybrid_retriever = HybridRagRetriever(
+                artifact_dir=self.hybrid_dir,
+                device=settings.device,
+            )
+            self.active_backend = "hybrid_rerank"
+        except Exception as exc:
+            logger.warning(
+                "Hybrid RAG unavailable (%s); falling back to BM25.",
+                exc,
+            )
+            self.hybrid_retriever = None
+            self.active_backend = "bm25"
 
     def reindex(self, documents: list[dict] | None = None) -> int:
-        return self.kb_index.reload(documents)
+        count = self.kb_index.reload(documents)
+        if self.hybrid_retriever is not None and documents is not None:
+            self.hybrid_retriever.reindex_sections(self.kb_index.sections)
+        return count
 
     def _verify_numbers(self, used_numbers: list[UsedNumber], doc_ids: list[str]) -> bool:
         allowed: set[tuple[str, str]] = set()
@@ -269,20 +319,52 @@ class AnswerService:
                 fallback_reason="OUT_OF_DOMAIN_INTENT",
             )
 
-        # Group A: BM25 retrieval over action_group == 'A' sections
-        hits = self.kb_index.search(req.masked_text, action_group="A", top_k=2)
-        if not hits:
-            return AnswerResponse(
-                session_id=req.session_id,
-                answer="Thông tin Quý khách hỏi nằm ngoài tài liệu quy chuẩn tự động. Yêu cầu đang được chuyển đến chuyên viên hỗ trợ.",
-                citations=[],
-                used_numbers=[],
-                fact_check_passed=True,
-                fallback_to_c=True,
-                fallback_reason="NO_KB_MATCH",
-            )
+        # Group A: Hybrid RAG (if active) or BM25 retrieval over action_group == 'A' sections
+        rerank_score: float | None = None
+        if self.hybrid_retriever is not None:
+            try:
+                hybrid_hits = self.hybrid_retriever.search(
+                    req.masked_text, self.kb_index, action_group="A", top_k=2
+                )
+                if not hybrid_hits:
+                    return AnswerResponse(
+                        session_id=req.session_id,
+                        answer="Thông tin Quý khách hỏi nằm ngoài tài liệu quy chuẩn tự động. Yêu cầu đang được chuyển đến chuyên viên hỗ trợ.",
+                        citations=[],
+                        used_numbers=[],
+                        fact_check_passed=True,
+                        fallback_to_c=True,
+                        fallback_reason="NO_KB_MATCH",
+                    )
+                top_sec, rerank_score, top_score = hybrid_hits[0]
+            except Exception as exc:
+                logger.warning("Hybrid RAG search failed (%s); falling back to BM25.", exc)
+                hits = self.kb_index.search(req.masked_text, action_group="A", top_k=2)
+                if not hits:
+                    return AnswerResponse(
+                        session_id=req.session_id,
+                        answer="Thông tin Quý khách hỏi nằm ngoài tài liệu quy chuẩn tự động. Yêu cầu đang được chuyển đến chuyên viên hỗ trợ.",
+                        citations=[],
+                        used_numbers=[],
+                        fact_check_passed=True,
+                        fallback_to_c=True,
+                        fallback_reason="NO_KB_MATCH",
+                    )
+                top_sec, top_score = hits[0]
+        else:
+            hits = self.kb_index.search(req.masked_text, action_group="A", top_k=2)
+            if not hits:
+                return AnswerResponse(
+                    session_id=req.session_id,
+                    answer="Thông tin Quý khách hỏi nằm ngoài tài liệu quy chuẩn tự động. Yêu cầu đang được chuyển đến chuyên viên hỗ trợ.",
+                    citations=[],
+                    used_numbers=[],
+                    fact_check_passed=True,
+                    fallback_to_c=True,
+                    fallback_reason="NO_KB_MATCH",
+                )
+            top_sec, top_score = hits[0]
 
-        top_sec, top_score = hits[0]
         doc_id = top_sec["doc_id"]
 
         # Relative query content-word coverage + intent-to-doc consistency gate
@@ -301,8 +383,16 @@ class AnswerService:
         allowed_docs = INTENT_ALLOWED_DOCS.get(req.intent, set())
         domain_match = (not allowed_docs) or (doc_id in allowed_docs)
 
+        # Combine reranker threshold with BM25 lexical safety gate to prevent false-rejecting valid Group A
+        rerank_rejected = False
+        if rerank_score is not None and self.hybrid_retriever is not None:
+            below_thresh = rerank_score < self.hybrid_retriever.rerank_rejection_threshold
+            strong_lexical_match = domain_match and coverage >= 0.45 and len(oov_kb_terms) <= 1 and top_score >= 6.0
+            rerank_rejected = below_thresh and not strong_lexical_match
+
         if (
-            top_score < 3.0
+            rerank_rejected
+            or top_score < 3.0
             or coverage < 0.45
             or len(oov_kb_terms) >= 2
             or (not domain_match and top_score < 6.0)

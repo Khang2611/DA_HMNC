@@ -375,7 +375,9 @@ public class SupportChatService {
     private UUID resolveAiActorId() {
         return identityQuery.findUserByUsername(aiAgentUsername)
                 .map(UserSummaryDto::id)
-                .orElse(UUID.nameUUIDFromBytes(aiAgentUsername.getBytes()));
+                .orElseThrow(() -> new IllegalStateException(
+                        "Tài khoản hệ thống AI_AGENT chưa được khởi tạo: " + aiAgentUsername
+                ));
     }
 
     private String toJson(Object value) {

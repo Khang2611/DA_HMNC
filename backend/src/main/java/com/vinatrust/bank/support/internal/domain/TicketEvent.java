@@ -65,5 +65,15 @@ public class TicketEvent {
         this.metadataJson = metadataJson != null ? metadataJson : "{}";
         this.createdAt = Instant.now();
     }
+
+    public UUID getId() { return id; }
+    public UUID getTicketId() { return ticketId; }
+    public String getFromStatus() { return fromStatus; }
+    public String getToStatus() { return toStatus; }
+    public UUID getActorId() { return actorId; }
+    public String getActorRole() { return actorRole; }
+    public String getNote() { return note; }
+    public String getMetadataJson() { return metadataJson; }
+    public Instant getCreatedAt() { return createdAt; }
 }
 

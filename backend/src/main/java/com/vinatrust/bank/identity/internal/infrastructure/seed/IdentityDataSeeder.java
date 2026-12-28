@@ -27,7 +27,7 @@ public class IdentityDataSeeder implements CommandLineRunner {
     @Value("${app.seed.admin.username:admin}")
     private String adminUsername;
 
-    @Value("${app.seed.admin.password:VinaTrustAdmin@2026}")
+    @Value("${app.seed.admin.password:Admin@2026}")
     private String adminPassword;
 
     @Value("${app.seed.admin.email:admin@vinatrust.vn}")
@@ -43,7 +43,31 @@ public class IdentityDataSeeder implements CommandLineRunner {
     private String aiAgentEmail;
 
     @Value("${app.seed.ai-agent.phone:0900000002}")
-    private String aiAgentPhone;
+    private String aiAgentPhone = "0900000002";
+
+    @Value("${app.seed.agent.username:agent1}")
+    private String agentUsername = "agent1";
+
+    @Value("${app.seed.agent.password:Agent@2026}")
+    private String agentPassword = "Agent@2026";
+
+    @Value("${app.seed.agent.email:agent1@vinatrust.vn}")
+    private String agentEmail = "agent1@vinatrust.vn";
+
+    @Value("${app.seed.agent.phone:0900000003}")
+    private String agentPhone = "0900000003";
+
+    @Value("${app.seed.team-lead.username:lead1}")
+    private String teamLeadUsername = "lead1";
+
+    @Value("${app.seed.team-lead.password:Lead@2026}")
+    private String teamLeadPassword = "Lead@2026";
+
+    @Value("${app.seed.team-lead.email:lead1@vinatrust.vn}")
+    private String teamLeadEmail = "lead1@vinatrust.vn";
+
+    @Value("${app.seed.team-lead.phone:0900000004}")
+    private String teamLeadPhone = "0900000004";
 
     public IdentityDataSeeder(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
@@ -55,6 +79,8 @@ public class IdentityDataSeeder implements CommandLineRunner {
     public void run(String... args) {
         seedAdmin();
         seedAiAgent();
+        seedStaffAccount(agentUsername, agentEmail, agentPhone, agentPassword, "Nhân Viên Hỗ Trợ (Agent 1)", Role.AGENT);
+        seedStaffAccount(teamLeadUsername, teamLeadEmail, teamLeadPhone, teamLeadPassword, "Trưởng Nhóm Kiểm Duyệt (Lead 1)", Role.TEAM_LEAD);
     }
 
     private void seedAdmin() {
@@ -119,5 +145,40 @@ public class IdentityDataSeeder implements CommandLineRunner {
         userRepository.save(aiAgent);
         log.info("Successfully seeded AI_AGENT service account: username='{}', role=[{}]",
                 aiAgentUsername, Role.AI_AGENT);
+    }
+
+    private void seedStaffAccount(
+            String username,
+            String email,
+            String phone,
+            String rawPassword,
+            String fullName,
+            Role role
+    ) {
+        String normalizedUsername = username.trim().toLowerCase();
+        if (userRepository.existsByRole(role) || userRepository.existsByUsername(normalizedUsername)) {
+            log.info("{} account already exists. Skipping seeding.", role);
+            return;
+        }
+
+        User staff = new User(
+                UUID.randomUUID(),
+                normalizedUsername,
+                email.trim().toLowerCase(),
+                phone.trim(),
+                fullName,
+                null,
+                passwordEncoder.encode(rawPassword),
+                null,
+                role,
+                UserStatus.ACTIVE,
+                "VERIFIED",
+                true,
+                true,
+                null,
+                null
+        );
+        userRepository.save(staff);
+        log.info("Successfully seeded {} account: username='{}', email='{}'", role, normalizedUsername, email);
     }
 }

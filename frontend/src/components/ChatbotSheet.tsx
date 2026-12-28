@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatMessage } from '../types/banking';
 import { INITIAL_CHAT_MESSAGES } from '../data/mockData';
 import { Palette, Typography, Spacing, Radius } from '../theme/tokens';
@@ -24,6 +25,8 @@ interface ChatbotSheetProps {
  * Built with Apple-inspired minimalist bubbles, suggested actions, and clean financial cards.
  */
 export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
+  const insets = useSafeAreaInsets();
+  const flatListRef = useRef<FlatList<ChatMessage>>(null);
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_CHAT_MESSAGES);
   const [conversationId, setConversationId] = useState<string | undefined>(undefined);
   const [inputText, setInputText] = useState('');
@@ -131,7 +134,8 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 56 : 24}
       style={styles.container}
     >
       {/* Assistant Header */}
@@ -154,9 +158,12 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
 
       {/* Message Stream */}
       <FlatList
+        ref={flatListRef}
         data={messages}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
         renderItem={({ item }) => {
           const isUser = item.sender === 'user';
           return (
@@ -249,7 +256,11 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
       />
 
       {/* Input Bar */}
-      <GlassView variant="dark" borderRadius={0} style={styles.inputContainer}>
+      <GlassView
+        variant="dark"
+        borderRadius={0}
+        style={[styles.inputContainer, { paddingBottom: Math.max(Spacing.md, insets.bottom) }]}
+      >
         <TextInput
           value={inputText}
           onChangeText={setInputText}

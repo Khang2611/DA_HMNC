@@ -6,6 +6,7 @@ S2 & S3 — Stage 1 Triage Service:
 """
 
 import json
+import logging
 from pathlib import Path
 
 import joblib
@@ -19,6 +20,8 @@ from app.schemas.contracts import RouteDecision, TriageRequest, TriageResponse
 from app.services.entities import extract_entities
 from app.services.guardrails import run_s1_guardrail
 from app.services.hard_rules import evaluate_hard_rules, strip_accents
+
+logger = logging.getLogger(__name__)
 
 INTENT_TO_TEAM: dict[HelpdeskIntent, SupportTeam] = {
     HelpdeskIntent.LOST_STOLEN_CARD: SupportTeam.EMERGENCY_FRAUD,
@@ -143,9 +146,14 @@ def train_triage_baseline(dataset_path: Path | None = None, artifact_path: Path 
 
 
 class TriageService:
-    """Loads or trains the Stage 1 TF-IDF + Hard-Rule triage pipeline."""
+    """S2/S3 Triage pipeline: Stage 2 Multi-head PhoBERT (or Stage 1 TF-IDF fallback) + Hard Rules."""
 
-    def __init__(self, artifact_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        artifact_path: Path | None = None,
+        backend: str | None = None,
+        phobert_dir: Path | None = None,
+    ) -> None:
         self.artifact_path = artifact_path or (
             Path(__file__).resolve().parents[2] / "artifacts" / "triage_baseline.joblib"
         )
@@ -154,12 +162,56 @@ class TriageService:
         else:
             self.bundle = train_triage_baseline(artifact_path=self.artifact_path)
 
+        self.requested_backend = (backend or settings.triage_backend).lower()
+        self.phobert_dir = phobert_dir or settings.phobert_artifact_dir
+        self.phobert_model = None
+        self.active_backend = "tfidf_lr_v1"
+
+        if self.requested_backend in ("auto", "phobert"):
+            self._try_load_phobert()
+
+    def _try_load_phobert(self) -> None:
+        try:
+            from app.services.phobert_triage import PhoBertTriageModel
+
+            self.phobert_model = PhoBertTriageModel(
+                artifact_dir=self.phobert_dir,
+                device=settings.device,
+            )
+            self.active_backend = "phobert_v2"
+        except Exception as exc:
+            logger.warning(
+                "PhoBERT triage unavailable (%s); falling back to TF-IDF baseline.",
+                exc,
+            )
+            self.phobert_model = None
+            self.active_backend = "tfidf_lr_v1"
+
+    def _predict_ml_probs(self, masked_text: str) -> dict:
+        """Return calibrated probabilities from PhoBERT when active, else TF-IDF baseline."""
+        if self.phobert_model is not None:
+            try:
+                return self.phobert_model.predict_probs(masked_text)
+            except Exception as exc:
+                logger.warning("PhoBERT inference failed (%s); falling back to TF-IDF.", exc)
+
+        X = self.bundle["vectorizer"].transform([masked_text])
+        return {
+            "intent_probs": self.bundle["intent_clf"].predict_proba(X)[0],
+            "intent_classes": self.bundle["intent_clf"].classes_,
+            "group_probs": self.bundle["group_clf"].predict_proba(X)[0],
+            "group_classes": self.bundle["group_clf"].classes_,
+            "prio_probs": self.bundle["prio_clf"].predict_proba(X)[0],
+            "prio_classes": self.bundle["prio_clf"].classes_,
+            "ood_threshold": None,
+        }
+
     def predict_raw(self, masked_text: str) -> dict:
         """Predict intent, action_group, priority + apply P1 hard rules (used by eval & runtime)."""
-        X = self.bundle["vectorizer"].transform([masked_text])
+        ml = self._predict_ml_probs(masked_text)
 
-        intent_probs = self.bundle["intent_clf"].predict_proba(X)[0]
-        intent_classes = self.bundle["intent_clf"].classes_
+        intent_probs = ml["intent_probs"]
+        intent_classes = ml["intent_classes"]
         best_i = int(intent_probs.argmax())
         pred_intent = HelpdeskIntent(intent_classes[best_i])
         intent_conf = float(intent_probs[best_i])
@@ -170,18 +222,20 @@ class TriageService:
         if len(sorted_idx) > 1 and float(intent_probs[sorted_idx[1]]) >= 0.20:
             secondary_intent = HelpdeskIntent(intent_classes[int(sorted_idx[1])])
 
-        group_probs = self.bundle["group_clf"].predict_proba(X)[0]
-        group_classes = self.bundle["group_clf"].classes_
+        group_probs = ml["group_probs"]
+        group_classes = ml["group_classes"]
         best_g = int(group_probs.argmax())
         pred_group = ActionGroup(group_classes[best_g])
         group_conf = float(group_probs[best_g])
 
-        prio_probs = self.bundle["prio_clf"].predict_proba(X)[0]
-        prio_classes = self.bundle["prio_clf"].classes_
+        prio_probs = ml["prio_probs"]
+        prio_classes = ml["prio_classes"]
         best_p = int(prio_probs.argmax())
         pred_prio = TicketPriority(prio_classes[best_p])
 
         confidence = min(intent_conf, group_conf)
+        thresh_a = ml["ood_threshold"] if ml["ood_threshold"] is not None else CONFIDENCE_THRESHOLD_A
+        thresh_b = ml["ood_threshold"] if ml["ood_threshold"] is not None else CONFIDENCE_THRESHOLD_B
 
         # S2 Safety Hard-Rules always override ML
         hard_triggered, risk_flags, override_intent = evaluate_hard_rules(masked_text)
@@ -220,10 +274,10 @@ class TriageService:
             if pred_intent == HelpdeskIntent.OUT_OF_DOMAIN:
                 pred_group = ActionGroup.C
                 pred_prio = TicketPriority.P4
-            elif pred_group == ActionGroup.A and group_conf < CONFIDENCE_THRESHOLD_A:
+            elif pred_group == ActionGroup.A and group_conf < thresh_a:
                 pred_group = ActionGroup.C
                 pred_prio = TicketPriority.P3
-            elif pred_group == ActionGroup.B and group_conf < CONFIDENCE_THRESHOLD_B:
+            elif pred_group == ActionGroup.B and group_conf < thresh_b:
                 pred_group = ActionGroup.C
                 pred_prio = TicketPriority.P3
 

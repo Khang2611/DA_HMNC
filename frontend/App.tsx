@@ -19,6 +19,8 @@ import { AuthTransitionNavigator } from './src/components/auth/AuthTransitionNav
 import { QuickAuthOverlay } from './src/components/QuickAuthOverlay';
 import { LockedHomeShell } from './src/components/LockedHomeShell';
 import { useAppLaunchFlow } from './src/hooks/useAppLaunchFlow';
+import { getCurrentUserRole, signOut, UserRole } from './src/services/authService';
+import { StaffDashboardScreen } from './src/screens/StaffDashboardScreen';
 import { Palette, Typography, Spacing, Radius } from './src/theme/tokens';
 import { MOCK_ACCOUNTS, MOCK_TRANSACTIONS, MOCK_SAVINGS_ACCOUNTS } from './src/data/mockData';
 import { AccountCard } from './src/components/AccountCard';
@@ -898,6 +900,17 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
 function AuthenticatedHomeScreenWrapper({ onSignOut }: { onSignOut: () => void }) {
   const fadeAnim = useMemo(() => new Animated.Value(0), []);
   const scaleAnim = useMemo(() => new Animated.Value(1.02), []);
+  const [userRole, setUserRole] = useState<UserRole | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getCurrentUserRole().then((role) => {
+      if (active) setUserRole(role);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     Animated.parallel([
@@ -926,7 +939,14 @@ function AuthenticatedHomeScreenWrapper({ onSignOut }: { onSignOut: () => void }
         },
       ]}
     >
-      <HomeScreen onSignOut={onSignOut} />
+      {userRole === null ? null : userRole !== 'CUSTOMER' ? (
+        <StaffDashboardScreen
+          role={userRole}
+          onSignOut={() => onSignOut?.()}
+        />
+      ) : (
+        <HomeScreen onSignOut={onSignOut} />
+      )}
     </Animated.View>
   );
 }
@@ -953,7 +973,7 @@ export default function App() {
         {authState === 'authenticated' && currentScreen === 'home' && (
           <AuthenticatedHomeScreenWrapper
             onSignOut={() => {
-              onLockSession();
+              void signOut();
               onSignOut();
             }}
           />
@@ -967,7 +987,10 @@ export default function App() {
               visible={currentScreen === 'locked_home'}
               userName="Quý Nguyễn"
               onAuthSuccess={onAuthSuccess}
-              onSignOut={onSignOut}
+              onSignOut={() => {
+                void signOut();
+                onSignOut();
+              }}
             />
           </>
         )}
