@@ -230,6 +230,28 @@ export async function unfreezeCustomerAccount(
   });
 }
 
+export async function lockCustomerCard(
+  ticketId: string,
+  cardId: string,
+  reason?: string,
+): Promise<void> {
+  await apiRequest<void>(`/api/v1/support/staff/tickets/${ticketId}/cards/${cardId}/lock`, {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export async function unlockCustomerCard(
+  ticketId: string,
+  cardId: string,
+  reason?: string,
+): Promise<void> {
+  await apiRequest<void>(`/api/v1/support/staff/tickets/${ticketId}/cards/${cardId}/unlock`, {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
+  });
+}
+
 export async function permanentlyLockCustomerCard(
   ticketId: string,
   cardId: string,

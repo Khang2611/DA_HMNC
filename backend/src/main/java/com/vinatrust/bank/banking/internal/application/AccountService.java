@@ -8,6 +8,7 @@ import com.vinatrust.bank.banking.internal.domain.AccountStatus;
 import com.vinatrust.bank.shared.exception.BusinessRuleException;
 import com.vinatrust.bank.shared.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -27,9 +28,13 @@ public class AccountService {
         this.bankingMapper = bankingMapper;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<AccountResponse> getAccountsByUserId(UUID userId) {
-        return accountRepository.findByUserId(userId).stream()
+        List<Account> existing = accountRepository.findByUserId(userId);
+        if (existing.isEmpty()) {
+            existing = List.of(createDefaultAccount(userId));
+        }
+        return existing.stream()
                 .map(bankingMapper::toAccountResponse)
                 .toList();
     }
@@ -46,7 +51,7 @@ public class AccountService {
         return bankingMapper.toAccountResponse(account);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Account createDefaultAccount(UUID userId) {
         String accountNumber;
         do {

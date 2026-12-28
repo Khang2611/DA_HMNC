@@ -266,3 +266,15 @@ export async function settleSavingsOnServer(savingsId: string): Promise<SavingsA
   });
 }
 
+export async function issueCardOnServer(params: {
+  accountId: string;
+  cardType: 'DEBIT' | 'CREDIT';
+  isVirtual: boolean;
+  pin: string;
+}): Promise<CardApiResponse> {
+  return apiRequest<CardApiResponse>('/api/v1/banking/cards/issue', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+}
+

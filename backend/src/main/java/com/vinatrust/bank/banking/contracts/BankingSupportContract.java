@@ -17,6 +17,10 @@ public interface BankingSupportContract {
 
     void unfreezeAccount(UUID accountId, String reason);
 
+    void lockCard(UUID cardId, String reason);
+
+    void unlockCard(UUID cardId, String reason);
+
     void permanentlyLockCard(UUID cardId, String reason);
 
     Optional<AccountOverviewDto> getAccountOverview(UUID accountId);
