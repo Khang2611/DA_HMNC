@@ -15,11 +15,11 @@ export const SETTINGS_PREFS_STORAGE_KEY = '@mauve_settings_prefs';
 
 export const INITIAL_USER_PROFILE: UserProfile = {
   id: 'usr_01',
-  fullName: 'Quý Nguyễn',
-  avatarInitial: 'Q',
+  fullName: 'Test',
+  avatarInitial: 'T',
   phoneNumber: '0901 234 567',
-  email: 'quy.nguyen@mauvebank.vn',
-  dateOfBirth: '15/08/1994',
+  email: 'test@mauvebank.vn',
+  dateOfBirth: '11/09/2000',
   idDocumentType: 'Căn cước công dân gắn chip',
   idDocumentNumber: '079094001234',
   address: 'Số 123 Lê Duẩn, P. Bến Nghé, Quận 1, TP. Hồ Chí Minh',

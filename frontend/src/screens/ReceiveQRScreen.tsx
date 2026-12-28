@@ -57,7 +57,7 @@ export const ReceiveQRScreen: React.FC<ReceiveQRScreenProps> = ({
   const qrSvgRef = useRef<any>(null);
 
   const currentAccount = accounts[selectedAccountIndex] || accounts[0];
-  const accountHolderName = 'QUY NGUYEN';
+  const accountHolderName = 'Test';
 
   // Handle amount change
   const handleAmountChange = (text: string) => {

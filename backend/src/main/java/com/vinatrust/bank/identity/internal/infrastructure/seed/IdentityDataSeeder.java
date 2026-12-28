@@ -36,6 +36,15 @@ public class IdentityDataSeeder implements CommandLineRunner {
     @Value("${app.seed.admin.phone:0900000001}")
     private String adminPhone;
 
+    @Value("${app.seed.ai-agent.username:vinatrust_ai_bot}")
+    private String aiAgentUsername;
+
+    @Value("${app.seed.ai-agent.email:ai-bot@vinatrust.vn}")
+    private String aiAgentEmail;
+
+    @Value("${app.seed.ai-agent.phone:0900000002}")
+    private String aiAgentPhone;
+
     public IdentityDataSeeder(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -44,9 +53,14 @@ public class IdentityDataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        seedAdmin();
+        seedAiAgent();
+    }
+
+    private void seedAdmin() {
         // Idempotent check: Ensure only 1 ADMIN account is created
         if (userRepository.existsByRole(Role.ADMIN) || userRepository.existsByUsername(adminUsername)) {
-            log.info("ADMIN account already exists. Skipping Identity data seeding.");
+            log.info("ADMIN account already exists. Skipping ADMIN seeding.");
             return;
         }
 
@@ -73,5 +87,37 @@ public class IdentityDataSeeder implements CommandLineRunner {
         userRepository.save(admin);
         log.info("Successfully seeded default ADMIN account: username='{}', email='{}', role=[{}]",
                 adminUsername, adminEmail, Role.ADMIN);
+    }
+
+    private void seedAiAgent() {
+        if (userRepository.existsByRole(Role.AI_AGENT) || userRepository.existsByUsername(aiAgentUsername)) {
+            log.info("AI_AGENT service account already exists. Skipping AI_AGENT seeding.");
+            return;
+        }
+
+        // Random unguessable password; interactive login is blocked for Role.AI_AGENT
+        String randomDisabledPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
+
+        User aiAgent = new User(
+                UUID.randomUUID(),
+                aiAgentUsername.trim().toLowerCase(),
+                aiAgentEmail.trim().toLowerCase(),
+                aiAgentPhone.trim(),
+                "VinaTrust AI Helpdesk Bot",
+                null,
+                randomDisabledPasswordHash,
+                null,
+                Role.AI_AGENT,
+                UserStatus.ACTIVE,
+                "VERIFIED",
+                true,
+                true,
+                null,
+                null
+        );
+
+        userRepository.save(aiAgent);
+        log.info("Successfully seeded AI_AGENT service account: username='{}', role=[{}]",
+                aiAgentUsername, Role.AI_AGENT);
     }
 }

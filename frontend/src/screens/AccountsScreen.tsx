@@ -224,7 +224,7 @@ const AccountDetailView: React.FC<AccountDetailViewProps> = ({
                 <Text style={detailStyles.infoValue}>Quý Nguyễn</Text>
               </View>
               <Pressable
-                onPress={() => copyToClipboard('QUY NGUYEN', 'name')}
+                onPress={() => copyToClipboard('Test', 'name')}
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel="Sao chép tên chủ tài khoản"

@@ -29,6 +29,7 @@ spring:
     schemas:
       - identity
       - banking
+      - helpdesk
     locations: classpath:db/migration
 
   mail:
@@ -59,6 +60,14 @@ app:
       password: ${ADMIN_PASSWORD:VinaTrustAdmin@2026}
       email: ${ADMIN_EMAIL:admin@vinatrust.vn}
       phone: ${ADMIN_PHONE:0900000001}
+    ai-agent:
+      username: ${AI_AGENT_USERNAME:vinatrust_ai_bot}
+      email: ${AI_AGENT_EMAIL:ai-bot@vinatrust.vn}
+      phone: ${AI_AGENT_PHONE:0900000002}
+
+  ai:
+    service-url: ${AI_SERVICE_URL:http://localhost:8000}
+    internal-api-key: ${AI_INTERNAL_API_KEY:vinatrust-internal-ai-dev-key}
 
   security:
     jwt:
@@ -84,3 +93,15 @@ app:
       - "*"
     allow-credentials: true
     max-age: 3600
+
+  support:
+    sla:
+      warning-threshold-ratio: 0.75
+      p1-acknowledge-minutes: 5
+      p1-response-minutes: 15
+      transfer-dispute-business-days: 4
+      card-pos-claim-days: 60
+      payment-account-business-days: 30
+      digital-banking-diagnose-hours: 24
+      digital-banking-resolve-business-days: 3
+      general-advisory-hours: 48
