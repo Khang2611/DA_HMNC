@@ -9,6 +9,7 @@ import com.vinatrust.bank.banking.internal.domain.Account;
 import com.vinatrust.bank.banking.internal.domain.AccountRepository;
 import com.vinatrust.bank.banking.internal.domain.Card;
 import com.vinatrust.bank.banking.internal.domain.CardRepository;
+import com.vinatrust.bank.banking.internal.domain.CardStatus;
 import com.vinatrust.bank.shared.exception.ResourceNotFoundException;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,22 @@ public class BankingSupportContractImpl implements BankingSupportContract {
                 .orElseThrow(() -> new ResourceNotFoundException("Tài khoản không tồn tại"));
         account.freeze(reason);
         accountRepository.save(account);
+
+        for (Card card : cardRepository.findByAccountId(accountId)) {
+            if (card.getStatus() == CardStatus.ACTIVE) {
+                String oldStatus = card.getStatus().name();
+                card.lock();
+                cardRepository.save(card);
+                eventPublisher.publishEvent(new CardStatusChangedEvent(
+                        card.getId(),
+                        card.getUserId(),
+                        oldStatus,
+                        card.getStatus().name(),
+                        reason,
+                        Instant.now()
+                ));
+            }
+        }
     }
 
     @Override
@@ -55,6 +72,60 @@ public class BankingSupportContractImpl implements BankingSupportContract {
                 .orElseThrow(() -> new ResourceNotFoundException("Tài khoản không tồn tại"));
         account.unfreeze();
         accountRepository.save(account);
+
+        for (Card card : cardRepository.findByAccountId(accountId)) {
+            if (card.getStatus() == CardStatus.LOCKED) {
+                String oldStatus = card.getStatus().name();
+                card.unlock();
+                cardRepository.save(card);
+                eventPublisher.publishEvent(new CardStatusChangedEvent(
+                        card.getId(),
+                        card.getUserId(),
+                        oldStatus,
+                        card.getStatus().name(),
+                        reason,
+                        Instant.now()
+                ));
+            }
+        }
+    }
+
+    @Override
+    @Transactional
+    public void lockCard(UUID cardId, String reason) {
+        Card card = cardRepository.findById(cardId)
+                .orElseThrow(() -> new ResourceNotFoundException("Thẻ không tồn tại"));
+        String oldStatus = card.getStatus().name();
+        card.lock();
+        cardRepository.save(card);
+
+        eventPublisher.publishEvent(new CardStatusChangedEvent(
+                card.getId(),
+                card.getUserId(),
+                oldStatus,
+                card.getStatus().name(),
+                reason,
+                Instant.now()
+        ));
+    }
+
+    @Override
+    @Transactional
+    public void unlockCard(UUID cardId, String reason) {
+        Card card = cardRepository.findById(cardId)
+                .orElseThrow(() -> new ResourceNotFoundException("Thẻ không tồn tại"));
+        String oldStatus = card.getStatus().name();
+        card.unlock();
+        cardRepository.save(card);
+
+        eventPublisher.publishEvent(new CardStatusChangedEvent(
+                card.getId(),
+                card.getUserId(),
+                oldStatus,
+                card.getStatus().name(),
+                reason,
+                Instant.now()
+        ));
     }
 
     @Override

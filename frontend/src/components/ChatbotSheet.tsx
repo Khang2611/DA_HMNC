@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatMessage } from '../types/banking';
-import { INITIAL_CHAT_MESSAGES } from '../data/mockData';
 import { Palette, Typography, Spacing, Radius } from '../theme/tokens';
 import { GlassView } from './GlassView';
 import {
@@ -19,6 +18,15 @@ import {
   getConversationMessages,
   sendSupportMessage,
 } from '../services/supportService';
+
+const WELCOME_CHAT_MESSAGES: ChatMessage[] = [
+  {
+    id: 'msg_welcome',
+    sender: 'assistant',
+    text: 'Xin chào Quý khách! Tôi là Trợ lý AI Helpdesk VinaTrust Bank. Quý khách cần hỗ trợ về biểu phí, thẻ, giao dịch hay sự cố khẩn cấp nào ạ?',
+    timestamp: 'Hôm nay',
+  },
+];
 
 interface ChatbotSheetProps {
   onClose?: () => void;
@@ -31,7 +39,7 @@ interface ChatbotSheetProps {
 export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList<ChatMessage>>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_CHAT_MESSAGES);
+  const [messages, setMessages] = useState<ChatMessage[]>(WELCOME_CHAT_MESSAGES);
   const [conversationId, setConversationId] = useState<string | undefined>(undefined);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);

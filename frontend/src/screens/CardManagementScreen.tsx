@@ -76,6 +76,12 @@ export interface CardManagementScreenProps {
   transactions: Transaction[];
   onClose: () => void;
   onUpdateCard: (updatedCard: BankCard) => void;
+  onIssueCard?: (params: {
+    accountId: string;
+    cardType: 'DEBIT' | 'CREDIT';
+    isVirtual: boolean;
+    pin: string;
+  }) => Promise<void>;
   onOpenHistory?: (cardId?: string) => void;
 }
 
@@ -89,6 +95,7 @@ export const CardManagementScreen: React.FC<CardManagementScreenProps> = ({
   transactions,
   onClose,
   onUpdateCard,
+  onIssueCard,
   onOpenHistory,
 }) => {
   const insets = useSafeAreaInsets();
@@ -98,7 +105,7 @@ export const CardManagementScreen: React.FC<CardManagementScreenProps> = ({
   const [selectedCardIndex, setSelectedCardIndex] = useState(0);
   const cardListRef = useRef<FlatList<BankCard>>(null);
 
-  const selectedCard: BankCard = cards[selectedCardIndex] || cards[0];
+  const selectedCard: BankCard | undefined = cards[selectedCardIndex] || cards[0];
 
   // Modals State
   const [isLockModalOpen, setIsLockModalOpen] = useState(false);
@@ -106,6 +113,12 @@ export const CardManagementScreen: React.FC<CardManagementScreenProps> = ({
   const [isDetailsRevealedModalOpen, setIsDetailsRevealedModalOpen] = useState(false);
   const [isLimitModalOpen, setIsLimitModalOpen] = useState(false);
   const [isLostModalOpen, setIsLostModalOpen] = useState(false);
+  const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
+  const [issueCardType, setIssueCardType] = useState<'DEBIT' | 'CREDIT'>('DEBIT');
+  const [issueIsVirtual, setIssueIsVirtual] = useState(true);
+  const [issuePin, setIssuePin] = useState('');
+  const [issueError, setIssueError] = useState('');
+  const [issueLoading, setIssueLoading] = useState(false);
 
   // Card Limit Edit State
   const [newLimitInput, setNewLimitInput] = useState('');
@@ -129,13 +142,15 @@ export const CardManagementScreen: React.FC<CardManagementScreenProps> = ({
 
   // Linked Account for Selected Card
   const linkedAccount = useMemo(() => {
+    if (!selectedCard) return undefined;
     return accounts.find((a) => a.id === selectedCard.linkedAccountId);
-  }, [accounts, selectedCard.linkedAccountId]);
+  }, [accounts, selectedCard?.linkedAccountId]);
 
   // Card-specific Transactions
   const cardTransactions = useMemo(() => {
+    if (!selectedCard) return [];
     return transactions.filter((t) => t.cardId === selectedCard.id);
-  }, [transactions, selectedCard.id]);
+  }, [transactions, selectedCard?.id]);
 
   // ── Carousel Scroll Handler ────────────────────────────────────────────────
   const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -455,12 +470,178 @@ export const CardManagementScreen: React.FC<CardManagementScreenProps> = ({
     );
   };
 
+  const handleConfirmIssueCard = async () => {
+    const cleanPin = issuePin.replace(/\D/g, '');
+    if (cleanPin.length !== 6) {
+      setIssueError('Mã PIN thẻ phải gồm đúng 6 chữ số.');
+      return;
+    }
+    const targetAccount = accounts.find((a) => a.id !== 'loading_account' && a.id !== 'empty_account');
+    if (!targetAccount) {
+      setIssueError('Quý khách cần có tài khoản thanh toán trước khi phát hành thẻ.');
+      return;
+    }
+    if (!onIssueCard) return;
+    setIssueError('');
+    setIssueLoading(true);
+    try {
+      await onIssueCard({
+        accountId: targetAccount.id,
+        cardType: issueCardType,
+        isVirtual: issueIsVirtual,
+        pin: cleanPin,
+      });
+      setIsIssueModalOpen(false);
+      setIssuePin('');
+      setFeedback({
+        visible: true,
+        variant: 'success',
+        title: 'Phát hành thẻ thành công',
+        message: `Thẻ ${issueCardType === 'CREDIT' ? 'Tín dụng' : 'Ghi nợ'} mới đã được phát hành.`,
+      });
+    } catch (err) {
+      setIssueError(err instanceof Error ? err.message : 'Không thể phát hành thẻ.');
+    } finally {
+      setIssueLoading(false);
+    }
+  };
+
+  const issueCardModal = (
+    <Modal visible={isIssueModalOpen} transparent animationType="fade" onRequestClose={() => setIsIssueModalOpen(false)}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'center', padding: Spacing.lg }}>
+        <View style={{ backgroundColor: Palette.surfaceL2, borderRadius: Radius.xl, padding: Spacing.lg, gap: Spacing.md, borderWidth: 1, borderColor: 'rgba(240,217,228,0.12)' }}>
+          <Text style={{ color: Palette.white, fontSize: Typography.fontSize.title3, fontWeight: '700' }}>
+            Phát hành thẻ mới
+          </Text>
+          <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+            {(['DEBIT', 'CREDIT'] as const).map((t) => (
+              <Pressable
+                key={t}
+                onPress={() => setIssueCardType(t)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: Radius.md,
+                  alignItems: 'center',
+                  backgroundColor: issueCardType === t ? Palette.primary : Palette.surfaceL1,
+                }}
+              >
+                <Text style={{ color: Palette.white, fontWeight: '600' }}>
+                  {t === 'DEBIT' ? 'Thẻ Ghi nợ (Debit)' : 'Thẻ Tín dụng (Credit)'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+            {[
+              { val: true, label: 'Thẻ ảo (Dùng ngay)' },
+              { val: false, label: 'Thẻ vật lý' },
+            ].map((opt) => (
+              <Pressable
+                key={String(opt.val)}
+                onPress={() => setIssueIsVirtual(opt.val)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: Radius.md,
+                  alignItems: 'center',
+                  backgroundColor: issueIsVirtual === opt.val ? '#2563EB' : Palette.surfaceL1,
+                }}
+              >
+                <Text style={{ color: Palette.white, fontWeight: '600' }}>{opt.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <TextInput
+            value={issuePin}
+            onChangeText={(t) => {
+              setIssuePin(t.replace(/\D/g, '').slice(0, 6));
+              if (issueError) setIssueError('');
+            }}
+            placeholder="Nhập mã PIN thẻ (6 chữ số)"
+            placeholderTextColor={Palette.secondary}
+            keyboardType="number-pad"
+            secureTextEntry
+            maxLength={6}
+            style={{
+              backgroundColor: Palette.bg,
+              color: Palette.white,
+              borderRadius: Radius.md,
+              padding: 12,
+              borderWidth: 1,
+              borderColor: 'rgba(240,217,228,0.16)',
+            }}
+          />
+          {Boolean(issueError) && (
+            <Text style={{ color: Palette.error, fontSize: Typography.fontSize.footnote }}>{issueError}</Text>
+          )}
+          <View style={{ flexDirection: 'row', gap: Spacing.sm, justifyContent: 'flex-end' }}>
+            <Pressable
+              onPress={() => setIsIssueModalOpen(false)}
+              style={{ paddingHorizontal: 16, paddingVertical: 10, borderRadius: Radius.md, backgroundColor: Palette.surfaceL1 }}
+            >
+              <Text style={{ color: Palette.secondary, fontWeight: '600' }}>Hủy</Text>
+            </Pressable>
+            <Pressable
+              disabled={issueLoading}
+              onPress={handleConfirmIssueCard}
+              style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: Radius.md, backgroundColor: Palette.primary }}
+            >
+              <Text style={{ color: Palette.white, fontWeight: '700' }}>
+                {issueLoading ? 'Đang phát hành...' : 'Xác nhận phát hành'}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+
+  if (!selectedCard) {
+    return (
+      <View style={[styles.root, { backgroundColor: Palette.bg }]}>
+        <StatusBar style="light" />
+        <ScreenHeader title="Quản lý thẻ" onBack={onClose} />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.xl, gap: Spacing.lg }}>
+          <Text style={{ color: Palette.secondary, fontSize: Typography.fontSize.body, textAlign: 'center' }}>
+            Quý khách chưa có thẻ ngân hàng nào được phát hành.
+          </Text>
+          {onIssueCard && (
+            <Pressable
+              onPress={() => setIsIssueModalOpen(true)}
+              style={{ backgroundColor: Palette.primary, paddingHorizontal: 22, paddingVertical: 12, borderRadius: Radius.full }}
+            >
+              <Text style={{ color: Palette.white, fontWeight: '700', fontSize: Typography.fontSize.callout }}>
+                + Phát hành thẻ mới
+              </Text>
+            </Pressable>
+          )}
+        </View>
+        {issueCardModal}
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.root, { backgroundColor: Palette.bg }]}>
       <StatusBar style="light" />
 
       {/* ── Standard Screen Header ── */}
       <ScreenHeader title="Quản lý thẻ" onBack={onClose} />
+
+      {onIssueCard && (
+        <View style={{ paddingHorizontal: Spacing.xl, paddingBottom: Spacing.sm, alignItems: 'flex-end' }}>
+          <Pressable
+            onPress={() => setIsIssueModalOpen(true)}
+            style={{ backgroundColor: Palette.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.full }}
+          >
+            <Text style={{ color: Palette.white, fontWeight: '700', fontSize: Typography.fontSize.footnote }}>
+              + Phát hành thẻ mới
+            </Text>
+          </Pressable>
+        </View>
+      )}
+      {issueCardModal}
 
       {/* ── Scrollable Body ── */}
       <ScrollView
