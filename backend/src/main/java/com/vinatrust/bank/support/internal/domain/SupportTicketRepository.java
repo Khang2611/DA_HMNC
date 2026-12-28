@@ -6,10 +6,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface SupportTicketRepository extends JpaRepository<SupportTicket, UUID> {
     List<SupportTicket> findByCustomerIdOrderByCreatedAtDesc(UUID customerId);
+
+    Optional<SupportTicket> findFirstByConversationIdAndStatusNotInOrderByCreatedAtDesc(
+            UUID conversationId, Collection<TicketStatus> excludedStatuses
+    );
 
     List<SupportTicket> findByAssignedTeamOrderByCreatedAtDesc(SupportTeam assignedTeam);
 

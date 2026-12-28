@@ -1,5 +1,6 @@
 package com.vinatrust.bank.support.internal.application;
 
+import com.vinatrust.bank.banking.contracts.BankingSupportContract;
 import com.vinatrust.bank.shared.exception.BusinessRuleException;
 import com.vinatrust.bank.shared.exception.ResourceNotFoundException;
 import com.vinatrust.bank.support.contracts.enums.SupportTeam;
@@ -8,6 +9,7 @@ import com.vinatrust.bank.support.contracts.enums.TicketStatus;
 import com.vinatrust.bank.support.internal.api.dto.SupportDtos.ConversationMessageDto;
 import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.AdminSlaOverviewDto;
 import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.ApprovalDecisionRequest;
+import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.CustomerBankingSnapshotDto;
 import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.HandoverPackageDto;
 import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.ReplyTicketRequest;
 import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.SubmitApprovalRequest;
@@ -46,6 +48,7 @@ public class SupportTicketWorkflowService {
     private final TicketApprovalRepository approvalRepository;
     private final AiFeedbackLogRepository feedbackLogRepository;
     private final TicketStateMachine stateMachine;
+    private final BankingSupportContract bankingSupportContract;
 
     public SupportTicketWorkflowService(
             SupportTicketRepository ticketRepository,
@@ -54,7 +57,8 @@ public class SupportTicketWorkflowService {
             TicketEventRepository eventRepository,
             TicketApprovalRepository approvalRepository,
             AiFeedbackLogRepository feedbackLogRepository,
-            TicketStateMachine stateMachine
+            TicketStateMachine stateMachine,
+            BankingSupportContract bankingSupportContract
     ) {
         this.ticketRepository = ticketRepository;
         this.handoverRepository = handoverRepository;
@@ -63,6 +67,7 @@ public class SupportTicketWorkflowService {
         this.approvalRepository = approvalRepository;
         this.feedbackLogRepository = feedbackLogRepository;
         this.stateMachine = stateMachine;
+        this.bankingSupportContract = bankingSupportContract;
     }
 
     @Transactional(readOnly = true)
@@ -302,6 +307,95 @@ public class SupportTicketWorkflowService {
                 .stream()
                 .map(this::toEventDto)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public CustomerBankingSnapshotDto getCustomerBankingSnapshot(UUID ticketId) {
+        SupportTicket ticket = findTicketOrThrow(ticketId);
+        return new CustomerBankingSnapshotDto(
+                bankingSupportContract.getCustomerAccounts(ticket.getCustomerId()),
+                bankingSupportContract.getCustomerCards(ticket.getCustomerId())
+        );
+    }
+
+    @Transactional
+    public void freezeCustomerAccount(UUID ticketId, UUID accountId, UUID actorId, String actorRole, String reason) {
+        SupportTicket ticket = findTicketOrThrow(ticketId);
+        assertBankingActionAllowed(ticket, actorRole);
+        String note = (reason != null && !reason.isBlank()) ? reason : "Phong tỏa tài khoản theo xử lý ticket " + ticket.getTicketCode();
+        bankingSupportContract.freezeAccount(accountId, note);
+        recordEvent(ticketId, ticket.getStatus(), ticket.getStatus(), actorId, actorRole, "BANKING_ACTION: FREEZE_ACCOUNT (" + accountId + ") - " + note);
+    }
+
+    @Transactional
+    public void unfreezeCustomerAccount(UUID ticketId, UUID accountId, UUID actorId, String actorRole, String reason) {
+        SupportTicket ticket = findTicketOrThrow(ticketId);
+        assertBankingActionAllowed(ticket, actorRole);
+        String note = (reason != null && !reason.isBlank()) ? reason : "Mở phong tỏa tài khoản theo xử lý ticket " + ticket.getTicketCode();
+        bankingSupportContract.unfreezeAccount(accountId, note);
+        recordEvent(ticketId, ticket.getStatus(), ticket.getStatus(), actorId, actorRole, "BANKING_ACTION: UNFREEZE_ACCOUNT (" + accountId + ") - " + note);
+    }
+
+    @Transactional
+    public void permanentlyLockCustomerCard(UUID ticketId, UUID cardId, UUID actorId, String actorRole, String reason) {
+        SupportTicket ticket = findTicketOrThrow(ticketId);
+        assertBankingActionAllowed(ticket, actorRole);
+        String note = (reason != null && !reason.isBlank()) ? reason : "Khóa thẻ vĩnh viễn theo xử lý ticket " + ticket.getTicketCode();
+        bankingSupportContract.permanentlyLockCard(cardId, note);
+        recordEvent(ticketId, ticket.getStatus(), ticket.getStatus(), actorId, actorRole, "BANKING_ACTION: PERMANENT_LOCK_CARD (" + cardId + ") - " + note);
+    }
+
+    @Transactional
+    public TicketSummaryDto closeTicket(UUID ticketId, UUID actorId, String actorRole, String note) {
+        SupportTicket ticket = findTicketOrThrow(ticketId);
+        TicketStatus prev = ticket.getStatus();
+        stateMachine.assertTransition(prev, TicketStatus.CLOSED, ticket.getPriority());
+        ticket.closeTicket();
+        ticketRepository.save(ticket);
+        recordEvent(ticketId, prev, TicketStatus.CLOSED, actorId, actorRole, note != null ? note : "Đóng ticket sau khi xử lý xong");
+        return toSummaryDto(ticket);
+    }
+
+    @Transactional
+    public ConversationMessageDto sendStaffChatMessage(UUID ticketId, UUID actorId, String actorRole, String message) {
+        if (message == null || message.isBlank()) {
+            throw new BusinessRuleException("Nội dung tin nhắn tư vấn không được để trống");
+        }
+        SupportTicket ticket = findTicketOrThrow(ticketId);
+        if (ticket.getStatus() == TicketStatus.ASSIGNED
+                && stateMachine.canTransition(TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS, ticket.getPriority())) {
+            ticket.assignAgent(actorId);
+            ticket.transitionTo(TicketStatus.IN_PROGRESS);
+            ticketRepository.save(ticket);
+            recordEvent(ticketId, TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS, actorId, actorRole, "Nhân viên bắt đầu tư vấn trực tiếp");
+        }
+
+        List<SupportMessage> existing = messageRepository.findByConversationIdOrderByDialogTurnAsc(ticket.getConversationId());
+        int nextTurn = existing.isEmpty() ? 1 : existing.getLast().getDialogTurn() + 1;
+        SupportMessage msg = new SupportMessage(
+                UUID.randomUUID(),
+                ticket.getConversationId(),
+                nextTurn,
+                actorId,
+                actorRole,
+                message.trim(),
+                false,
+                null,
+                "[]",
+                "NOT_APPLICABLE"
+        );
+        messageRepository.save(msg);
+        return toMessageDto(msg);
+    }
+
+    private void assertBankingActionAllowed(SupportTicket ticket, String actorRole) {
+        if (ticket.getPriority() == TicketPriority.P1
+                && ticket.getStatus() != TicketStatus.AGENT_ANSWERED
+                && !"TEAM_LEAD".equals(actorRole)) {
+            throw new BusinessRuleException(
+                    "Thao tác Core Banking cho ca P1 yêu cầu Trưởng nhóm (TEAM_LEAD) hoặc phải qua phê duyệt Maker-Checker trước"
+            );
+        }
     }
 
     private SupportTicket findTicketOrThrow(UUID ticketId) {

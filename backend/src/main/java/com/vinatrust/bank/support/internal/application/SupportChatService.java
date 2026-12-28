@@ -150,6 +150,37 @@ public class SupportChatService {
 
         UUID aiActorId = resolveAiActorId();
 
+        // 0. If conversation already has an active human ticket, route customer message straight to it
+        var activeTicketOpt = ticketRepo.findFirstByConversationIdAndStatusNotInOrderByCreatedAtDesc(
+                conv.getId(),
+                List.of(TicketStatus.CLOSED, TicketStatus.LABELED_S8)
+        );
+        if (activeTicketOpt.isPresent() && !"BLOCKED".equalsIgnoreCase(triage.route())) {
+            SupportTicket activeTicket = activeTicketOpt.get();
+            String ack = "Tin nhắn của Quý khách đã được chuyển tới chuyên viên đang xử lý hồ sơ "
+                    + activeTicket.getTicketCode() + ".";
+            return new SupportChatResponse(
+                    conv.getId(),
+                    customerMsg.getId(),
+                    customerMsg.getId(),
+                    "C",
+                    activeTicket.getIntent(),
+                    "C",
+                    activeTicket.getPriority().name(),
+                    activeTicket.getAssignedTeam().name(),
+                    ack,
+                    null,
+                    List.of(),
+                    List.of(),
+                    null,
+                    activeTicket.getId(),
+                    activeTicket.getTicketCode(),
+                    activeTicket.getSlaResolveDeadline(),
+                    false,
+                    null
+            );
+        }
+
         // 1. Blocked by S1 Prompt Injection Guardrail
         if ("BLOCKED".equalsIgnoreCase(triage.route())) {
             conv.updateStatus("BLOCKED_GUARD");
