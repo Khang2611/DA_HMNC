@@ -76,6 +76,10 @@ export const AdminUsersPage: React.FC = () => {
       if (auditRes.data) setAuditEvents(auditRes.data);
     } catch (err) {
       console.error('Fetch users error', err);
+      setUsers([]);
+      setTotalElements(0);
+      setTotalPages(0);
+      setToastMessage({ text: 'Không tải được danh sách người dùng từ máy chủ.', type: 'error' });
     } finally {
       setIsLoading(false);
     }

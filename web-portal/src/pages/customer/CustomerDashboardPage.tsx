@@ -43,6 +43,13 @@ export const CustomerDashboardPage: React.FC = () => {
   const [isSavingsOpen, setIsSavingsOpen] = useState(false);
   const [isIssueCardOpen, setIsIssueCardOpen] = useState(false);
   const [isLoanOpen, setIsLoanOpen] = useState(false);
+  const [isDepositOpen, setIsDepositOpen] = useState(false);
+
+  // Deposit Form State
+  const [depositAmount, setDepositAmount] = useState('5000000');
+  const [depositNote, setDepositNote] = useState('');
+  const [isSubmittingDeposit, setIsSubmittingDeposit] = useState(false);
+  const [depositError, setDepositError] = useState<string | null>(null);
 
   // Loan Form State
   const [loanForm, setLoanForm] = useState({
@@ -280,6 +287,42 @@ export const CustomerDashboardPage: React.FC = () => {
     }
   };
 
+  const handleDeposit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeAccount) return;
+    const numAmount = parseFloat(depositAmount);
+    if (isNaN(numAmount) || numAmount < 10000) {
+      setDepositError('Số tiền nạp tối thiểu là 10.000 ₫');
+      return;
+    }
+    setIsSubmittingDeposit(true);
+    setDepositError(null);
+    try {
+      const res = await bankingApi.deposit(
+        activeAccount.id,
+        numAmount,
+        depositNote.trim() || 'Nạp tiền trực tuyến vào tài khoản'
+      );
+      if (res.success) {
+        setToastMessage({
+          text: `Nạp ${numAmount.toLocaleString('vi-VN')} ₫ vào tài khoản thành công!`,
+          type: 'success',
+        });
+        setIsDepositOpen(false);
+        setDepositNote('');
+        loadBankingData();
+      }
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setDepositError(err.response?.data?.message || 'Nạp tiền thất bại.');
+      } else {
+        setDepositError('Lỗi kết nối máy chủ.');
+      }
+    } finally {
+      setIsSubmittingDeposit(false);
+    }
+  };
+
   const handleApplyLoan = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmittingLoan(true);
@@ -355,6 +398,13 @@ export const CustomerDashboardPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsDepositOpen(true)}
+              disabled={!activeAccount}
+              className="px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 font-semibold transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" /> Nạp tiền
+            </button>
             <button
               onClick={() => setIsTransferOpen(true)}
               disabled={!activeAccount}
@@ -909,6 +959,88 @@ export const CustomerDashboardPage: React.FC = () => {
                 </button>
                 <button type="submit" disabled={isSubmittingCard} className="btn-primary px-5 py-2 rounded-xl">
                   {isSubmittingCard ? 'Đang phát hành...' : 'Phát hành thẻ ngay'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Deposit Modal */}
+      {isDepositOpen && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="glass-card w-full max-w-md rounded-2xl p-6 relative">
+            <button onClick={() => setIsDepositOpen(false)} className="absolute top-4 right-4 text-brand-light/60 hover:text-white">
+              <X className="w-5 h-5" />
+            </button>
+
+            <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
+              <Wallet className="w-4 h-4 text-emerald-400" /> Nạp tiền vào tài khoản
+            </h3>
+            <p className="text-xs text-brand-light/60 mb-4">
+              Tài khoản nhận: <strong className="text-white">{activeAccount?.accountNumber}</strong> (Hiện có:{' '}
+              {Number(activeAccount?.balance).toLocaleString('vi-VN')} ₫)
+            </p>
+
+            {depositError && (
+              <div className="mb-4 p-3 rounded-xl bg-financial-error/15 border border-financial-error/30 text-financial-error text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{depositError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleDeposit} className="space-y-4 text-xs">
+              <div>
+                <label className="block text-brand-light/70 mb-1.5">Chọn nhanh mệnh giá</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[500000, 2000000, 5000000, 10000000, 20000000, 50000000].map((val) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => setDepositAmount(String(val))}
+                      className={`py-2 px-2 rounded-xl border text-[11px] font-semibold transition-colors ${
+                        Number(depositAmount) === val
+                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                          : 'bg-brand-surfaceL2/70 border-brand-borderMauve/20 text-brand-light hover:text-white'
+                      }`}
+                    >
+                      {val.toLocaleString('vi-VN')} ₫
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-brand-light/70 mb-1">Số tiền nạp (tối thiểu 10.000 ₫)</label>
+                <input
+                  type="number"
+                  min={10000}
+                  max={500000000}
+                  step={10000}
+                  value={depositAmount}
+                  onChange={(e) => setDepositAmount(e.target.value)}
+                  required
+                  className="glass-input w-full px-3 py-2 rounded-xl font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-brand-light/70 mb-1">Ghi chú (tuỳ chọn)</label>
+                <input
+                  type="text"
+                  value={depositNote}
+                  onChange={(e) => setDepositNote(e.target.value)}
+                  placeholder="Nạp tiền thử nghiệm"
+                  className="glass-input w-full px-3 py-2 rounded-xl"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button type="button" onClick={() => setIsDepositOpen(false)} className="btn-secondary px-4 py-2 rounded-xl">
+                  Hủy
+                </button>
+                <button type="submit" disabled={isSubmittingDeposit} className="btn-primary px-5 py-2 rounded-xl">
+                  {isSubmittingDeposit ? 'Đang nạp...' : 'Xác nhận nạp tiền'}
                 </button>
               </div>
             </form>

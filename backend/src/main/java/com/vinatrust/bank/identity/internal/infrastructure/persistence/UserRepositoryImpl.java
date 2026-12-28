@@ -66,7 +66,19 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Page<User> findUsers(Role role, String keyword, Pageable pageable) {
-        return jpaUserRepository.findUsersFiltered(role, keyword, pageable);
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+        if (role != null && hasKeyword) {
+            return jpaUserRepository.searchByRoleAndKeyword(role, keyword.trim(), pageable);
+        }
+        if (role != null) {
+            return jpaUserRepository.findByRole(role, pageable);
+        }
+        if (hasKeyword) {
+            String kw = keyword.trim();
+            return jpaUserRepository.findByUsernameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrFullNameContainingIgnoreCase(
+                    kw, kw, kw, pageable);
+        }
+        return jpaUserRepository.findAll(pageable);
     }
 
     @Override

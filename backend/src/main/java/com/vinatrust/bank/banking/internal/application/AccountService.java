@@ -1,6 +1,7 @@
 package com.vinatrust.bank.banking.internal.application;
 
 import com.vinatrust.bank.banking.internal.api.dto.AccountResponse;
+import com.vinatrust.bank.banking.internal.api.dto.DepositRequest;
 import com.vinatrust.bank.banking.internal.application.mapper.BankingMapper;
 import com.vinatrust.bank.banking.internal.domain.Account;
 import com.vinatrust.bank.banking.internal.domain.AccountRepository;
@@ -49,6 +50,20 @@ public class AccountService {
         }
 
         return bankingMapper.toAccountResponse(account);
+    }
+
+    @Transactional
+    public AccountResponse deposit(UUID accountId, DepositRequest request, UUID userId) {
+        Account account = accountRepository.findByIdForUpdate(accountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Tài khoản không tồn tại"));
+
+        if (!account.getUserId().equals(userId)) {
+            throw new BusinessRuleException("Bạn không có quyền nạp tiền vào tài khoản này");
+        }
+
+        account.credit(request.amount());
+        Account saved = accountRepository.save(account);
+        return bankingMapper.toAccountResponse(saved);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

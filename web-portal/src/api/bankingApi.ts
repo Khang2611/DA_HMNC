@@ -24,6 +24,14 @@ export const bankingApi = {
     return response.data;
   },
 
+  deposit: async (accountId: string, amount: number, description?: string) => {
+    const response = await axiosClient.post<ApiResponse<AccountResponse>>(`/banking/accounts/${accountId}/deposit`, {
+      amount,
+      description,
+    });
+    return response.data;
+  },
+
   // Transfers
   transfer: async (data: TransferRequest) => {
     const response = await axiosClient.post<ApiResponse<TransferResponse>>('/banking/transfers', data);

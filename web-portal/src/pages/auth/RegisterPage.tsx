@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authApi } from '../../api/authApi';
-import { Shield, User, Mail, Phone, Lock, ArrowRight, AlertCircle } from 'lucide-react';
+import { Shield, User, Mail, Phone, Lock, ArrowRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import axios from 'axios';
 
 export const RegisterPage: React.FC = () => {
@@ -18,6 +18,8 @@ export const RegisterPage: React.FC = () => {
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const validate = (): string | null => {
     if (form.username.length < 4 || form.username.length > 50 || /\s/.test(form.username)) {
@@ -182,14 +184,22 @@ export const RegisterPage: React.FC = () => {
               </label>
               <div className="relative">
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   placeholder="••••••••"
                   required
-                  className="glass-input w-full pl-9 pr-3 py-2 rounded-xl text-xs"
+                  className="glass-input w-full pl-9 pr-9 py-2 rounded-xl text-xs"
                 />
                 <Lock className="w-3.5 h-3.5 text-brand-light/40 absolute left-3 top-2.5" />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  className="absolute right-2.5 top-2 p-0.5 text-brand-light/50 hover:text-white transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
               </div>
             </div>
 
@@ -199,14 +209,22 @@ export const RegisterPage: React.FC = () => {
               </label>
               <div className="relative">
                 <input
-                  type="password"
+                  type={showConfirmPassword ? 'text' : 'password'}
                   value={form.confirmPassword}
                   onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
                   placeholder="••••••••"
                   required
-                  className="glass-input w-full pl-9 pr-3 py-2 rounded-xl text-xs"
+                  className="glass-input w-full pl-9 pr-9 py-2 rounded-xl text-xs"
                 />
                 <Lock className="w-3.5 h-3.5 text-brand-light/40 absolute left-3 top-2.5" />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((v) => !v)}
+                  aria-label={showConfirmPassword ? 'Ẩn xác nhận mật khẩu' : 'Hiện xác nhận mật khẩu'}
+                  className="absolute right-2.5 top-2 p-0.5 text-brand-light/50 hover:text-white transition-colors"
+                >
+                  {showConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
               </div>
             </div>
 
