@@ -22,6 +22,7 @@ import {
   getCustomerBankingSnapshot,
   getStaffTicketDetail,
   listStaffTickets,
+  lockCustomerCard,
   permanentlyLockCustomerCard,
   rejectP1Ticket,
   replyToTicket,
@@ -33,6 +34,7 @@ import {
   TicketStatus,
   TicketSummary,
   unfreezeCustomerAccount,
+  unlockCustomerCard,
 } from '../services/supportStaffService';
 import { Palette, Radius, Spacing, Typography } from '../theme/tokens';
 
@@ -543,6 +545,44 @@ export function StaffDashboardScreen({ role, onSignOut }: StaffDashboardScreenPr
                               </Text>
                               {c.status !== 'LOST' && (
                                 <View style={styles.btnRow}>
+                                  {c.status === 'ACTIVE' ? (
+                                    <Pressable
+                                      disabled={actionLoading}
+                                      style={styles.warnBtn}
+                                      onPress={() =>
+                                        runAction(
+                                          () =>
+                                            lockCustomerCard(
+                                              selectedTicket.id,
+                                              c.cardId,
+                                              `Tạm khóa thẻ từ ticket ${selectedTicket.ticketCode}`,
+                                            ),
+                                          `Đã tạm khóa thẻ ${c.cardNumberMasked}.`,
+                                        )
+                                      }
+                                    >
+                                      <Text style={styles.btnText}>Tạm khóa thẻ</Text>
+                                    </Pressable>
+                                  ) : (
+                                    <Pressable
+                                      disabled={actionLoading}
+                                      style={styles.primaryBtn}
+                                      onPress={() =>
+                                        runAction(
+                                          () =>
+                                            unlockCustomerCard(
+                                              selectedTicket.id,
+                                              c.cardId,
+                                              `Mở khóa thẻ từ ticket ${selectedTicket.ticketCode}`,
+                                            ),
+                                          `Đã mở khóa thẻ ${c.cardNumberMasked}.`,
+                                        )
+                                      }
+                                    >
+                                      <Text style={styles.btnText}>Mở khóa thẻ</Text>
+                                    </Pressable>
+                                  )}
+
                                   <Pressable
                                     disabled={actionLoading}
                                     style={styles.dangerBtn}

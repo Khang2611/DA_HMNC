@@ -337,6 +337,24 @@ public class SupportTicketWorkflowService {
     }
 
     @Transactional
+    public void lockCustomerCard(UUID ticketId, UUID cardId, UUID actorId, String actorRole, String reason) {
+        SupportTicket ticket = findTicketOrThrow(ticketId);
+        assertBankingActionAllowed(ticket, actorRole);
+        String note = (reason != null && !reason.isBlank()) ? reason : "Tạm khóa thẻ theo xử lý ticket " + ticket.getTicketCode();
+        bankingSupportContract.lockCard(cardId, note);
+        recordEvent(ticketId, ticket.getStatus(), ticket.getStatus(), actorId, actorRole, "BANKING_ACTION: LOCK_CARD (" + cardId + ") - " + note);
+    }
+
+    @Transactional
+    public void unlockCustomerCard(UUID ticketId, UUID cardId, UUID actorId, String actorRole, String reason) {
+        SupportTicket ticket = findTicketOrThrow(ticketId);
+        assertBankingActionAllowed(ticket, actorRole);
+        String note = (reason != null && !reason.isBlank()) ? reason : "Mở khóa thẻ theo xử lý ticket " + ticket.getTicketCode();
+        bankingSupportContract.unlockCard(cardId, note);
+        recordEvent(ticketId, ticket.getStatus(), ticket.getStatus(), actorId, actorRole, "BANKING_ACTION: UNLOCK_CARD (" + cardId + ") - " + note);
+    }
+
+    @Transactional
     public void permanentlyLockCustomerCard(UUID ticketId, UUID cardId, UUID actorId, String actorRole, String reason) {
         SupportTicket ticket = findTicketOrThrow(ticketId);
         assertBankingActionAllowed(ticket, actorRole);

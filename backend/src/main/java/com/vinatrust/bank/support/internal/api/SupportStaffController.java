@@ -127,6 +127,40 @@ public class SupportStaffController {
         return ResponseEntity.ok(ApiResponse.success("Mở phong tỏa tài khoản khách hàng thành công", null));
     }
 
+    @PostMapping("/tickets/{ticketId}/cards/{cardId}/lock")
+    @PreAuthorize("hasAnyRole('AGENT', 'TEAM_LEAD')")
+    public ResponseEntity<ApiResponse<Void>> lockCard(
+            @PathVariable UUID ticketId,
+            @PathVariable UUID cardId,
+            @RequestBody(required = false) BankingActionRequest request
+    ) {
+        workflowService.lockCustomerCard(
+                ticketId,
+                cardId,
+                SecurityUtils.getCurrentUserId(),
+                resolveStaffRole(),
+                request != null ? request.reason() : null
+        );
+        return ResponseEntity.ok(ApiResponse.success("Tạm khóa thẻ khách hàng thành công", null));
+    }
+
+    @PostMapping("/tickets/{ticketId}/cards/{cardId}/unlock")
+    @PreAuthorize("hasAnyRole('AGENT', 'TEAM_LEAD')")
+    public ResponseEntity<ApiResponse<Void>> unlockCard(
+            @PathVariable UUID ticketId,
+            @PathVariable UUID cardId,
+            @RequestBody(required = false) BankingActionRequest request
+    ) {
+        workflowService.unlockCustomerCard(
+                ticketId,
+                cardId,
+                SecurityUtils.getCurrentUserId(),
+                resolveStaffRole(),
+                request != null ? request.reason() : null
+        );
+        return ResponseEntity.ok(ApiResponse.success("Mở khóa thẻ khách hàng thành công", null));
+    }
+
     @PostMapping("/tickets/{ticketId}/cards/{cardId}/lock-permanent")
     @PreAuthorize("hasAnyRole('AGENT', 'TEAM_LEAD')")
     public ResponseEntity<ApiResponse<Void>> permanentlyLockCard(

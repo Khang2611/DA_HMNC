@@ -9,6 +9,7 @@ import {
   Image,
   Animated,
   Easing,
+  AppState,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,13 +28,13 @@ import {
   getMyCards,
   getMyProfile,
   getMySavings,
+  issueCardOnServer,
   openSavingsOnServer,
   settleSavingsOnServer,
   updateCardStatusOnServer,
 } from './src/services/bankingService';
 import { StaffDashboardScreen } from './src/screens/StaffDashboardScreen';
 import { Palette, Typography, Spacing, Radius } from './src/theme/tokens';
-import { MOCK_ACCOUNTS, MOCK_TRANSACTIONS, MOCK_SAVINGS_ACCOUNTS } from './src/data/mockData';
 import { AccountCard } from './src/components/AccountCard';
 import { QuickActionsGrid } from './src/components/QuickActionsGrid';
 import { TransactionItem } from './src/components/TransactionItem';
@@ -59,16 +60,13 @@ import { SettingsScreen } from './src/screens/SettingsScreen';
 import { FinanceState } from './src/types/finance';
 import { UserProfile, SettingsPreferences } from './src/types/settings';
 import {
-  INITIAL_USER_PROFILE,
   DEFAULT_SETTINGS_PREFERENCES,
-  loadUserProfile,
-  saveUserProfile,
   loadSettingsPreferences,
   saveSettingsPreferences,
+  saveUserProfile,
 } from './src/data/mockUser';
-import { MOCK_INVOICES, BillInvoice } from './src/data/mockBills';
-import { MOCK_CARDS } from './src/data/mockCards';
-import { TransferPayload, Transaction, SavingsAccount, BankCard } from './src/types/banking';
+import { BillInvoice } from './src/data/mockBills';
+import { Account, TransferPayload, Transaction, SavingsAccount, BankCard } from './src/types/banking';
 import {
   ProductId,
   PRODUCT_MAP,
@@ -76,9 +74,30 @@ import {
   sanitizeQuickActionIds,
 } from './src/data/products';
 import { loadQuickActionIds, saveQuickActionIds } from './src/utils/quickActionPrefs';
-// ─────────────────────────────────────────────
-// Inner screen: uses safe-area insets directly
-// ─────────────────────────────────────────────
+const EMPTY_USER_PROFILE: UserProfile = {
+  id: '',
+  fullName: 'Khách hàng VinaTrust',
+  avatarInitial: 'VT',
+  phoneNumber: '',
+  email: '',
+  dateOfBirth: '—',
+  idDocumentType: 'CCCD gắn chip',
+  idDocumentNumber: '—',
+  address: 'VinaTrust Bank',
+  customerTier: 'Standard',
+  customerId: '—',
+  kycStatus: 'unverified',
+};
+
+const EMPTY_ACCOUNT: Account = {
+  id: 'loading_account',
+  accountNumber: 'Đang tải...',
+  accountName: 'Tài khoản thanh toán',
+  balance: 0,
+  currency: 'VND',
+  type: 'checking',
+  cardMask: '•••• ••••',
+};
 function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<TabKey>('home');
@@ -101,7 +120,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
   const [isSignOutSuccessOpen, setIsSignOutSuccessOpen] = useState(false);
   const [settingsInitialPage, setSettingsInitialPage] =
     useState<'main' | 'profile'>('main');
-  const [userProfile, setUserProfile] = useState<UserProfile>(INITIAL_USER_PROFILE);
+  const [userProfile, setUserProfile] = useState<UserProfile>(EMPTY_USER_PROFILE);
   const [settingsPrefs, setSettingsPrefs] = useState<SettingsPreferences>(DEFAULT_SETTINGS_PREFERENCES);
   const [financeState, setFinanceState] = useState<FinanceState>({
     categoryOverrides: [],
@@ -129,11 +148,6 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
         setPrefsLoaded(true);
       }
     });
-    loadUserProfile().then((profile) => {
-      if (!cancelled) {
-        setUserProfile(profile);
-      }
-    });
     loadSettingsPreferences().then((prefs) => {
       if (!cancelled) {
         setSettingsPrefs(prefs);
@@ -152,11 +166,11 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
     saveSettingsPreferences(updated);
   };
   // Dynamic state for accounts and transactions to reflect transfer balance deduction
-  const [accounts, setAccounts] = useState(MOCK_ACCOUNTS);
-  const [transactions, setTransactions] = useState(MOCK_TRANSACTIONS);
-  const [savingsAccounts, setSavingsAccounts] = useState<SavingsAccount[]>(MOCK_SAVINGS_ACCOUNTS);
-  const [invoices, setInvoices] = useState<BillInvoice[]>(MOCK_INVOICES);
-  const [cards, setCards] = useState<BankCard[]>(MOCK_CARDS);
+  const [accounts, setAccounts] = useState<Account[]>([EMPTY_ACCOUNT]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [savingsAccounts, setSavingsAccounts] = useState<SavingsAccount[]>([]);
+  const [invoices, setInvoices] = useState<BillInvoice[]>([]);
+  const [cards, setCards] = useState<BankCard[]>([]);
 
   const refreshBankingData = React.useCallback(async () => {
     try {
@@ -204,6 +218,29 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
   useEffect(() => {
     void refreshBankingData();
   }, [refreshBankingData]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void refreshBankingData();
+      }
+    });
+    return () => sub.remove();
+  }, [refreshBankingData]);
+
+  useEffect(() => {
+    if (isCardsOpen || isTransferOpen || isSavingsOpen) {
+      void refreshBankingData();
+    }
+  }, [isCardsOpen, isTransferOpen, isSavingsOpen, refreshBankingData]);
+
+  useEffect(() => {
+    if (!isCardsOpen) return;
+    const interval = setInterval(() => {
+      void refreshBankingData();
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [isCardsOpen, refreshBankingData]);
   // References for BlurTargetView to enable native Android hardware blur
   const scrollContentRef = useRef<ComponentRef<typeof View> | null>(null);
   const accountCardBgRef = useRef<ComponentRef<typeof View> | null>(null);
@@ -808,6 +845,10 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
           transactions={transactions}
           onClose={() => setIsCardsOpen(false)}
           onUpdateCard={handleUpdateCard}
+          onIssueCard={async (params) => {
+            await issueCardOnServer(params);
+            await refreshBankingData();
+          }}
           onOpenHistory={handleOpenCardHistory}
         />
       </Modal>
@@ -871,10 +912,9 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
           }}
           onSignOut={() => {
             setIsSettingsOpen(false);
+            setIsSignOutSuccessOpen(false);
             setActiveTab('home');
-            setIsSignOutSuccessOpen(true);
-            // Trigger the app-level sign-out to show auth screen
-            setTimeout(() => onSignOut?.(), 1200);
+            setTimeout(() => onSignOut?.(), 150);
           }}
         />
       </Modal>
