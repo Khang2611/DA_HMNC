@@ -73,6 +73,7 @@ public class BankingMapper {
                 card.isVirtual(),
                 card.getCreditLimit(),
                 card.getStatus().name(),
+                card.isLockedByBank(),
                 card.getExpiredAt(),
                 card.getCreatedAt()
         );

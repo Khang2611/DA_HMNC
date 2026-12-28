@@ -14,6 +14,7 @@ public record CardResponse(
     boolean isVirtual,
     BigDecimal creditLimit,
     String status,
+    boolean lockedByBank,
     Instant expiredAt,
     Instant createdAt
 ) {

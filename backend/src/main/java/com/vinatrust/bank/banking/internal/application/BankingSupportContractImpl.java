@@ -51,7 +51,7 @@ public class BankingSupportContractImpl implements BankingSupportContract {
         for (Card card : cardRepository.findByAccountId(accountId)) {
             if (card.getStatus() == CardStatus.ACTIVE) {
                 String oldStatus = card.getStatus().name();
-                card.lock();
+                card.lockByBank();
                 cardRepository.save(card);
                 eventPublisher.publishEvent(new CardStatusChangedEvent(
                         card.getId(),
@@ -76,7 +76,7 @@ public class BankingSupportContractImpl implements BankingSupportContract {
         for (Card card : cardRepository.findByAccountId(accountId)) {
             if (card.getStatus() == CardStatus.LOCKED) {
                 String oldStatus = card.getStatus().name();
-                card.unlock();
+                card.unlockByBank();
                 cardRepository.save(card);
                 eventPublisher.publishEvent(new CardStatusChangedEvent(
                         card.getId(),
@@ -96,7 +96,7 @@ public class BankingSupportContractImpl implements BankingSupportContract {
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new ResourceNotFoundException("Thẻ không tồn tại"));
         String oldStatus = card.getStatus().name();
-        card.lock();
+        card.lockByBank();
         cardRepository.save(card);
 
         eventPublisher.publishEvent(new CardStatusChangedEvent(
@@ -115,7 +115,7 @@ public class BankingSupportContractImpl implements BankingSupportContract {
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new ResourceNotFoundException("Thẻ không tồn tại"));
         String oldStatus = card.getStatus().name();
-        card.unlock();
+        card.unlockByBank();
         cardRepository.save(card);
 
         eventPublisher.publishEvent(new CardStatusChangedEvent(

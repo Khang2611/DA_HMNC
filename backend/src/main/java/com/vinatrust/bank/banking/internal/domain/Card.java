@@ -51,6 +51,9 @@ public class Card {
     @Column(name = "status", nullable = false, length = 30)
     private CardStatus status;
 
+    @Column(name = "locked_by_bank", nullable = false)
+    private boolean lockedByBank = false;
+
     @Column(name = "expired_at", nullable = false)
     private Instant expiredAt;
 
@@ -100,15 +103,35 @@ public class Card {
         this.status = CardStatus.LOCKED;
     }
 
+    public void lockByBank() {
+        if (this.status == CardStatus.LOST) {
+            throw new BusinessRuleException("Thẻ đã báo mất vĩnh viễn, không thể thao tác");
+        }
+        this.status = CardStatus.LOCKED;
+        this.lockedByBank = true;
+    }
+
     public void unlock() {
         if (this.status == CardStatus.LOST) {
             throw new BusinessRuleException("Thẻ đã báo mất vĩnh viễn, không thể mở khóa");
         }
+        if (this.lockedByBank) {
+            throw new BusinessRuleException("Thẻ đang bị tạm khóa bởi Bộ phận An ninh 7Bank. Quý khách không thể tự mở khóa.");
+        }
+        this.status = CardStatus.ACTIVE;
+    }
+
+    public void unlockByBank() {
+        if (this.status == CardStatus.LOST) {
+            throw new BusinessRuleException("Thẻ đã báo mất vĩnh viễn, không thể mở khóa");
+        }
+        this.lockedByBank = false;
         this.status = CardStatus.ACTIVE;
     }
 
     public void reportLost() {
         this.status = CardStatus.LOST;
+        this.lockedByBank = true;
     }
 
     public UUID getId() { return id; }
@@ -121,6 +144,7 @@ public class Card {
     public BigDecimal getCreditLimit() { return creditLimit; }
     public String getPinHash() { return pinHash; }
     public CardStatus getStatus() { return status; }
+    public boolean isLockedByBank() { return lockedByBank; }
     public Instant getExpiredAt() { return expiredAt; }
     public Instant getCreatedAt() { return createdAt; }
 }

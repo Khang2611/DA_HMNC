@@ -265,8 +265,11 @@ export const CustomerDashboardPage: React.FC = () => {
         setToastMessage({ text: `Đã mở khóa thẻ **** ${card.cardLast4} thành công`, type: 'success' });
       }
       await loadBankingData();
-    } catch {
-      setToastMessage({ text: 'Thao tác cập nhật trạng thái thẻ thất bại', type: 'error' });
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err)
+        ? err.response?.data?.message || 'Thao tác cập nhật trạng thái thẻ thất bại'
+        : 'Thao tác cập nhật trạng thái thẻ thất bại';
+      setToastMessage({ text: msg, type: 'error' });
     } finally {
       setIsActionLoading(false);
     }
@@ -586,7 +589,7 @@ export const CustomerDashboardPage: React.FC = () => {
                     <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
                       c.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
                     }`}>
-                      {c.status}
+                      {c.status === 'LOST' ? 'LOST' : c.lockedByBank ? 'AN NINH KHÓA' : c.status}
                     </span>
                   </div>
                   <div className="font-mono text-base text-brand-light tracking-widest mt-3">
@@ -598,23 +601,31 @@ export const CustomerDashboardPage: React.FC = () => {
                   <span className="text-[10px] text-brand-light/50">
                     Hết hạn: {new Date(c.expiredAt).toLocaleDateString('vi-VN')}
                   </span>
-                  <button
-                    onClick={() => handleToggleCardLock(c)}
-                    className="text-[11px] font-medium text-brand-secondary hover:underline flex items-center gap-1"
-                  >
-                    {c.status === 'ACTIVE' ? (
-                      <><Lock className="w-3 h-3" /> Khóa thẻ</>
-                    ) : (
-                      <><Unlock className="w-3 h-3" /> Mở khóa</>
-                    )}
-                  </button>
-                  {c.status !== 'LOST' && c.status !== 'CLOSED' && (
-                    <button
-                      onClick={() => handleReportLostCard(c)}
-                      className="text-[10px] font-medium text-red-400 hover:underline ml-2"
-                    >
-                      Báo mất
-                    </button>
+                  {c.status === 'LOST' || c.status === 'CLOSED' ? (
+                    <span className="text-[10px] text-red-400 font-semibold">Đã khóa vĩnh viễn</span>
+                  ) : c.lockedByBank ? (
+                    <span className="text-[10px] text-amber-300 font-semibold">Khóa bởi An ninh 7Bank</span>
+                  ) : (
+                    <div className="flex items-center">
+                      <button
+                        disabled={isActionLoading}
+                        onClick={() => handleToggleCardLock(c)}
+                        className="text-[11px] font-medium text-brand-secondary hover:underline flex items-center gap-1 disabled:opacity-50"
+                      >
+                        {c.status === 'ACTIVE' ? (
+                          <><Lock className="w-3 h-3" /> Khóa thẻ</>
+                        ) : (
+                          <><Unlock className="w-3 h-3" /> Mở khóa</>
+                        )}
+                      </button>
+                      <button
+                        disabled={isActionLoading}
+                        onClick={() => handleReportLostCard(c)}
+                        className="text-[10px] font-medium text-red-400 hover:underline ml-2 disabled:opacity-50"
+                      >
+                        Báo mất
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

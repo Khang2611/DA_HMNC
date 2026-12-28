@@ -43,6 +43,7 @@ export interface CardResponse {
   isVirtual: boolean;
   creditLimit: number;
   status: string;
+  lockedByBank?: boolean;
   expiredAt: string;
   createdAt: string;
 }
