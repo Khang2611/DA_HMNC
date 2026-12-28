@@ -1,5 +1,6 @@
 package com.vinatrust.bank.support;
 
+import com.vinatrust.bank.banking.contracts.BankingSupportContract;
 import com.vinatrust.bank.shared.exception.BusinessRuleException;
 import com.vinatrust.bank.support.contracts.enums.ActionGroup;
 import com.vinatrust.bank.support.contracts.enums.SupportTeam;
@@ -49,6 +50,7 @@ class SupportTicketWorkflowAndSlaTest {
     @Mock private TicketEventRepository eventRepository;
     @Mock private TicketApprovalRepository approvalRepository;
     @Mock private AiFeedbackLogRepository feedbackLogRepository;
+    @Mock private BankingSupportContract bankingSupportContract;
 
     private TicketStateMachine stateMachine;
     private SupportTicketWorkflowService workflowService;
@@ -64,7 +66,8 @@ class SupportTicketWorkflowAndSlaTest {
                 eventRepository,
                 approvalRepository,
                 feedbackLogRepository,
-                stateMachine
+                stateMachine,
+                bankingSupportContract
         );
         slaScheduler = new SupportSlaScheduler(ticketRepository, eventRepository, stateMachine);
     }
