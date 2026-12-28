@@ -68,3 +68,21 @@ export async function confirmSelfService(
   );
 }
 
+export interface ConversationHistoryMessage {
+  id: string;
+  dialogTurn: number;
+  actorRole: string;
+  maskedContent: string;
+  aiAssisted: boolean;
+  aiTransparencyLabel?: string | null;
+  createdAt: string;
+}
+
+export async function getConversationMessages(
+  conversationId: string,
+): Promise<ConversationHistoryMessage[]> {
+  return apiRequest<ConversationHistoryMessage[]>(
+    `/api/v1/support/conversations/${conversationId}/messages`,
+  );
+}
+

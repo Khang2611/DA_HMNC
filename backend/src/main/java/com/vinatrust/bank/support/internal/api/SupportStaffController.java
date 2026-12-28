@@ -4,6 +4,9 @@ import com.vinatrust.bank.shared.api.ApiResponse;
 import com.vinatrust.bank.shared.util.SecurityUtils;
 import com.vinatrust.bank.support.contracts.enums.SupportTeam;
 import com.vinatrust.bank.support.contracts.enums.TicketStatus;
+import com.vinatrust.bank.support.internal.api.dto.SupportDtos.ConversationMessageDto;
+import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.BankingActionRequest;
+import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.CustomerBankingSnapshotDto;
 import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.ReplyTicketRequest;
 import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.SubmitApprovalRequest;
 import com.vinatrust.bank.support.internal.api.dto.SupportStaffDtos.TicketApprovalDto;
@@ -13,6 +16,8 @@ import com.vinatrust.bank.support.internal.application.SupportTicketWorkflowServ
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -78,6 +83,103 @@ public class SupportStaffController {
         UUID makerAgentId = SecurityUtils.getCurrentUserId();
         TicketApprovalDto approval = workflowService.submitP1ForApproval(ticketId, makerAgentId, request);
         return ResponseEntity.ok(ApiResponse.success("Gửi yêu cầu phê duyệt P1 thành công", approval));
+    }
+
+    @GetMapping("/tickets/{ticketId}/banking")
+    public ResponseEntity<ApiResponse<CustomerBankingSnapshotDto>> getCustomerBanking(@PathVariable UUID ticketId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Lấy thông tin tài khoản và thẻ khách hàng thành công",
+                workflowService.getCustomerBankingSnapshot(ticketId)
+        ));
+    }
+
+    @PostMapping("/tickets/{ticketId}/accounts/{accountId}/freeze")
+    @PreAuthorize("hasAnyRole('AGENT', 'TEAM_LEAD')")
+    public ResponseEntity<ApiResponse<Void>> freezeAccount(
+            @PathVariable UUID ticketId,
+            @PathVariable UUID accountId,
+            @RequestBody(required = false) BankingActionRequest request
+    ) {
+        workflowService.freezeCustomerAccount(
+                ticketId,
+                accountId,
+                SecurityUtils.getCurrentUserId(),
+                resolveStaffRole(),
+                request != null ? request.reason() : null
+        );
+        return ResponseEntity.ok(ApiResponse.success("Phong tỏa tài khoản khách hàng thành công", null));
+    }
+
+    @PostMapping("/tickets/{ticketId}/accounts/{accountId}/unfreeze")
+    @PreAuthorize("hasAnyRole('AGENT', 'TEAM_LEAD')")
+    public ResponseEntity<ApiResponse<Void>> unfreezeAccount(
+            @PathVariable UUID ticketId,
+            @PathVariable UUID accountId,
+            @RequestBody(required = false) BankingActionRequest request
+    ) {
+        workflowService.unfreezeCustomerAccount(
+                ticketId,
+                accountId,
+                SecurityUtils.getCurrentUserId(),
+                resolveStaffRole(),
+                request != null ? request.reason() : null
+        );
+        return ResponseEntity.ok(ApiResponse.success("Mở phong tỏa tài khoản khách hàng thành công", null));
+    }
+
+    @PostMapping("/tickets/{ticketId}/cards/{cardId}/lock-permanent")
+    @PreAuthorize("hasAnyRole('AGENT', 'TEAM_LEAD')")
+    public ResponseEntity<ApiResponse<Void>> permanentlyLockCard(
+            @PathVariable UUID ticketId,
+            @PathVariable UUID cardId,
+            @RequestBody(required = false) BankingActionRequest request
+    ) {
+        workflowService.permanentlyLockCustomerCard(
+                ticketId,
+                cardId,
+                SecurityUtils.getCurrentUserId(),
+                resolveStaffRole(),
+                request != null ? request.reason() : null
+        );
+        return ResponseEntity.ok(ApiResponse.success("Khóa thẻ khách hàng vĩnh viễn thành công", null));
+    }
+
+    @PostMapping("/tickets/{ticketId}/close")
+    @PreAuthorize("hasAnyRole('AGENT', 'TEAM_LEAD')")
+    public ResponseEntity<ApiResponse<TicketSummaryDto>> closeTicket(
+            @PathVariable UUID ticketId,
+            @RequestBody(required = false) BankingActionRequest request
+    ) {
+        TicketSummaryDto closed = workflowService.closeTicket(
+                ticketId,
+                SecurityUtils.getCurrentUserId(),
+                resolveStaffRole(),
+                request != null ? request.reason() : null
+        );
+        return ResponseEntity.ok(ApiResponse.success("Đóng ticket thành công", closed));
+    }
+
+    @PostMapping("/tickets/{ticketId}/chat")
+    @PreAuthorize("hasAnyRole('AGENT', 'TEAM_LEAD')")
+    public ResponseEntity<ApiResponse<ConversationMessageDto>> sendStaffChat(
+            @PathVariable UUID ticketId,
+            @Valid @RequestBody ReplyTicketRequest request
+    ) {
+        ConversationMessageDto msg = workflowService.sendStaffChatMessage(
+                ticketId,
+                SecurityUtils.getCurrentUserId(),
+                resolveStaffRole(),
+                request.replyText()
+        );
+        return ResponseEntity.ok(ApiResponse.success("Gửi tin nhắn tư vấn thành công", msg));
+    }
+
+    private String resolveStaffRole() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getAuthorities().stream().anyMatch(a -> "ROLE_TEAM_LEAD".equals(a.getAuthority()))) {
+            return "TEAM_LEAD";
+        }
+        return "AGENT";
     }
 }
 

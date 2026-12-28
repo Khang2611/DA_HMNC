@@ -20,6 +20,17 @@ import { QuickAuthOverlay } from './src/components/QuickAuthOverlay';
 import { LockedHomeShell } from './src/components/LockedHomeShell';
 import { useAppLaunchFlow } from './src/hooks/useAppLaunchFlow';
 import { getCurrentUserRole, signOut, UserRole } from './src/services/authService';
+import {
+  executeRealTransfer,
+  getAccountTransactions,
+  getMyAccounts,
+  getMyCards,
+  getMyProfile,
+  getMySavings,
+  openSavingsOnServer,
+  settleSavingsOnServer,
+  updateCardStatusOnServer,
+} from './src/services/bankingService';
 import { StaffDashboardScreen } from './src/screens/StaffDashboardScreen';
 import { Palette, Typography, Spacing, Radius } from './src/theme/tokens';
 import { MOCK_ACCOUNTS, MOCK_TRANSACTIONS, MOCK_SAVINGS_ACCOUNTS } from './src/data/mockData';
@@ -146,6 +157,53 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
   const [savingsAccounts, setSavingsAccounts] = useState<SavingsAccount[]>(MOCK_SAVINGS_ACCOUNTS);
   const [invoices, setInvoices] = useState<BillInvoice[]>(MOCK_INVOICES);
   const [cards, setCards] = useState<BankCard[]>(MOCK_CARDS);
+
+  const refreshBankingData = React.useCallback(async () => {
+    try {
+      const profile = await getMyProfile();
+      setUserProfile(profile);
+
+      const [realAccounts, realCards, realSavings] = await Promise.all([
+        getMyAccounts(),
+        getMyCards(profile.fullName),
+        getMySavings(),
+      ]);
+
+      if (realAccounts.length > 0) {
+        setAccounts(realAccounts);
+        const txLists = await Promise.all(
+          realAccounts.map((acc) => getAccountTransactions(acc.id, acc.accountNumber)),
+        );
+        const merged = txLists
+          .flat()
+          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        setTransactions(merged);
+      } else {
+        setAccounts([
+          {
+            id: 'empty_account',
+            accountNumber: 'Chưa mở TK',
+            accountName: 'Tài khoản thanh toán',
+            balance: 0,
+            currency: 'VND',
+            type: 'checking',
+            cardMask: '•••• 0000',
+          },
+        ]);
+        setTransactions([]);
+      }
+
+      setCards(realCards);
+      setSavingsAccounts(realSavings);
+      setInvoices([]);
+    } catch {
+      // Keep current/fallback state when backend is unreachable
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshBankingData();
+  }, [refreshBankingData]);
   // References for BlurTargetView to enable native Android hardware blur
   const scrollContentRef = useRef<ComponentRef<typeof View> | null>(null);
   const accountCardBgRef = useRef<ComponentRef<typeof View> | null>(null);
@@ -155,36 +213,22 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
   const waveTop = Math.max(0, wavePosition);
   const currentAccount = accounts[selectedAccountIndex] || accounts[0];
   const handleTransferSuccess = (payload: TransferPayload) => {
-    // 1. Deduct amount from selected source account
-    setAccounts((prevAccounts) =>
-      prevAccounts.map((acc, idx) => {
-        if (idx === selectedAccountIndex) {
-          return {
-            ...acc,
-            balance: acc.balance - payload.amount,
-          };
-        }
-        return acc;
-      })
-    );
-    // 2. Prepend new transaction to recent transactions list
-    const newTx: Transaction = {
-      id: `tx_${Date.now()}`,
-      title: `Chuyển tiền cho ${payload.recipientName}`,
-      category: 'Chuyển tiền',
-      amount: -payload.amount,
-      timestamp: 'Vừa xong',
-      type: 'transfer_out',
-      recipientName: payload.recipientName,
-      recipientBank: payload.recipientBank.shortName,
-      recipientAccountNumber: payload.recipientAccountNumber,
-      note: payload.description,
-      accountId: payload.sourceAccountId,
-      createdAt: new Date().toISOString(),
-      referenceCode: payload.transactionCode || `TRF${Date.now().toString().slice(-8)}`,
-      status: 'success',
-    };
-    setTransactions((prevTx) => [newTx, ...prevTx]);
+    void executeRealTransfer({
+      fromAccountId: payload.sourceAccountId,
+      toAccountNumber: payload.recipientAccountNumber,
+      toBankCode: payload.recipientBank.shortName,
+      amount: payload.amount,
+      description: payload.description,
+    })
+      .then(() => refreshBankingData())
+      .catch(() => {
+        // Optimistic fallback if offline
+        setAccounts((prevAccounts) =>
+          prevAccounts.map((acc, idx) =>
+            idx === selectedAccountIndex ? { ...acc, balance: acc.balance - payload.amount } : acc,
+          ),
+        );
+      });
   };
   const handleTopUpSuccess = (tx: Transaction, sourceAccountId?: string) => {
     // Deduct top-up or data package amount from the selected source account
@@ -225,73 +269,24 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
     };
     setTransactions((prevTx) => [enrichedTx, ...prevTx]);
   };
-  const handleOpenSavingsSuccess = (newSavings: SavingsAccount, tx: Transaction) => {
-    // 1. Deduct principal from source account & add to acc_savings total
-    setAccounts((prevAccounts) =>
-      prevAccounts.map((acc) => {
-        if (acc.id === newSavings.sourceAccountId) {
-          return { ...acc, balance: acc.balance - newSavings.principal };
-        }
-        if (acc.id === 'acc_savings') {
-          return { ...acc, balance: acc.balance + newSavings.principal };
-        }
-        return acc;
-      })
-    );
-    // 2. Prepend newly opened savings book to user's list
-    setSavingsAccounts((prev) => [newSavings, ...prev]);
-    // 3. Prepend transaction to activity stream
-    const enrichedTx: Transaction = {
-      ...tx,
-      accountId: newSavings.sourceAccountId,
-      createdAt: tx.createdAt || new Date().toISOString(),
-      referenceCode: tx.referenceCode || `SAV${Date.now().toString().slice(-8)}`,
-      status: tx.status || 'success',
-    };
-    setTransactions((prevTx) => [enrichedTx, ...prevTx]);
+  const handleOpenSavingsSuccess = (newSavings: SavingsAccount, _tx: Transaction) => {
+    void openSavingsOnServer({
+      sourceAccountId: newSavings.sourceAccountId,
+      principalAmount: newSavings.principal,
+      termMonths: newSavings.termMonths,
+    })
+      .then(() => refreshBankingData())
+      .catch(() => undefined);
   };
   const handleSettleSavingsSuccess = (
     savingsId: string,
-    payoutAmount: number,
-    destinationAccountId: string,
-    tx: Transaction
+    _payoutAmount: number,
+    _destinationAccountId: string,
+    _tx: Transaction
   ) => {
-    const targetSavings = savingsAccounts.find((s) => s.id === savingsId);
-    const principalToDeduct = targetSavings ? targetSavings.principal : 0;
-    // 1. Credit payout to destination checking account & deduct principal from acc_savings
-    setAccounts((prevAccounts) =>
-      prevAccounts.map((acc) => {
-        if (acc.id === destinationAccountId) {
-          return { ...acc, balance: acc.balance + payoutAmount };
-        }
-        if (acc.id === 'acc_savings') {
-          return { ...acc, balance: Math.max(0, acc.balance - principalToDeduct) };
-        }
-        return acc;
-      })
-    );
-    // 2. Update status of savings book to settled
-    setSavingsAccounts((prev) =>
-      prev.map((s) =>
-        s.id === savingsId
-          ? {
-              ...s,
-              status: 'settled',
-              settledDate: new Date().toLocaleDateString('vi-VN'),
-              settledAmount: payoutAmount,
-            }
-          : s
-      )
-    );
-    // 3. Prepend settlement credit transaction
-    const enrichedTx: Transaction = {
-      ...tx,
-      accountId: destinationAccountId,
-      createdAt: tx.createdAt || new Date().toISOString(),
-      referenceCode: tx.referenceCode || `STL${Date.now().toString().slice(-8)}`,
-      status: tx.status || 'success',
-    };
-    setTransactions((prevTx) => [enrichedTx, ...prevTx]);
+    void settleSavingsOnServer(savingsId)
+      .then(() => refreshBankingData())
+      .catch(() => undefined);
   };
   const handleBillPaymentSuccess = (payload: {
     invoiceId: string;
@@ -372,9 +367,15 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
     setTransactions((prevTx) => [newTx, ...prevTx]);
   };
   const handleUpdateCard = (updatedCard: BankCard) => {
+    const prev = cards.find((c) => c.id === updatedCard.id);
     setCards((prevCards) =>
       prevCards.map((c) => (c.id === updatedCard.id ? updatedCard : c))
     );
+    if (prev && prev.status !== updatedCard.status) {
+      void updateCardStatusOnServer(updatedCard.id, updatedCard.status)
+        .then(() => refreshBankingData())
+        .catch(() => undefined);
+    }
   };
   const handleOpenCardHistory = (cardId?: string) => {
     setIsCardsOpen(false);

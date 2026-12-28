@@ -1,7 +1,9 @@
 package com.vinatrust.bank.banking.contracts;
 
 import com.vinatrust.bank.banking.contracts.dto.AccountOverviewDto;
+import com.vinatrust.bank.banking.contracts.dto.CardOverviewDto;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,5 +20,9 @@ public interface BankingSupportContract {
     void permanentlyLockCard(UUID cardId, String reason);
 
     Optional<AccountOverviewDto> getAccountOverview(UUID accountId);
+
+    List<AccountOverviewDto> getCustomerAccounts(UUID userId);
+
+    List<CardOverviewDto> getCustomerCards(UUID userId);
 }
 

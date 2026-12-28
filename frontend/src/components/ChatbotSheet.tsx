@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,11 @@ import { ChatMessage } from '../types/banking';
 import { INITIAL_CHAT_MESSAGES } from '../data/mockData';
 import { Palette, Typography, Spacing, Radius } from '../theme/tokens';
 import { GlassView } from './GlassView';
-import { confirmSelfService, sendSupportMessage } from '../services/supportService';
+import {
+  confirmSelfService,
+  getConversationMessages,
+  sendSupportMessage,
+} from '../services/supportService';
 
 interface ChatbotSheetProps {
   onClose?: () => void;
@@ -31,6 +35,39 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
   const [conversationId, setConversationId] = useState<string | undefined>(undefined);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+
+  // Poll live staff messages when a conversation is active
+  useEffect(() => {
+    if (!conversationId) return;
+    const timer = setInterval(async () => {
+      try {
+        const history = await getConversationMessages(conversationId);
+        const staffMsgs = history.filter(
+          (m) => m.actorRole === 'AGENT' || m.actorRole === 'TEAM_LEAD',
+        );
+        if (staffMsgs.length === 0) return;
+        setMessages((prev) => {
+          const existingIds = new Set(prev.map((p) => p.backendMessageId || p.id));
+          const additions: ChatMessage[] = staffMsgs
+            .filter((m) => !existingIds.has(m.id))
+            .map((m) => ({
+              id: m.id,
+              backendMessageId: m.id,
+              sender: 'assistant',
+              text: `[Chuyên viên ${m.actorRole === 'TEAM_LEAD' ? 'Trưởng nhóm' : 'Hỗ trợ'}]: ${m.maskedContent}`,
+              timestamp: new Date(m.createdAt).toLocaleTimeString('vi-VN', {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+            }));
+          return additions.length > 0 ? [...prev, ...additions] : prev;
+        });
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [conversationId]);
 
   const handleConfirmGroupB = async (msg: ChatMessage, resolved: boolean) => {
     if (!msg.backendMessageId || msg.confirmed) return;

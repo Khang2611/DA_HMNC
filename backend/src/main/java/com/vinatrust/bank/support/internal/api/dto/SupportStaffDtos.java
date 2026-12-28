@@ -1,5 +1,7 @@
 package com.vinatrust.bank.support.internal.api.dto;
 
+import com.vinatrust.bank.banking.contracts.dto.AccountOverviewDto;
+import com.vinatrust.bank.banking.contracts.dto.CardOverviewDto;
 import com.vinatrust.bank.support.contracts.enums.ActionGroup;
 import com.vinatrust.bank.support.contracts.enums.SupportTeam;
 import com.vinatrust.bank.support.contracts.enums.TicketPriority;
@@ -117,6 +119,17 @@ public final class SupportStaffDtos {
             long closedTickets,
             Map<String, Long> byTeam,
             Map<String, Long> byStatus
+    ) {
+    }
+
+    public record BankingActionRequest(
+            String reason
+    ) {
+    }
+
+    public record CustomerBankingSnapshotDto(
+            List<AccountOverviewDto> accounts,
+            List<CardOverviewDto> cards
     ) {
     }
 }

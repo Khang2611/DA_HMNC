@@ -14,18 +14,25 @@ import {
   AdminSlaOverview,
   approveP1Ticket,
   claimTicket,
+  closeTicketOnServer,
+  CustomerBankingSnapshot,
+  freezeCustomerAccount,
   getAdminAuditEvents,
   getAdminSlaOverview,
+  getCustomerBankingSnapshot,
   getStaffTicketDetail,
   listStaffTickets,
+  permanentlyLockCustomerCard,
   rejectP1Ticket,
   replyToTicket,
+  sendStaffChatMessage,
   submitP1Approval,
   SupportTeam,
   TicketDetail,
   TicketEvent,
   TicketStatus,
   TicketSummary,
+  unfreezeCustomerAccount,
 } from '../services/supportStaffService';
 import { Palette, Radius, Spacing, Typography } from '../theme/tokens';
 
@@ -70,8 +77,10 @@ export function StaffDashboardScreen({ role, onSignOut }: StaffDashboardScreenPr
   const [tickets, setTickets] = useState<TicketSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<TicketDetail | null>(null);
+  const [bankingSnapshot, setBankingSnapshot] = useState<CustomerBankingSnapshot | null>(null);
 
   const [replyDraft, setReplyDraft] = useState('');
+  const [chatInput, setChatInput] = useState('');
   const [rejectReason, setRejectReason] = useState('');
   const [slaOverview, setSlaOverview] = useState<AdminSlaOverview | null>(null);
   const [auditEvents, setAuditEvents] = useState<TicketEvent[]>([]);
@@ -98,8 +107,12 @@ export function StaffDashboardScreen({ role, onSignOut }: StaffDashboardScreenPr
         setAuditEvents(events);
       }
       if (selectedId) {
-        const d = await getStaffTicketDetail(selectedId);
+        const [d, snap] = await Promise.all([
+          getStaffTicketDetail(selectedId),
+          getCustomerBankingSnapshot(selectedId).catch(() => null),
+        ]);
         setDetail(d);
+        setBankingSnapshot(snap);
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Không tải được dữ liệu.');
@@ -112,13 +125,31 @@ export function StaffDashboardScreen({ role, onSignOut }: StaffDashboardScreenPr
     loadData();
   }, [loadData]);
 
+  // Poll selected ticket conversation every 3s for real-time customer messages
+  useEffect(() => {
+    if (!selectedId) return;
+    const timer = setInterval(async () => {
+      try {
+        const d = await getStaffTicketDetail(selectedId);
+        setDetail(d);
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [selectedId]);
+
   const handleSelectTicket = async (ticketId: string) => {
     setSelectedId(ticketId);
     setFeedbackMsg(null);
     setErrorMsg(null);
     try {
-      const d = await getStaffTicketDetail(ticketId);
+      const [d, snap] = await Promise.all([
+        getStaffTicketDetail(ticketId),
+        getCustomerBankingSnapshot(ticketId).catch(() => null),
+      ]);
       setDetail(d);
+      setBankingSnapshot(snap);
       const pending = d.approvals.find((a) => a.status === 'PENDING');
       setReplyDraft(pending?.proposedReply || d.handover?.draftReply || '');
     } catch (err) {
@@ -328,7 +359,7 @@ export function StaffDashboardScreen({ role, onSignOut }: StaffDashboardScreenPr
                     </View>
                   )}
 
-                  {/* Masked Messages */}
+                  {/* Masked Messages & Live Chat */}
                   <View style={styles.subBox}>
                     <Text style={styles.subTitle}>Hội thoại (đã che PII)</Text>
                     {detail?.messages.map((m) => (
@@ -337,18 +368,46 @@ export function StaffDashboardScreen({ role, onSignOut }: StaffDashboardScreenPr
                         <Text style={styles.msgBody}>{m.maskedContent}</Text>
                       </View>
                     ))}
+                    {role !== 'ADMIN' && (
+                      <View style={{ marginTop: 6, gap: 6 }}>
+                        <TextInput
+                          style={[styles.textArea, { minHeight: 46 }]}
+                          value={chatInput}
+                          onChangeText={setChatInput}
+                          placeholder="Nhắn tin tư vấn trực tiếp với khách hàng..."
+                          placeholderTextColor="#94A3B8"
+                        />
+                        <View style={styles.btnRow}>
+                          <Pressable
+                            disabled={actionLoading || !chatInput.trim()}
+                            style={styles.primaryBtn}
+                            onPress={() =>
+                              runAction(
+                                async () => {
+                                  await sendStaffChatMessage(selectedTicket.id, chatInput.trim());
+                                  setChatInput('');
+                                },
+                                'Đã gửi tin nhắn tư vấn trực tiếp cho khách.',
+                              )
+                            }
+                          >
+                            <Text style={styles.btnText}>Nhắn tư vấn (Live Chat)</Text>
+                          </Pressable>
+                        </View>
+                      </View>
+                    )}
                   </View>
 
                   {/* Agent / Team Lead Actions */}
                   {role !== 'ADMIN' && (
                     <View style={styles.subBox}>
-                      <Text style={styles.subTitle}>Phản hồi & Phê duyệt</Text>
+                      <Text style={styles.subTitle}>Phản hồi chính thức & Phê duyệt P1</Text>
                       <TextInput
                         style={styles.textArea}
                         multiline
                         value={replyDraft}
                         onChangeText={setReplyDraft}
-                        placeholder="Nhập hoặc chỉnh sửa phản hồi gửi khách hàng..."
+                        placeholder="Nhập hoặc chỉnh sửa phản hồi chính thức gửi khách hàng..."
                         placeholderTextColor="#94A3B8"
                       />
 
@@ -403,7 +462,110 @@ export function StaffDashboardScreen({ role, onSignOut }: StaffDashboardScreenPr
                               <Text style={styles.btnText}>Gửi duyệt P1 (Maker)</Text>
                             </Pressable>
                           )}
+
+                        {(selectedTicket.status === 'AGENT_ANSWERED' ||
+                          selectedTicket.status === 'AUTO_ANSWERED' ||
+                          selectedTicket.status === 'BLOCKED_GUARD') && (
+                          <Pressable
+                            disabled={actionLoading}
+                            style={styles.outlineBtn}
+                            onPress={() =>
+                              runAction(
+                                () => closeTicketOnServer(selectedTicket.id, 'Hoàn tất xử lý ticket').then(() => undefined),
+                                'Đã đóng ticket.',
+                              )
+                            }
+                          >
+                            <Text style={styles.outlineBtnText}>Đóng Ticket</Text>
+                          </Pressable>
+                        )}
                       </View>
+
+                      {/* Core Banking Account & Card Controls */}
+                      {bankingSnapshot && (
+                        <View style={styles.subBox}>
+                          <Text style={styles.subTitle}>Tài khoản & Thẻ khách hàng (Core Banking)</Text>
+                          {bankingSnapshot.accounts.length === 0 ? (
+                            <Text style={styles.muted}>Khách hàng chưa có tài khoản ngân hàng.</Text>
+                          ) : (
+                            bankingSnapshot.accounts.map((acc) => (
+                              <View key={acc.accountId} style={styles.msgRow}>
+                                <Text style={styles.msgBody}>
+                                  TK {acc.accountNumber} • {acc.balance.toLocaleString('vi-VN')} {acc.currency} • [{acc.status}]
+                                </Text>
+                                <View style={styles.btnRow}>
+                                  {acc.status !== 'FROZEN' ? (
+                                    <Pressable
+                                      disabled={actionLoading}
+                                      style={styles.dangerBtn}
+                                      onPress={() =>
+                                        runAction(
+                                          () =>
+                                            freezeCustomerAccount(
+                                              selectedTicket.id,
+                                              acc.accountId,
+                                              `Phong tỏa khẩn cấp từ ticket ${selectedTicket.ticketCode}`,
+                                            ),
+                                          `Đã phong tỏa TK ${acc.accountNumber}.`,
+                                        )
+                                      }
+                                    >
+                                      <Text style={styles.btnText}>Phong tỏa TK</Text>
+                                    </Pressable>
+                                  ) : (
+                                    <Pressable
+                                      disabled={actionLoading}
+                                      style={styles.primaryBtn}
+                                      onPress={() =>
+                                        runAction(
+                                          () =>
+                                            unfreezeCustomerAccount(
+                                              selectedTicket.id,
+                                              acc.accountId,
+                                              `Mở phong tỏa từ ticket ${selectedTicket.ticketCode}`,
+                                            ),
+                                          `Đã mở phong tỏa TK ${acc.accountNumber}.`,
+                                        )
+                                      }
+                                    >
+                                      <Text style={styles.btnText}>Mở phong tỏa TK</Text>
+                                    </Pressable>
+                                  )}
+                                </View>
+                              </View>
+                            ))
+                          )}
+
+                          {bankingSnapshot.cards.map((c) => (
+                            <View key={c.cardId} style={styles.msgRow}>
+                              <Text style={styles.msgBody}>
+                                {c.cardType} {c.cardNumberMasked} • [{c.status}]
+                              </Text>
+                              {c.status !== 'LOST' && (
+                                <View style={styles.btnRow}>
+                                  <Pressable
+                                    disabled={actionLoading}
+                                    style={styles.dangerBtn}
+                                    onPress={() =>
+                                      runAction(
+                                        () =>
+                                          permanentlyLockCustomerCard(
+                                            selectedTicket.id,
+                                            c.cardId,
+                                            `Khóa thẻ vĩnh viễn từ ticket ${selectedTicket.ticketCode}`,
+                                          ),
+                                        `Đã khóa vĩnh viễn thẻ ${c.cardNumberMasked}.`,
+                                      )
+                                    }
+                                  >
+                                    <Text style={styles.btnText}>Khóa thẻ vĩnh viễn</Text>
+                                  </Pressable>
+                                </View>
+                              )}
+                            </View>
+                          ))}
+                        </View>
+                      )}
 
                       {role === 'TEAM_LEAD' &&
                         selectedTicket.status === 'PENDING_APPROVAL' &&
