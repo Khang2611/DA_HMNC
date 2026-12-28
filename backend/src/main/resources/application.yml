@@ -90,7 +90,10 @@ app:
       - "http://localhost:8081"   # Expo / React Native Metro Bundler & Web
       - "http://localhost:19006"  # Expo Web legacy default
       - "http://localhost:3000"   # Alternative Web local
+      - "http://localhost:5173"   # Vite default
+      - "http://localhost:5174"   # Vite Web Portal
       - "http://127.0.0.1:8081"
+      - "http://127.0.0.1:5174"
       - "http://10.0.2.2:8081"    # Android emulator
     allowed-methods:
       - GET
