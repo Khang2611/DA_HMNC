@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { authApi } from '../../api/authApi';
-import { Shield, Lock, User, AlertCircle, ArrowRight, Sparkles, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { Shield, Lock, User, AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import axios from 'axios';
 
 export const LoginPage: React.FC = () => {
@@ -81,13 +81,6 @@ export const LoginPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const fillAdmin = () => {
-    setUsername('admin1');
-    setPassword('VinaTrust@123');
-    setErrorMessage(null);
-    setIsPendingVerification(false);
   };
 
   return (
@@ -199,28 +192,6 @@ export const LoginPage: React.FC = () => {
               )}
             </button>
           </form>
-
-          {/* Quick Login for Testing */}
-          <div className="mt-6 pt-5 border-t border-brand-borderSubtle">
-            <div className="flex items-center justify-between text-xs text-brand-light/50 mb-2.5">
-              <span className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-brand-secondary" /> Điền nhanh tài khoản kiểm thử:
-              </span>
-            </div>
-            <div className="grid grid-cols-1 gap-2">
-              <button
-                type="button"
-                onClick={fillAdmin}
-                className="px-3 py-2 rounded-lg bg-brand-surfaceL2/70 hover:bg-brand-surfaceL2 text-left border border-brand-borderMauve/20 text-xs flex items-center justify-between transition-colors"
-              >
-                <div>
-                  <span className="font-semibold text-white">Quản trị viên (ADMIN)</span>
-                  <p className="text-[11px] text-brand-light/50">admin1 / VinaTrust@123</p>
-                </div>
-                <CheckCircle2 className="w-4 h-4 text-brand-secondary opacity-60" />
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Register Link */}
