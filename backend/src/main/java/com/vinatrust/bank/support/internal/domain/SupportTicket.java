@@ -143,16 +143,53 @@ public class SupportTicket {
     public UUID getCustomerId() { return customerId; }
     public TicketStatus getStatus() { return status; }
     public String getIntent() { return intent; }
+    public String getSecondaryIntent() { return secondaryIntent; }
     public ActionGroup getActionGroup() { return actionGroup; }
     public TicketPriority getPriority() { return priority; }
     public SupportTeam getAssignedTeam() { return assignedTeam; }
+    public UUID getAssignedAgentId() { return assignedAgentId; }
     public String getAiDraft() { return aiDraft; }
+    public String getFinalReply() { return finalReply; }
+    public Short getCsatScore() { return csatScore; }
+    public boolean isHardRuleTriggered() { return hardRuleTriggered; }
+    public Double getConfidence() { return confidence; }
     public Instant getSlaAckDeadline() { return slaAckDeadline; }
+    public Instant getSlaWarningAt() { return slaWarningAt; }
     public Instant getSlaResolveDeadline() { return slaResolveDeadline; }
+    public boolean isSlaWarned() { return slaWarned; }
+    public Instant getFirstResponseAt() { return firstResponseAt; }
     public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
+    public Instant getClosedAt() { return closedAt; }
 
     public void transitionTo(TicketStatus nextStatus) {
         this.status = nextStatus;
+        this.updatedAt = Instant.now();
+    }
+
+    public void assignAgent(UUID agentId) {
+        this.assignedAgentId = agentId;
+        this.updatedAt = Instant.now();
+    }
+
+    public void completeAgentReply(String replyText) {
+        this.finalReply = replyText;
+        if (this.firstResponseAt == null) {
+            this.firstResponseAt = Instant.now();
+        }
+        this.status = TicketStatus.AGENT_ANSWERED;
+        this.updatedAt = Instant.now();
+    }
+
+    public void markSlaWarned() {
+        this.slaWarned = true;
+        this.status = TicketStatus.SLA_WARNING;
+        this.updatedAt = Instant.now();
+    }
+
+    public void closeTicket() {
+        this.status = TicketStatus.CLOSED;
+        this.closedAt = Instant.now();
         this.updatedAt = Instant.now();
     }
 }

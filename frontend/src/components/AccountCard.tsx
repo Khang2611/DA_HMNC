@@ -87,14 +87,15 @@ export const AccountCard: React.FC<AccountCardProps> = ({
               {balanceText}
             </Text>
 
-            <Pressable
-              onPress={() => setUserToggled((v) => (v !== null ? !v : !defaultHideBalance))}
-              hitSlop={12}
+            <Text
+              onPress={(e) => {
+                e?.stopPropagation?.();
+                setUserToggled((v) => (v !== null ? !v : !defaultHideBalance));
+              }}
               style={styles.eyeBtn}
               accessibilityLabel={
                 isBalanceHidden ? 'Hiện số dư' : 'Ẩn số dư'
               }
-              accessibilityRole="button"
             >
               <MorphIcon
                 icon={isBalanceHidden ? EyeOff : Eye}
@@ -104,7 +105,7 @@ export const AccountCard: React.FC<AccountCardProps> = ({
                 spring="smooth"
                 reducedMotion="user"
               />
-            </Pressable>
+            </Text>
           </View>
         </View>
       </GlassView>

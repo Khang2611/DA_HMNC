@@ -46,6 +46,9 @@ import {
   requestOTP,
   verifyOTP,
   registerAccount,
+  verifyEmailAccount,
+  resendEmailVerification,
+  loginWithPassword,
 } from '../services/authService';
 import {
   validatePhone,
@@ -74,7 +77,7 @@ interface SignUpScreenProps {
   onGoToSignIn?: () => void;
 }
 
-type Step = 'phone' | 'otp' | 'info' | 'password' | 'pin' | 'done';
+type Step = 'phone' | 'otp' | 'info' | 'password' | 'pin' | 'verify_email' | 'done';
 
 const STEP_LABELS: Record<Exclude<Step, 'done'>, { stepNum: number; title: string }> = {
   phone: { stepNum: 1, title: 'Số điện thoại' },
@@ -82,6 +85,7 @@ const STEP_LABELS: Record<Exclude<Step, 'done'>, { stepNum: number; title: strin
   info: { stepNum: 3, title: 'Thông tin cá nhân' },
   password: { stepNum: 4, title: 'Mật khẩu' },
   pin: { stepNum: 5, title: 'Mã PIN giao dịch' },
+  verify_email: { stepNum: 6, title: 'Xác thực Email' },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -111,16 +115,19 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
+  const [emailOtp, setEmailOtp] = useState('');
 
   // Field-level error messages
   const [phoneError, setPhoneError] = useState('');
   const [otpError, setOtpError] = useState('');
   const [fullNameError, setFullNameError] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [dateOfBirthError, setDateOfBirthError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [confirmPasswordError, setConfirmPasswordError] = useState('');
@@ -204,6 +211,9 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
         break;
       case 'pin':
         transitionTo('password', 'backward');
+        break;
+      case 'verify_email':
+        transitionTo('pin', 'backward');
         break;
       case 'done':
         break;
@@ -334,6 +344,13 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
     }
     setDateOfBirthError('');
 
+    const cleanEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setEmailError('Email không đúng định dạng.');
+      return;
+    }
+    setEmailError('');
+
     transitionTo('password', 'forward');
   };
 
@@ -457,6 +474,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
 
     setIsLoading(true);
     const result = await registerAccount({
+      email,
       phone,
       otp,
       fullName,
@@ -467,12 +485,52 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
     setIsLoading(false);
 
     if (result.success) {
+      if (result.requiresEmailVerification) {
+        transitionTo('verify_email', 'forward');
+      } else {
+        transitionTo('done', 'forward');
+        setTimeout(() => {
+          onSuccess();
+        }, 1600);
+      }
+    } else {
+      setServiceError(result.error || 'Đăng ký tài khoản không thành công. Vui lòng thử lại.');
+    }
+  };
+
+  const handleVerifyEmailSubmit = async () => {
+    const cleanOtp = sanitizeOTP(emailOtp);
+    if (cleanOtp.length !== 6) {
+      setServiceError('Mã OTP email phải gồm đúng 6 chữ số.');
+      return;
+    }
+    setServiceError('');
+    setIsLoading(true);
+    const verified = await verifyEmailAccount(email, cleanOtp);
+    if (!verified.success) {
+      setIsLoading(false);
+      setServiceError(verified.error || 'Mã OTP email không chính xác.');
+      return;
+    }
+    const loggedIn = await loginWithPassword(email.trim(), password);
+    setIsLoading(false);
+    if (loggedIn.success) {
       transitionTo('done', 'forward');
       setTimeout(() => {
         onSuccess();
       }, 1600);
     } else {
-      setServiceError(result.error || 'Đăng ký tài khoản không thành công. Vui lòng thử lại.');
+      setServiceError(loggedIn.error || 'Đã kích hoạt tài khoản. Vui lòng đăng nhập lại.');
+    }
+  };
+
+  const handleResendEmailOtp = async () => {
+    setServiceError('');
+    setIsLoading(true);
+    const res = await resendEmailVerification(email);
+    setIsLoading(false);
+    if (!res.success) {
+      setServiceError(res.error || 'Không thể gửi lại mã OTP.');
     }
   };
 
@@ -793,6 +851,44 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                   )}
                 </View>
 
+                {/* Email */}
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.fieldLabel}>Email xác thực</Text>
+                  <View
+                    style={[
+                      styles.inputWrapper,
+                      focusedField === 'email' && styles.inputWrapperFocused,
+                      Boolean(emailError) && styles.inputWrapperError,
+                    ]}
+                  >
+                    <TextInput
+                      style={styles.input}
+                      value={email}
+                      onChangeText={(t) => {
+                        setEmail(t);
+                        if (emailError) setEmailError('');
+                      }}
+                      onFocus={() => setFocusedField('email')}
+                      onBlur={() => setFocusedField(null)}
+                      placeholder="name@example.com"
+                      placeholderTextColor={Palette.secondary}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      autoComplete="email"
+                      returnKeyType="done"
+                      onSubmitEditing={handleInfoSubmit}
+                      accessibilityLabel="Email xác thực"
+                    />
+                  </View>
+                  {Boolean(emailError) && (
+                    <View style={styles.fieldErrorRow}>
+                      <AlertCircle size={13} color={Palette.error} strokeWidth={2} />
+                      <Text style={styles.fieldErrorText}>{emailError}</Text>
+                    </View>
+                  )}
+                </View>
+
                 {Boolean(serviceError) && <ErrorBanner message={serviceError} />}
 
                 <PrimaryButton
@@ -1050,6 +1146,59 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                   onPress={handlePinSubmit}
                   isLoading={isLoading}
                 />
+              </View>
+            )}
+
+            {/* ── Step 6: Verify Email OTP ── */}
+            {step === 'verify_email' && (
+              <View style={styles.stepCard}>
+                <View style={styles.titleContainer}>
+                  <Text style={styles.title}>Xác thực Email</Text>
+                  <Text style={styles.subtitle}>
+                    Nhập mã OTP 6 chữ số đã gửi tới {email} (kiểm tra Mailpit :8025 khi chạy local).
+                  </Text>
+                </View>
+
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.fieldLabel}>Mã OTP Email</Text>
+                  <View
+                    style={[
+                      styles.inputWrapper,
+                      styles.otpWrapper,
+                      focusedField === 'emailOtp' && styles.inputWrapperFocused,
+                    ]}
+                  >
+                    <TextInput
+                      style={[styles.input, styles.otpInput]}
+                      value={emailOtp}
+                      onChangeText={(t) => {
+                        setEmailOtp(sanitizeOTP(t));
+                        setServiceError('');
+                      }}
+                      onFocus={() => setFocusedField('emailOtp')}
+                      onBlur={() => setFocusedField(null)}
+                      placeholder="••••••"
+                      placeholderTextColor={Palette.secondary}
+                      keyboardType="number-pad"
+                      maxLength={6}
+                      returnKeyType="done"
+                      onSubmitEditing={handleVerifyEmailSubmit}
+                      accessibilityLabel="Mã OTP xác thực email"
+                    />
+                  </View>
+                </View>
+
+                {Boolean(serviceError) && <ErrorBanner message={serviceError} />}
+
+                <PrimaryButton
+                  label="Xác thực & Đăng nhập"
+                  onPress={handleVerifyEmailSubmit}
+                  isLoading={isLoading}
+                />
+
+                <Pressable onPress={handleResendEmailOtp} style={{ alignItems: 'center', marginTop: 8 }}>
+                  <Text style={styles.signInLinkText}>Gửi lại mã OTP Email</Text>
+                </Pressable>
               </View>
             )}
 

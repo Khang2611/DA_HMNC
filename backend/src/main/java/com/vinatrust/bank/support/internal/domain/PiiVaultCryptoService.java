@@ -23,7 +23,7 @@ public class PiiVaultCryptoService {
     private final SecretKeySpec keySpec;
     private final SecureRandom secureRandom = new SecureRandom();
 
-    public PiiVaultCryptoService(@Value("${app.security.jwt.secret}") String secretSeed) {
+    public PiiVaultCryptoService(@Value("${app.support.vault-secret}") String secretSeed) {
         try {
             MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
             byte[] keyBytes = sha256.digest(secretSeed.getBytes(StandardCharsets.UTF_8));

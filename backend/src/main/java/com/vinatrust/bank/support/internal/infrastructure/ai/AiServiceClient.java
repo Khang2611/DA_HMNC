@@ -4,8 +4,11 @@ import com.vinatrust.bank.shared.exception.DomainException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+
+import java.time.Duration;
 
 @Component
 public class AiServiceClient {
@@ -18,8 +21,12 @@ public class AiServiceClient {
 
     public AiServiceClient(AiServiceProperties properties) {
         this.properties = properties;
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(30));
         this.restClient = RestClient.builder()
                 .baseUrl(properties.serviceUrl())
+                .requestFactory(factory)
                 .build();
     }
 

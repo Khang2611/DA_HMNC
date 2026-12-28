@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     kb_file: str = "banking_knowledge_base_v5.json"
     historical_tickets_file: str = "historical_tickets_v5.json"
     dataset_file: str = "banking_helpdesk_dataset_v5.json"
+    triage_backend: str = "auto"  # auto | phobert | tfidf
+    rag_backend: str = "auto"     # auto | hybrid | bm25
+    device: str = "auto"          # auto | cpu | cuda
+    phobert_artifact_dir: Path = Path(__file__).resolve().parents[2] / "artifacts" / "phobert_triage"
+    hybrid_rag_artifact_dir: Path = Path(__file__).resolve().parents[2] / "artifacts" / "hybrid_rag"
 
     model_config = SettingsConfigDict(env_prefix="AI_", extra="ignore")
 

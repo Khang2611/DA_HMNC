@@ -61,5 +61,14 @@ public class TicketHandoverPackage {
         this.modelVersion = modelVersion != null ? modelVersion : "stage1-tfidf-bm25";
         this.createdAt = Instant.now();
     }
+
+    public UUID getId() { return id; }
+    public UUID getTicketId() { return ticketId; }
+    public String getTriageCardJson() { return triageCardJson; }
+    public String getSimilarTicketsJson() { return similarTicketsJson; }
+    public String getDraftReply() { return draftReply; }
+    public String getSafetyNote() { return safetyNote; }
+    public String getModelVersion() { return modelVersion; }
+    public Instant getCreatedAt() { return createdAt; }
 }
 
