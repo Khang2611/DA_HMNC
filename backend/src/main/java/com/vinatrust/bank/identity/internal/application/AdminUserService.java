@@ -69,6 +69,10 @@ public class AdminUserService {
         Role oldRole = user.getRole();
         Role newRole = request.role();
 
+        if (oldRole == Role.AI_AGENT || newRole == Role.AI_AGENT) {
+            throw new BusinessRuleException("Không được phép gán hoặc thay đổi vai trò của tài khoản hệ thống AI_AGENT");
+        }
+
         // 2. Validate role-specific business constraints
         if (newRole == Role.AGENT || newRole == Role.TEAM_LEAD) {
             if (request.assignedTeam() == null || request.assignedTeam().isBlank()) {

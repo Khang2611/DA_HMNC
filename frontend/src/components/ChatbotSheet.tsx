@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,10 +9,12 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatMessage } from '../types/banking';
 import { INITIAL_CHAT_MESSAGES } from '../data/mockData';
 import { Palette, Typography, Spacing, Radius } from '../theme/tokens';
 import { GlassView } from './GlassView';
+import { confirmSelfService, sendSupportMessage } from '../services/supportService';
 
 interface ChatbotSheetProps {
   onClose?: () => void;
@@ -23,11 +25,51 @@ interface ChatbotSheetProps {
  * Built with Apple-inspired minimalist bubbles, suggested actions, and clean financial cards.
  */
 export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
+  const insets = useSafeAreaInsets();
+  const flatListRef = useRef<FlatList<ChatMessage>>(null);
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_CHAT_MESSAGES);
+  const [conversationId, setConversationId] = useState<string | undefined>(undefined);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
 
-  const handleSend = (textToSend?: string) => {
+  const handleConfirmGroupB = async (msg: ChatMessage, resolved: boolean) => {
+    if (!msg.backendMessageId || msg.confirmed) return;
+    try {
+      const res = await confirmSelfService(msg.backendMessageId, {
+        resolved,
+        csatScore: resolved ? 5 : undefined,
+      });
+      setMessages((prev) =>
+        prev.map((m) => (m.id === msg.id ? { ...m, confirmed: true } : m)),
+      );
+      const botTime = new Date();
+      const followUp: ChatMessage = {
+        id: `msg_confirm_${botTime.getTime()}`,
+        sender: 'assistant',
+        text: resolved
+          ? 'Cảm ơn Quý khách đã đánh giá 5★! Phiên hỗ trợ tự phục vụ đã hoàn tất.'
+          : `Yêu cầu hỗ trợ thêm đã được tạo ticket ${res.ticketCode ?? ''} và chuyển tới chuyên viên.`,
+        timestamp: botTime.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+        ticketCode: res.ticketCode,
+        slaResolveDeadline: res.slaResolveDeadline,
+      };
+      setMessages((prev) => [...prev, followUp]);
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Không thể gửi xác nhận.';
+      const botTime = new Date();
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `msg_err_${botTime.getTime()}`,
+          sender: 'assistant',
+          text: errMsg,
+          timestamp: botTime.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+    }
+  };
+
+  const handleSend = async (textToSend?: string) => {
     const content = textToSend || inputText.trim();
     if (!content) return;
 
@@ -46,53 +88,54 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
     if (!textToSend) setInputText('');
     setIsTyping(true);
 
-    // Subtle natural response simulation
-    setTimeout(() => {
-      let replyText = 'Tôi đã ghi nhận yêu cầu của quý khách.';
-      let card: ChatMessage['financialCard'];
-
-      if (content.toLowerCase().includes('chi tiêu')) {
-        replyText = 'Tổng quan tuần này: Quý khách đã chi tiêu 4.383.000 ₫, thấp hơn 18% so với tuần trước.';
-        card = {
-          type: 'spending_summary',
-          title: 'Phân tích chi tiêu tuần',
-          detail: 'Mua sắm (45%) • Ẩm thực (32%) • Dịch vụ (23%)',
-          amount: 4383000,
-        };
-      } else if (content.toLowerCase().includes('thẻ') || content.toLowerCase().includes('hạn mức')) {
-        replyText = 'Thẻ Infinite Mauve của bạn còn hạn mức khả dụng là 81.550.000 ₫.';
-        card = {
-          type: 'balance_alert',
-          title: 'Hạn mức Thẻ Tín Dụng',
-          detail: 'Hạn mức tối đa 100.000.000 ₫ • Đến hạn 05/12',
-          amount: 81550000,
-        };
-      } else if (content.toLowerCase().includes('tiết kiệm')) {
-        replyText = 'Gói Tiết kiệm Tích lũy Thịnh vượng đang có lãi suất ưu đãi 6.2%/năm kỳ hạn 12 tháng.';
-      }
+    try {
+      const res = await sendSupportMessage({
+        conversationId,
+        message: content,
+        channel: 'MOBILE_APP',
+      });
+      setConversationId(res.conversationId);
 
       const botTime = new Date();
       const botReply: ChatMessage = {
         id: `msg_bot_${botTime.getTime()}`,
         sender: 'assistant',
-        text: replyText,
+        text: res.replyText,
         timestamp: botTime.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-        financialCard: card,
-        suggestedActions: [
-          'Chuyển tiền nhanh',
-          'Sao kê tháng 11',
-          'Khóa thẻ khẩn cấp',
-        ],
+        aiTransparencyLabel: res.aiTransparencyLabel,
+        citations: res.citations,
+        route: res.route,
+        selfServiceSteps: res.selfServiceSteps,
+        deepLinkScreen: res.deepLinkScreen,
+        ticketCode: res.ticketCode,
+        slaResolveDeadline: res.slaResolveDeadline,
+        backendMessageId: res.replyMessageId,
       };
-
       setMessages((prev) => [...prev, botReply]);
+    } catch (err) {
+      const errMsg =
+        err instanceof Error
+          ? err.message
+          : 'Không thể kết nối Trợ lý AI Helpdesk. Vui lòng đăng nhập lại hoặc thử lại sau.';
+      const botTime = new Date();
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `msg_err_${botTime.getTime()}`,
+          sender: 'assistant',
+          text: errMsg,
+          timestamp: botTime.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+    } finally {
       setIsTyping(false);
-    }, 900);
+    }
   };
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 56 : 24}
       style={styles.container}
     >
       {/* Assistant Header */}
@@ -115,9 +158,12 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
 
       {/* Message Stream */}
       <FlatList
+        ref={flatListRef}
         data={messages}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
         renderItem={({ item }) => {
           const isUser = item.sender === 'user';
           return (
@@ -133,11 +179,47 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
                   isUser ? styles.bubbleUser : styles.bubbleBot,
                 ]}
               >
+                {!isUser && item.aiTransparencyLabel && (
+                  <Text style={styles.aiBadge}>{item.aiTransparencyLabel}</Text>
+                )}
                 <Text style={[styles.messageText, isUser ? styles.textUser : styles.textBot]}>
                   {item.text}
                 </Text>
+                {!isUser && item.citations && item.citations.length > 0 && (
+                  <Text style={styles.citationText}>
+                    Nguồn: {item.citations.join(', ')}
+                  </Text>
+                )}
                 <Text style={styles.timestamp}>{item.timestamp}</Text>
               </View>
+
+              {/* Group C Ticket Card */}
+              {item.ticketCode && (
+                <GlassView variant="dark" borderRadius={Radius.md} style={styles.financialCard}>
+                  <Text style={styles.cardHeader}>Ticket: {item.ticketCode}</Text>
+                  <Text style={styles.cardDetail}>
+                    Hạn SLA: {item.slaResolveDeadline ? new Date(item.slaResolveDeadline).toLocaleString('vi-VN') : 'Đang xử lý'}
+                  </Text>
+                </GlassView>
+              )}
+
+              {/* Group B Self-Service Confirmation */}
+              {item.route === 'B' && !item.confirmed && (
+                <View style={styles.suggestionsContainer}>
+                  <TouchableOpacity
+                    onPress={() => handleConfirmGroupB(item, true)}
+                    style={styles.suggestionCapsule}
+                  >
+                    <Text style={styles.suggestionText}>Đã thực hiện thành công (5★)</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleConfirmGroupB(item, false)}
+                    style={styles.suggestionCapsule}
+                  >
+                    <Text style={styles.suggestionText}>Cần hỗ trợ thêm</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
 
               {/* Financial Card Preview if present */}
               {item.financialCard && (
@@ -174,7 +256,11 @@ export const ChatbotSheet: React.FC<ChatbotSheetProps> = ({ onClose }) => {
       />
 
       {/* Input Bar */}
-      <GlassView variant="dark" borderRadius={0} style={styles.inputContainer}>
+      <GlassView
+        variant="dark"
+        borderRadius={0}
+        style={[styles.inputContainer, { paddingBottom: Math.max(Spacing.md, insets.bottom) }]}
+      >
         <TextInput
           value={inputText}
           onChangeText={setInputText}
@@ -281,6 +367,17 @@ const styles = StyleSheet.create({
   },
   textBot: {
     color: Palette.gray100,
+  },
+  aiBadge: {
+    fontSize: 10,
+    color: Palette.secondary,
+    fontWeight: Typography.fontWeight.semibold,
+    marginBottom: 4,
+  },
+  citationText: {
+    fontSize: Typography.fontSize.caption2,
+    color: Palette.secondary,
+    marginTop: 4,
   },
   timestamp: {
     fontSize: Typography.fontSize.caption2,

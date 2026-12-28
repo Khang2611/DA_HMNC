@@ -142,7 +142,7 @@ export function useAppLaunchFlow() {
     setState((prev) => ({
       ...prev,
       authState: 'guest',
-      currentScreen: 'welcome',
+      currentScreen: 'sign_in',
     }));
   }, []);
 

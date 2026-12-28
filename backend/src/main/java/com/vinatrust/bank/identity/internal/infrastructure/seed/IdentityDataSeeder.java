@@ -36,6 +36,39 @@ public class IdentityDataSeeder implements CommandLineRunner {
     @Value("${app.seed.admin.phone:0900000001}")
     private String adminPhone;
 
+    @Value("${app.seed.ai-agent.username:vinatrust_ai_bot}")
+    private String aiAgentUsername;
+
+    @Value("${app.seed.ai-agent.email:ai-bot@vinatrust.vn}")
+    private String aiAgentEmail;
+
+    @Value("${app.seed.ai-agent.phone:0900000002}")
+    private String aiAgentPhone = "0900000002";
+
+    @Value("${app.seed.agent.username:agent1}")
+    private String agentUsername = "agent1";
+
+    @Value("${app.seed.agent.password:Agent@2026}")
+    private String agentPassword = "Agent@2026";
+
+    @Value("${app.seed.agent.email:agent1@vinatrust.vn}")
+    private String agentEmail = "agent1@vinatrust.vn";
+
+    @Value("${app.seed.agent.phone:0900000003}")
+    private String agentPhone = "0900000003";
+
+    @Value("${app.seed.team-lead.username:lead1}")
+    private String teamLeadUsername = "lead1";
+
+    @Value("${app.seed.team-lead.password:Lead@2026}")
+    private String teamLeadPassword = "Lead@2026";
+
+    @Value("${app.seed.team-lead.email:lead1@vinatrust.vn}")
+    private String teamLeadEmail = "lead1@vinatrust.vn";
+
+    @Value("${app.seed.team-lead.phone:0900000004}")
+    private String teamLeadPhone = "0900000004";
+
     public IdentityDataSeeder(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -44,9 +77,16 @@ public class IdentityDataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        seedAdmin();
+        seedAiAgent();
+        seedStaffAccount(agentUsername, agentEmail, agentPhone, agentPassword, "Nhân Viên Hỗ Trợ (Agent 1)", Role.AGENT);
+        seedStaffAccount(teamLeadUsername, teamLeadEmail, teamLeadPhone, teamLeadPassword, "Trưởng Nhóm Kiểm Duyệt (Lead 1)", Role.TEAM_LEAD);
+    }
+
+    private void seedAdmin() {
         // Idempotent check: Ensure only 1 ADMIN account is created
         if (userRepository.existsByRole(Role.ADMIN) || userRepository.existsByUsername(adminUsername)) {
-            log.info("ADMIN account already exists. Skipping Identity data seeding.");
+            log.info("ADMIN account already exists. Skipping ADMIN seeding.");
             return;
         }
 
@@ -73,5 +113,72 @@ public class IdentityDataSeeder implements CommandLineRunner {
         userRepository.save(admin);
         log.info("Successfully seeded default ADMIN account: username='{}', email='{}', role=[{}]",
                 adminUsername, adminEmail, Role.ADMIN);
+    }
+
+    private void seedAiAgent() {
+        if (userRepository.existsByRole(Role.AI_AGENT) || userRepository.existsByUsername(aiAgentUsername)) {
+            log.info("AI_AGENT service account already exists. Skipping AI_AGENT seeding.");
+            return;
+        }
+
+        // Random unguessable password; interactive login is blocked for Role.AI_AGENT
+        String randomDisabledPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
+
+        User aiAgent = new User(
+                UUID.randomUUID(),
+                aiAgentUsername.trim().toLowerCase(),
+                aiAgentEmail.trim().toLowerCase(),
+                aiAgentPhone.trim(),
+                "VinaTrust AI Helpdesk Bot",
+                null,
+                randomDisabledPasswordHash,
+                null,
+                Role.AI_AGENT,
+                UserStatus.ACTIVE,
+                "VERIFIED",
+                true,
+                true,
+                null,
+                null
+        );
+
+        userRepository.save(aiAgent);
+        log.info("Successfully seeded AI_AGENT service account: username='{}', role=[{}]",
+                aiAgentUsername, Role.AI_AGENT);
+    }
+
+    private void seedStaffAccount(
+            String username,
+            String email,
+            String phone,
+            String rawPassword,
+            String fullName,
+            Role role
+    ) {
+        String normalizedUsername = username.trim().toLowerCase();
+        if (userRepository.existsByRole(role) || userRepository.existsByUsername(normalizedUsername)) {
+            log.info("{} account already exists. Skipping seeding.", role);
+            return;
+        }
+
+        User staff = new User(
+                UUID.randomUUID(),
+                normalizedUsername,
+                email.trim().toLowerCase(),
+                phone.trim(),
+                fullName,
+                null,
+                passwordEncoder.encode(rawPassword),
+                null,
+                role,
+                UserStatus.ACTIVE,
+                "VERIFIED",
+                true,
+                true,
+                null,
+                null
+        );
+        userRepository.save(staff);
+        log.info("Successfully seeded {} account: username='{}', email='{}'", role, normalizedUsername, email);
     }
 }

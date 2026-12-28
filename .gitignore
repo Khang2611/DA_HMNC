@@ -25,3 +25,9 @@ dist/
 web-build/
 **/web-build/
 *.log
+
+# AI Service data, trained artifacts & Python cache
+AIService/data/
+AIService/artifacts/
+**/__pycache__/
+*.py[cod]

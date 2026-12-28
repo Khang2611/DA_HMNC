@@ -156,7 +156,7 @@ export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
   {
     id: 'msg_welcome',
     sender: 'assistant',
-    text: 'Xin chào Quý khách. Tôi là Trợ lý Tài chính Mauve AI. Tôi có thể hỗ trợ quý khách tra cứu chi tiêu, phân tích danh mục hoặc thực hiện giao dịch nhanh.',
+    text: 'Xin chào Quý khách. Tôi là Trợ lý Tài chính AI Helpdesk VinaTrust Bank. Tôi có thể hỗ trợ quý khách tra cứu chi tiêu, phân tích danh mục hoặc thực hiện giao dịch nhanh.',
     timestamp: '10:00',
     suggestedActions: [
       'Phân tích chi tiêu tuần này',
