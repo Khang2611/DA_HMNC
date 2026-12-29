@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, ComponentRef } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ScrollView,
   StyleSheet,
@@ -74,16 +75,18 @@ import {
   sanitizeQuickActionIds,
 } from './src/data/products';
 import { loadQuickActionIds, saveQuickActionIds } from './src/utils/quickActionPrefs';
+const LAST_USER_NAME_KEY = '@7bank_last_user_name';
+
 const EMPTY_USER_PROFILE: UserProfile = {
   id: '',
-  fullName: 'Khách hàng VinaTrust',
-  avatarInitial: 'VT',
+  fullName: 'Khách hàng 7Bank',
+  avatarInitial: '7B',
   phoneNumber: '',
   email: '',
   dateOfBirth: '—',
   idDocumentType: 'CCCD gắn chip',
   idDocumentNumber: '—',
-  address: 'VinaTrust Bank',
+  address: '7Bank',
   customerTier: 'Standard',
   customerId: '—',
   kycStatus: 'unverified',
@@ -176,6 +179,9 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
     try {
       const profile = await getMyProfile();
       setUserProfile(profile);
+      if (profile.fullName) {
+        AsyncStorage.setItem(LAST_USER_NAME_KEY, profile.fullName).catch(() => {});
+      }
 
       const [realAccounts, realCards, realSavings] = await Promise.all([
         getMyAccounts(),
@@ -775,6 +781,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
         <AccountsScreen
           accounts={accounts}
           transactions={transactions}
+          accountHolderName={userProfile.fullName}
           onClose={() => setIsAccountsOpen(false)}
           onOpenTransfer={() => {
             setIsAccountsOpen(false);
@@ -1007,6 +1014,20 @@ export default function App() {
     onLockSession,
   } = useAppLaunchFlow();
 
+  const [lockedUserName, setLockedUserName] = useState('Quý khách 7Bank');
+
+  useEffect(() => {
+    AsyncStorage.getItem(LAST_USER_NAME_KEY)
+      .then((name) => {
+        if (name && name.trim()) {
+          setLockedUserName(name.trim());
+        } else {
+          setLockedUserName('Quý khách 7Bank');
+        }
+      })
+      .catch(() => {});
+  }, [authState]);
+
   return (
     <SafeAreaProvider>
       <View style={appStyles.appRoot}>
@@ -1014,6 +1035,7 @@ export default function App() {
         {authState === 'authenticated' && currentScreen === 'home' && (
           <AuthenticatedHomeScreenWrapper
             onSignOut={() => {
+              AsyncStorage.removeItem(LAST_USER_NAME_KEY).catch(() => {});
               void signOut();
               onSignOut();
             }}
@@ -1026,9 +1048,10 @@ export default function App() {
             <LockedHomeShell />
             <QuickAuthOverlay
               visible={currentScreen === 'locked_home'}
-              userName="Quý Nguyễn"
+              userName={lockedUserName}
               onAuthSuccess={onAuthSuccess}
               onSignOut={() => {
+                AsyncStorage.removeItem(LAST_USER_NAME_KEY).catch(() => {});
                 void signOut();
                 onSignOut();
               }}

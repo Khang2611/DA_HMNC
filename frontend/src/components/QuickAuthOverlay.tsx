@@ -51,7 +51,7 @@ interface QuickAuthOverlayProps {
 
 export const QuickAuthOverlay: React.FC<QuickAuthOverlayProps> = ({
   visible,
-  userName = 'Quý Nguyễn',
+  userName = 'Quý khách 7Bank',
   onAuthSuccess,
   onSignOut,
 }) => {

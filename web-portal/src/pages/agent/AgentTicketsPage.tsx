@@ -532,10 +532,14 @@ export const AgentTicketsPage: React.FC = () => {
               </div>
 
               {/* Official Reply / Submit Approval */}
-              {['PENDING_APPROVAL', 'CLOSED', 'LABELED_S8'].includes(detail.ticket.status) ? (
+              {['PENDING_APPROVAL', 'AGENT_ANSWERED', 'CLOSED', 'LABELED_S8', 'ASSIGNED'].includes(detail.ticket.status) ? (
                 <div className="p-3 rounded-xl bg-brand-surfaceL2/70 border border-brand-borderSubtle text-xs text-brand-light/70">
                   {detail.ticket.status === 'PENDING_APPROVAL'
                     ? 'Ca P1 này đã được trình Trưởng nhóm phê duyệt (PENDING_APPROVAL). Vui lòng chờ kết quả từ Trưởng nhóm.'
+                    : detail.ticket.status === 'AGENT_ANSWERED'
+                    ? 'Ticket đã được phê duyệt và gửi phản hồi chính thức (AGENT_ANSWERED). Bạn có thể bấm "Đóng ticket" hoặc tiếp tục chat ở trên.'
+                    : detail.ticket.status === 'ASSIGNED'
+                    ? 'Vui lòng bấm "Nhận ca" ở góc trên bên phải trước khi soạn phản hồi hoặc trình duyệt P1.'
                     : `Ticket hiện đang ở trạng thái ${detail.ticket.status}, không cần gửi thêm phản hồi chính thức.`}
                 </div>
               ) : (

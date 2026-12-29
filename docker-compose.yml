@@ -59,7 +59,7 @@ services:
       TEAM_LEAD_USERNAME: ${TEAM_LEAD_USERNAME:-lead1}
       TEAM_LEAD_PASSWORD: ${TEAM_LEAD_PASSWORD:-Lead@2026}
     ports:
-      - "${SERVER_PORT:-8080}:8080"
+      - "127.0.0.1:${SERVER_PORT:-8080}:8080"
     networks:
       - vinatrust-network
 

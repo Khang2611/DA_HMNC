@@ -54,6 +54,7 @@ export interface AccountsScreenProps {
   accounts: Account[];
   /** Shared transaction history from App.tsx */
   transactions: Transaction[];
+  accountHolderName?: string;
   onClose: () => void;
   onOpenTransfer: () => void;
   onOpenReceiveQR: () => void;
@@ -99,6 +100,7 @@ function maskedDisplay(accountNumber: string): string {
 interface AccountDetailViewProps {
   account: Account;
   transactions: Transaction[];
+  accountHolderName?: string;
   onBack: () => void;
   onOpenTransfer: () => void;
   onOpenReceiveQR: () => void;
@@ -108,6 +110,7 @@ interface AccountDetailViewProps {
 const AccountDetailView: React.FC<AccountDetailViewProps> = ({
   account,
   transactions,
+  accountHolderName,
   onBack,
   onOpenTransfer,
   onOpenReceiveQR,
@@ -221,10 +224,10 @@ const AccountDetailView: React.FC<AccountDetailViewProps> = ({
               </View>
               <View style={detailStyles.infoContent}>
                 <Text style={detailStyles.infoLabel}>Chủ tài khoản</Text>
-                <Text style={detailStyles.infoValue}>Quý Nguyễn</Text>
+                <Text style={detailStyles.infoValue}>{accountHolderName || 'Khách hàng 7Bank'}</Text>
               </View>
               <Pressable
-                onPress={() => copyToClipboard('Test', 'name')}
+                onPress={() => copyToClipboard(accountHolderName || 'Khách hàng 7Bank', 'name')}
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel="Sao chép tên chủ tài khoản"
@@ -371,6 +374,7 @@ const AccountDetailView: React.FC<AccountDetailViewProps> = ({
 export const AccountsScreen: React.FC<AccountsScreenProps> = ({
   accounts,
   transactions,
+  accountHolderName,
   onClose,
   onOpenTransfer,
   onOpenReceiveQR,
@@ -398,6 +402,7 @@ export const AccountsScreen: React.FC<AccountsScreenProps> = ({
       <AccountDetailView
         account={selectedAccount}
         transactions={transactions}
+        accountHolderName={accountHolderName}
         onBack={() => setSelectedAccountId(null)}
         onOpenTransfer={() => {
           setSelectedAccountId(null);
