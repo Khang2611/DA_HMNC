@@ -23,13 +23,17 @@ import { LockedHomeShell } from './src/components/LockedHomeShell';
 import { useAppLaunchFlow } from './src/hooks/useAppLaunchFlow';
 import { getCurrentUserRole, signOut, UserRole } from './src/services/authService';
 import {
+  AccountNotificationItem,
   executeRealTransfer,
   getAccountTransactions,
   getMyAccounts,
   getMyCards,
+  getMyNotifications,
   getMyProfile,
   getMySavings,
   issueCardOnServer,
+  markAllNotificationsAsRead,
+  markNotificationAsRead,
   openSavingsOnServer,
   settleSavingsOnServer,
   updateCardStatusOnServer,
@@ -39,6 +43,7 @@ import { Palette, Typography, Spacing, Radius } from './src/theme/tokens';
 import { AccountCard } from './src/components/AccountCard';
 import { QuickActionsGrid } from './src/components/QuickActionsGrid';
 import { TransactionItem } from './src/components/TransactionItem';
+import { TransactionDetailView } from './src/components/TransactionDetailView';
 import { FloatingBottomNav, TabKey } from './src/components/FloatingBottomNav';
 import { ChatbotSheet } from './src/components/ChatbotSheet';
 import { GlassView } from './src/components/GlassView';
@@ -53,6 +58,7 @@ import { ProductCatalogScreen } from './src/screens/ProductCatalogScreen';
 import { CustomizeScreen } from './src/screens/CustomizeScreen';
 import { AccountsScreen } from './src/screens/AccountsScreen';
 import { TransactionHistoryScreen } from './src/screens/TransactionHistoryScreen';
+import { NotificationsScreen } from './src/screens/NotificationsScreen';
 import { BillPaymentScreen } from './src/screens/BillPaymentScreen';
 import { CardManagementScreen } from './src/screens/CardManagementScreen';
 import { FinancialManagementScreen } from './src/screens/FinancialManagementScreen';
@@ -120,6 +126,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
   const [isFinanceOpen, setIsFinanceOpen] = useState(false);
   const [isEWalletOpen, setIsEWalletOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isSignOutSuccessOpen, setIsSignOutSuccessOpen] = useState(false);
   const [settingsInitialPage, setSettingsInitialPage] =
     useState<'main' | 'profile'>('main');
@@ -133,6 +140,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
   });
   const [historyInitialAccountId, setHistoryInitialAccountId] = useState<string | undefined>(undefined);
   const [historyInitialCardId, setHistoryInitialCardId] = useState<string | undefined>(undefined);
+  const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   // Coming Soon — for home quick action taps on unavailable products
   const [comingSoonId, setComingSoonId] = useState<ProductId | null>(null);
   // Quick action IDs — 4 always.
@@ -174,6 +182,8 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
   const [savingsAccounts, setSavingsAccounts] = useState<SavingsAccount[]>([]);
   const [invoices, setInvoices] = useState<BillInvoice[]>([]);
   const [cards, setCards] = useState<BankCard[]>([]);
+  const [notifications, setNotifications] = useState<AccountNotificationItem[]>([]);
+  const unreadNotifCount = notifications.filter((n) => !n.read).length;
 
   const refreshBankingData = React.useCallback(async () => {
     try {
@@ -183,10 +193,11 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
         AsyncStorage.setItem(LAST_USER_NAME_KEY, profile.fullName).catch(() => {});
       }
 
-      const [realAccounts, realCards, realSavings] = await Promise.all([
+      const [realAccounts, realCards, realSavings, realNotifs] = await Promise.all([
         getMyAccounts(),
         getMyCards(profile.fullName),
         getMySavings(),
+        getMyNotifications().catch(() => [] as AccountNotificationItem[]),
       ]);
 
       if (realAccounts.length > 0) {
@@ -215,6 +226,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
 
       setCards(realCards);
       setSavingsAccounts(realSavings);
+      setNotifications(realNotifs);
       setInvoices([]);
     } catch {
       // Keep current/fallback state when backend is unreachable
@@ -259,7 +271,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
     void executeRealTransfer({
       fromAccountId: payload.sourceAccountId,
       toAccountNumber: payload.recipientAccountNumber,
-      toBankCode: payload.recipientBank.shortName,
+      toBankCode: payload.recipientBank.code || payload.recipientBank.shortName,
       amount: payload.amount,
       description: payload.description,
     })
@@ -568,7 +580,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
                     <Search size={22} color={Palette.light} strokeWidth={1.75} />
                   </Pressable>
                   <Pressable
-                    onPress={() => setIsSettingsOpen(true)}
+                    onPress={() => setIsNotificationsOpen(true)}
                     android_ripple={{ color: 'rgba(193, 160, 172, 0.15)', borderless: true, radius: 22 }}
                     style={({ pressed }) => [styles.headerIconBtn, pressed && styles.headerIconBtnPressed]}
                     accessibilityLabel="Thông báo"
@@ -576,6 +588,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
                     hitSlop={4}
                   >
                     <Bell size={22} color={Palette.light} strokeWidth={1.75} />
+                    {unreadNotifCount > 0 && <View style={styles.notifBadgeDot} />}
                   </Pressable>
                 </View>
               </View>
@@ -644,6 +657,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
                   key={tx.id}
                   transaction={tx}
                   isLast={idx === transactions.length - 1}
+                  onPress={() => setSelectedTransaction(tx)}
                 />
               ))}
             </View>
@@ -799,6 +813,45 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
         />
       </Modal>
 
+      {/* ── Notifications Modal ── */}
+      <Modal
+        visible={isNotificationsOpen}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={() => setIsNotificationsOpen(false)}
+      >
+        <NotificationsScreen
+          notifications={notifications}
+          onMarkRead={(id) => {
+            setNotifications((prev) =>
+              prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
+            );
+            void markNotificationAsRead(id).catch(() => {});
+          }}
+          onMarkAllRead={() => {
+            setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+            void markAllNotificationsAsRead().catch(() => {});
+          }}
+          onClose={() => setIsNotificationsOpen(false)}
+        />
+      </Modal>
+
+      {/* ── Transaction Detail Modal ── */}
+      <Modal
+        visible={!!selectedTransaction}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={() => setSelectedTransaction(null)}
+      >
+        {selectedTransaction && (
+          <TransactionDetailView
+            transaction={selectedTransaction}
+            accounts={accounts}
+            onBack={() => setSelectedTransaction(null)}
+          />
+        )}
+      </Modal>
+
       {/* ── Transaction History Modal ── */}
       <Modal
         visible={isHistoryOpen}
@@ -921,7 +974,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
             setIsSettingsOpen(false);
             setIsSignOutSuccessOpen(false);
             setActiveTab('home');
-            setTimeout(() => onSignOut?.(), 150);
+            setTimeout(() => onSignOut?.(), 350);
           }}
         />
       </Modal>
@@ -1167,6 +1220,15 @@ const styles = StyleSheet.create({
   },
   headerIconBtnPressed: {
     opacity: 0.65,
+  },
+  notifBadgeDot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#FF453A',
   },
   // ── Lower Region: Deep Back in Black ─────────
   lowerRegion: {

@@ -54,6 +54,7 @@ import { Palette, Typography, Spacing, Radius } from '../theme/tokens';
 import { GlassView } from '../components/GlassView';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { TransactionItem } from '../components/TransactionItem';
+import { TransactionDetailView } from '../components/TransactionDetailView';
 import { FeedbackDialog, FeedbackVariant } from '../components/FeedbackDialog';
 import { ConfirmationBottomSheet } from '../components/ConfirmationBottomSheet';
 import { formatVND, maskAccountNumber, formatVNDInput, parseVNDInput } from '../utils/formatters';
@@ -103,6 +104,7 @@ export const CardManagementScreen: React.FC<CardManagementScreenProps> = ({
 
   // Selected Card Index in Carousel
   const [selectedCardIndex, setSelectedCardIndex] = useState(0);
+  const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const cardListRef = useRef<FlatList<BankCard>>(null);
 
   const selectedCard: BankCard | undefined = cards[selectedCardIndex] || cards[0];
@@ -1017,6 +1019,7 @@ export const CardManagementScreen: React.FC<CardManagementScreenProps> = ({
                   key={tx.id}
                   transaction={tx}
                   isLast={idx === Math.min(cardTransactions.length, 5) - 1}
+                  onPress={() => setSelectedTransaction(tx)}
                 />
               ))}
             </View>
@@ -1024,6 +1027,24 @@ export const CardManagementScreen: React.FC<CardManagementScreenProps> = ({
         </View>
       </View>
     </ScrollView>
+
+      {/* ─────────────────────────────────────────────────────────────────────── */}
+      {/* MODAL: Transaction Detail                                              */}
+      {/* ─────────────────────────────────────────────────────────────────────── */}
+      <Modal
+        visible={!!selectedTransaction}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={() => setSelectedTransaction(null)}
+      >
+        {selectedTransaction && (
+          <TransactionDetailView
+            transaction={selectedTransaction}
+            accounts={accounts}
+            onBack={() => setSelectedTransaction(null)}
+          />
+        )}
+      </Modal>
 
       {/* ─────────────────────────────────────────────────────────────────────── */}
       {/* MODAL 1: Lock Card Confirmation Sheet                                   */}

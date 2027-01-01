@@ -5,6 +5,9 @@ public enum TransactionChannel {
     NAPAS_247,
     QR_PAYMENT,
     BILL_PAYMENT,
-    TOPUP
+    TOPUP,
+    DEPOSIT,
+    SAVINGS_OPEN,
+    SAVINGS_SETTLE
 }
 

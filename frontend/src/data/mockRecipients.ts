@@ -1,6 +1,7 @@
 import { Bank, SavedRecipient } from '../types/banking';
 
 export const VIETNAMESE_BANKS: Bank[] = [
+  { id: '7bank', code: '7BANK', name: 'Ngân hàng số 7bank (Chuyển nội bộ)', shortName: '7bank', bin: '970403' },
   { id: 'vcb', code: 'VCB', name: 'Ngân hàng TMCP Ngoại thương Việt Nam', shortName: 'Vietcombank', bin: '970436' },
   { id: 'tcb', code: 'TCB', name: 'Ngân hàng TMCP Kỹ thương Việt Nam', shortName: 'Techcombank', bin: '970407' },
   { id: 'mb',  code: 'MB',  name: 'Ngân hàng TMCP Quân đội', shortName: 'MBBank', bin: '970422' },

@@ -75,6 +75,7 @@ export interface Transaction {
   cardId?: string;
   createdAt?: string; // ISO 8601 string, e.g. "2026-11-22T14:28:00.000Z"
   referenceCode?: string;
+  fee?: number;
   status?: TransactionStatus;
 }
 

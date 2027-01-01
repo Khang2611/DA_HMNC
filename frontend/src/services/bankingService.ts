@@ -134,25 +134,61 @@ export async function getAccountTransactions(
   return list.map((t) => {
     const isOutgoing = t.fromAccountNumber === accountNumber;
     const amt = Number(t.amount || 0);
+    const ref = t.referenceCode || '';
+    const isDeposit = ref.startsWith('DEP') || t.fromAccountNumber === 'SYSTEM';
+    const isSavingsOpen = ref.startsWith('SAV');
+    const isSavingsSettle = ref.startsWith('STL');
+
+    let txType: Transaction['type'] = isOutgoing ? 'transfer_out' : 'transfer_in';
+    let title = isOutgoing
+      ? `Chuyển tiền tới ${t.toAccountNumber}`
+      : `Nhận tiền từ ${t.fromAccountNumber}`;
+    let category = 'Chuyển tiền';
+
+    if (isSavingsOpen) {
+      txType = 'payment';
+      title = t.description || `Gửi tiết kiệm (${t.toAccountNumber})`;
+      category = 'Tiết kiệm';
+    } else if (isSavingsSettle) {
+      txType = 'interest';
+      title = t.description || 'Tất toán sổ tiết kiệm';
+      category = 'Tiết kiệm';
+    } else if (isDeposit) {
+      txType = 'topup';
+      title = t.description || 'Nạp tiền vào tài khoản';
+      category = 'Nạp tiền';
+    }
+
     return {
       id: t.transactionId,
-      title: isOutgoing
-        ? `Chuyển tiền tới ${t.toAccountNumber}`
-        : `Nhận tiền từ ${t.fromAccountNumber}`,
-      category: 'Chuyển tiền',
+      title,
+      category,
       amount: isOutgoing ? -amt : amt,
       timestamp: formatDateDdMmYyyy(t.createdAt),
-      type: isOutgoing ? 'transfer_out' : 'transfer_in',
+      type: txType,
       recipientAccountNumber: t.toAccountNumber,
       recipientBank: t.toBankCode,
-      senderAccountNumber: t.fromAccountNumber,
+      senderAccountNumber:
+        t.fromAccountNumber === 'SYSTEM' ? undefined : t.fromAccountNumber,
       note: t.description || '',
       accountId,
       createdAt: t.createdAt,
       referenceCode: t.referenceCode,
+      fee: t.fee !== undefined && t.fee !== null ? Number(t.fee) : undefined,
       status: t.status?.toLowerCase() === 'failed' ? 'failed' : 'success',
     };
   });
+}
+
+export interface InternalAccountLookup {
+  accountNumber: string;
+  accountHolderName: string;
+  status: string;
+}
+
+export async function lookupInternalAccount(accountNumber: string): Promise<InternalAccountLookup> {
+  const encoded = encodeURIComponent(accountNumber.trim());
+  return apiRequest<InternalAccountLookup>(`/api/v1/banking/accounts/lookup?accountNumber=${encoded}`);
 }
 
 export async function executeRealTransfer(params: {
@@ -162,16 +198,18 @@ export async function executeRealTransfer(params: {
   amount: number;
   description?: string;
 }): Promise<TransferApiResponse> {
+  const normalizedBank = (params.toBankCode || '7BANK').toUpperCase();
+  const isInternal = ['7BANK', 'VINATRUST', 'MAUVE'].includes(normalizedBank);
   return apiRequest<TransferApiResponse>('/api/v1/banking/transfers', {
     method: 'POST',
     body: JSON.stringify({
       fromAccountId: params.fromAccountId,
       toAccountNumber: params.toAccountNumber,
-      toBankCode: params.toBankCode || 'VINATRUST',
+      toBankCode: isInternal ? '7BANK' : params.toBankCode,
       amount: params.amount,
-      transferChannel: params.toBankCode === 'VINATRUST' ? 'INTERNAL' : 'NAPAS_247',
+      transferChannel: isInternal ? 'INTERNAL' : 'NAPAS_247',
       authMethod: 'PIN',
-      description: params.description || 'Chuyển tiền VinaTrust',
+      description: params.description || 'Chuyển tiền 7bank',
     }),
   });
 }
@@ -264,6 +302,32 @@ export async function settleSavingsOnServer(savingsId: string): Promise<SavingsA
   return apiRequest<SavingsApiResponse>(`/api/v1/banking/savings/${savingsId}/settle`, {
     method: 'POST',
   });
+}
+
+export interface AccountNotificationItem {
+  id: string;
+  accountNumber: string;
+  direction: 'IN' | 'OUT';
+  amount: number;
+  fee: number;
+  balanceAfter: number;
+  title: string;
+  message: string;
+  referenceCode?: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export async function getMyNotifications(): Promise<AccountNotificationItem[]> {
+  return apiRequest<AccountNotificationItem[]>('/api/v1/banking/notifications');
+}
+
+export async function markNotificationAsRead(id: string): Promise<void> {
+  await apiRequest(`/api/v1/banking/notifications/${id}/read`, { method: 'POST' });
+}
+
+export async function markAllNotificationsAsRead(): Promise<void> {
+  await apiRequest('/api/v1/banking/notifications/read-all', { method: 'POST' });
 }
 
 export async function issueCardOnServer(params: {

@@ -14,6 +14,8 @@ public interface TransactionRepository {
 
     List<Transaction> findByFromAccountIdOrderByCreatedAtDesc(UUID accountId);
 
+    List<Transaction> findAccountHistory(UUID accountId, String accountNumber);
+
     Transaction save(Transaction transaction);
 }
 

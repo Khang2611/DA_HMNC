@@ -1,5 +1,6 @@
 package com.vinatrust.bank.banking.internal.api;
 
+import com.vinatrust.bank.banking.internal.api.dto.AccountLookupResponse;
 import com.vinatrust.bank.banking.internal.api.dto.AccountResponse;
 import com.vinatrust.bank.banking.internal.api.dto.DepositRequest;
 import com.vinatrust.bank.banking.internal.application.AccountService;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -34,6 +36,14 @@ public class AccountController {
         UUID userId = SecurityUtils.getCurrentUserId();
         List<AccountResponse> accounts = accountService.getAccountsByUserId(userId);
         return ResponseEntity.ok(ApiResponse.success("Lấy danh sách tài khoản thành công", accounts));
+    }
+
+    @GetMapping("/lookup")
+    public ResponseEntity<ApiResponse<AccountLookupResponse>> lookupAccount(
+            @RequestParam String accountNumber
+    ) {
+        AccountLookupResponse result = accountService.lookupByAccountNumber(accountNumber);
+        return ResponseEntity.ok(ApiResponse.success("Tra cứu tài khoản thành công", result));
     }
 
     @GetMapping("/{id}")

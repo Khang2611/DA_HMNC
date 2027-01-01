@@ -33,6 +33,7 @@ import {
 
 import { Account, Bank, SavedRecipient, TransferPayload } from '../types/banking';
 import { VIETNAMESE_BANKS, SAVED_RECIPIENTS, lookupRecipientName } from '../data/mockRecipients';
+import { lookupInternalAccount } from '../services/bankingService';
 import { Palette, Typography, Spacing, Radius } from '../theme/tokens';
 import { formatVND, maskAccountNumber, formatVNDInput } from '../utils/formatters';
 import { GlassView } from '../components/GlassView';
@@ -152,9 +153,16 @@ export const TransferMoneyScreen: React.FC<TransferMoneyScreenProps> = ({
   const [recipientAccount, setRecipientAccount] = useState('');
   const [recipientName, setRecipientName] = useState('');
   const [isLookingUpName, setIsLookingUpName] = useState(false);
+  const [lookupError, setLookupError] = useState('');
+  const lookupTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [amountInput, setAmountInput] = useState('');
   const [rawAmount, setRawAmount] = useState(0);
   const [description, setDescription] = useState('Test chuyen tien');
+
+  const isInternalBank = ['VINATRUST', 'MAUVE', '7BANK'].includes(
+    (selectedBank?.shortName || '').toUpperCase(),
+  );
+  const estimatedFee = !isInternalBank && rawAmount >= 500_000 ? 2200 : 0;
 
   // Modals for selection
   const [isBankPickerOpen, setIsBankPickerOpen] = useState(false);
@@ -184,22 +192,48 @@ export const TransferMoneyScreen: React.FC<TransferMoneyScreenProps> = ({
     return () => clearInterval(timer);
   }, [step, otpCountdown]);
 
-  // Handle Account number input & Napas 247 auto lookup
+  const triggerRecipientLookup = (bank: Bank, accountDigits: string) => {
+    if (lookupTimerRef.current) {
+      clearTimeout(lookupTimerRef.current);
+    }
+    setLookupError('');
+
+    if (accountDigits.length < 6) {
+      setRecipientName('');
+      setIsLookingUpName(false);
+      return;
+    }
+
+    const internal = ['VINATRUST', 'MAUVE', '7BANK'].includes(
+      (bank?.shortName || '').toUpperCase(),
+    );
+
+    setIsLookingUpName(true);
+    lookupTimerRef.current = setTimeout(async () => {
+      if (internal) {
+        try {
+          const res = await lookupInternalAccount(accountDigits);
+          setRecipientName(res.accountHolderName);
+          setLookupError('');
+        } catch {
+          setRecipientName('');
+          setLookupError('Không tìm thấy số tài khoản này tại 7bank');
+        } finally {
+          setIsLookingUpName(false);
+        }
+      } else {
+        const found = lookupRecipientName(bank.id, accountDigits);
+        setRecipientName(found);
+        setIsLookingUpName(false);
+      }
+    }, 350);
+  };
+
+  // Handle Account number input & Napas 247 / Internal 7bank auto lookup
   const handleAccountChange = (text: string) => {
     const cleaned = text.replace(/[^0-9]/g, '');
     setRecipientAccount(cleaned);
-
-    if (cleaned.length >= 6) {
-      setIsLookingUpName(true);
-      setTimeout(() => {
-        const found = lookupRecipientName(selectedBank.id, cleaned);
-        setRecipientName(found);
-        setIsLookingUpName(false);
-      }, 350);
-    } else {
-      setRecipientName('');
-      setIsLookingUpName(false);
-    }
+    triggerRecipientLookup(selectedBank, cleaned);
   };
 
   // Select a saved recipient chip
@@ -304,7 +338,7 @@ export const TransferMoneyScreen: React.FC<TransferMoneyScreenProps> = ({
           recipientName: recipientName.toUpperCase(),
           amount: rawAmount,
           description: description.trim(),
-          fee: 0,
+          fee: estimatedFee,
           transactionCode: txCode,
           timestamp: formattedDate,
         };
@@ -336,8 +370,8 @@ Tài khoản nguồn: ${currentSourceAccount.accountName} (${maskAccountNumber(c
 Nội dung: ${completedTransfer.description}
 Mã giao dịch: ${completedTransfer.transactionCode}
 Thời gian: ${completedTransfer.timestamp}
-Phí giao dịch: Miễn phí (0 ₫)
-Cảm ơn quý khách đã sử dụng dịch vụ của Mauve Banking.`,
+Phí giao dịch: ${completedTransfer.fee === 0 ? 'Miễn phí (0 ₫)' : formatVND(completedTransfer.fee)}
+Cảm ơn quý khách đã sử dụng dịch vụ của 7bank.`,
       });
     } catch {
       // share dismissed
@@ -492,10 +526,18 @@ Cảm ơn quý khách đã sử dụng dịch vụ của Mauve Banking.`,
                   <View style={styles.verifiedNameBox}>
                     <CheckCircle2 size={18} color={Palette.incomeGreen} strokeWidth={2} />
                     <View style={styles.verifiedMeta}>
-                      <Text style={styles.verifiedTitle}>TÊN NGƯỜI THỤ HƯỞNG (NAPAS 247)</Text>
+                      <Text style={styles.verifiedTitle}>
+                        {isInternalBank
+                          ? 'TÊN NGƯỜI THỤ HƯỞNG (NỘI BỘ 7BANK)'
+                          : 'TÊN NGƯỜI THỤ HƯỞNG (NAPAS 247)'}
+                      </Text>
                       <Text style={styles.verifiedName}>{recipientName}</Text>
                     </View>
                   </View>
+                )}
+
+                {lookupError.length > 0 && !isLookingUpName && (
+                  <Text style={styles.errorText}>{lookupError}</Text>
                 )}
               </GlassView>
 
@@ -577,7 +619,9 @@ Cảm ơn quý khách đã sử dụng dịch vụ của Mauve Banking.`,
                 <View style={styles.feeInfoRow}>
                   <Text style={styles.feeInfoLabel}>Phí giao dịch:</Text>
                   <View style={styles.freeBadge}>
-                    <Text style={styles.freeBadgeText}>Miễn phí (Napas 247)</Text>
+                    <Text style={styles.freeBadgeText}>
+                      {estimatedFee === 0 ? 'Miễn phí (0 ₫)' : `${formatVND(estimatedFee)} (Napas 247)`}
+                    </Text>
                   </View>
                 </View>
               </GlassView>
@@ -633,7 +677,11 @@ Cảm ơn quý khách đã sử dụng dịch vụ của Mauve Banking.`,
               <Text style={styles.confirmAmountLabel}>SỐ TIỀN CHUYỂN</Text>
               <Text style={styles.confirmAmountValue}>{formatVND(rawAmount)}</Text>
               <View style={styles.confirmFreeBadge}>
-                <Text style={styles.confirmFreeBadgeText}>Miễn phí chuyển tiền Napas 247</Text>
+                <Text style={styles.confirmFreeBadgeText}>
+                  {estimatedFee === 0
+                    ? 'Miễn phí chuyển tiền (< 500.000 ₫)'
+                    : `Phí Napas 247: ${formatVND(estimatedFee)}`}
+                </Text>
               </View>
             </View>
 
@@ -695,8 +743,13 @@ Cảm ơn quý khách đã sử dụng dịch vụ của Mauve Banking.`,
 
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryRowLabel}>Phí giao dịch</Text>
-                <Text style={[styles.summaryRowValueBold, { color: Palette.incomeGreen }]}>
-                  0 ₫ (Miễn phí)
+                <Text
+                  style={[
+                    styles.summaryRowValueBold,
+                    { color: estimatedFee === 0 ? Palette.incomeGreen : Palette.light },
+                  ]}
+                >
+                  {estimatedFee === 0 ? '0 ₫ (Miễn phí)' : formatVND(estimatedFee)}
                 </Text>
               </View>
 
@@ -704,7 +757,7 @@ Cảm ơn quý khách đã sử dụng dịch vụ của Mauve Banking.`,
 
               <View style={[styles.summaryRow, { marginTop: Spacing.xs }]}>
                 <Text style={styles.totalDebitLabel}>Tổng tiền thanh toán</Text>
-                <Text style={styles.totalDebitValue}>{formatVND(rawAmount)}</Text>
+                <Text style={styles.totalDebitValue}>{formatVND(rawAmount + estimatedFee)}</Text>
               </View>
             </GlassView>
 
@@ -940,8 +993,13 @@ Cảm ơn quý khách đã sử dụng dịch vụ của Mauve Banking.`,
 
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryRowLabel}>Phí giao dịch</Text>
-                <Text style={[styles.summaryRowValueBold, { color: Palette.incomeGreen }]}>
-                  0 ₫ (Miễn phí)
+                <Text
+                  style={[
+                    styles.summaryRowValueBold,
+                    { color: completedTransfer.fee === 0 ? Palette.incomeGreen : Palette.light },
+                  ]}
+                >
+                  {completedTransfer.fee === 0 ? '0 ₫ (Miễn phí)' : formatVND(completedTransfer.fee)}
                 </Text>
               </View>
             </GlassView>
@@ -1027,7 +1085,7 @@ Cảm ơn quý khách đã sử dụng dịch vụ của Mauve Banking.`,
                     setIsBankPickerOpen(false);
                     // Re-trigger name lookup if account already has digits
                     if (recipientAccount.length >= 6) {
-                      setRecipientName(lookupRecipientName(bank.id, recipientAccount));
+                      triggerRecipientLookup(bank, recipientAccount);
                     }
                   }}
                   style={({ pressed }) => [
