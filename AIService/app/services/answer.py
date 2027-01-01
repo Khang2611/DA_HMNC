@@ -25,7 +25,7 @@ VI_STOPWORDS: set[str] = {
     "a", "ạ", "thi", "thì", "o", "ở", "nhe", "nhé", "giup", "giúp", "biet", "biết", "muon",
     "muốn", "xin", "ve", "về", "the", "thế", "nao", "nào", "nhung", "những", "cac", "các",
     "mot", "một", "va", "và", "hay", "hoac", "hoặc", "nh", "ngan", "ngân", "hang", "hàng",
-    "vinatrust", "vtb", "hien", "hiện", "nay", "nay", "gi", "gì", "sao", "may", "mấy",
+    "7bank", "vinatrust", "vtb", "hien", "hiện", "nay", "nay", "gi", "gì", "sao", "may", "mấy",
 }
 
 INTENT_ALLOWED_DOCS: dict[HelpdeskIntent, set[str]] = {
@@ -75,7 +75,7 @@ SELF_SERVICE_GUIDE: dict[HelpdeskIntent, dict] = {
         "doc_id": "KB_08_SELF_CHECK_BALANCE",
         "screen": "TransactionHistoryScreen",
         "steps": [
-            "Bước 1: Mở ứng dụng VinaTrust và chọn mục Tài khoản / Lịch sử giao dịch.",
+            "Bước 1: Mở ứng dụng 7bank và chọn mục Tài khoản / Lịch sử giao dịch.",
             "Bước 2: Chọn tài khoản thanh toán cần kiểm tra số dư hoặc sao kê.",
             "Bước 3: Lọc khoảng thời gian (tối đa 12 tháng gần nhất) để xem chi tiết hoặc tải file.",
         ],
@@ -84,7 +84,7 @@ SELF_SERVICE_GUIDE: dict[HelpdeskIntent, dict] = {
         "doc_id": "KB_09_SELF_LOCK_CARD",
         "screen": "CardManagementScreen",
         "steps": [
-            "Bước 1: Vào mục Quản lý thẻ trên ứng dụng VinaTrust.",
+            "Bước 1: Vào mục Quản lý thẻ trên ứng dụng 7bank.",
             "Bước 2: Chọn thẻ cần thao tác và gạt công tắc Tạm khóa thẻ / Mở khóa thẻ.",
             "Bước 3: Xác thực bằng Smart OTP hoặc sinh trắc học để hoàn tất (miễn phí 0 đồng).",
         ],
@@ -319,7 +319,7 @@ class AnswerService:
             steps = guide["steps"]
             answer = (
                 "Để bảo mật thông tin tài khoản cá nhân, trợ lý AI không truy cập trực tiếp số dư hoặc dữ liệu riêng tư của Quý khách. "
-                "Quý khách có thể tự thực hiện nhanh trên ứng dụng VinaTrust theo 3 bước sau:\n"
+                "Quý khách có thể tự thực hiện nhanh trên ứng dụng 7bank theo 3 bước sau:\n"
                 + "\n".join(steps)
             )
             return AnswerResponse(
@@ -431,7 +431,7 @@ class AnswerService:
                 fallback_to_c=True,
                 fallback_reason="NO_KB_SUPPORT",
             )
-        answer = f"Theo quy định hiện hành của VinaTrust Bank [{doc_id}]:\n{top_sec['text']}"
+        answer = f"Theo quy định hiện hành của 7bank [{doc_id}]:\n{top_sec['text']}"
         used_numbers = _extract_used_numbers(answer)
         fact_ok = self._verify_numbers(used_numbers, [doc_id])
 
