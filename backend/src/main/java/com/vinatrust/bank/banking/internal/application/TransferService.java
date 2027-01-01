@@ -40,6 +40,7 @@ public class TransferService {
     private final FeePolicy feePolicy;
     private final ApplicationEventPublisher eventPublisher;
     private final BankingMapper bankingMapper;
+    private final AccountNotificationService notificationService;
     private final SecureRandom random = new SecureRandom();
 
     public TransferService(
@@ -49,7 +50,8 @@ public class TransferService {
             BiometricLimitPolicy biometricLimitPolicy,
             FeePolicy feePolicy,
             ApplicationEventPublisher eventPublisher,
-            BankingMapper bankingMapper
+            BankingMapper bankingMapper,
+            AccountNotificationService notificationService
     ) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
@@ -58,6 +60,7 @@ public class TransferService {
         this.feePolicy = feePolicy;
         this.eventPublisher = eventPublisher;
         this.bankingMapper = bankingMapper;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -87,8 +90,8 @@ public class TransferService {
                 authMethod
         );
 
-        // 4. Calculate Fee
-        BigDecimal fee = feePolicy.calculateFee(channel, userSummary.customerTier());
+        // 4. Calculate Fee (Napas 24/7 < 500,000 VND is free; >= 500,000 VND is 2,200 VND)
+        BigDecimal fee = feePolicy.calculateFee(channel, userSummary.customerTier(), request.amount());
         BigDecimal totalDeduction = request.amount().add(fee);
 
         // 5. Debit source account balance
@@ -98,9 +101,10 @@ public class TransferService {
         // 6. If Internal Transfer, credit destination account with Pessimistic Write Lock
         boolean isInternal = BANK_CODE.equalsIgnoreCase(request.toBankCode()) ||
                 BANK_BIN.equalsIgnoreCase(request.toBankCode());
+        Account destAccount = null;
 
         if (isInternal) {
-            Account destAccount = accountRepository.findByAccountNumberForUpdate(request.toAccountNumber())
+            destAccount = accountRepository.findByAccountNumberForUpdate(request.toAccountNumber())
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Không tìm thấy tài khoản người nhận '" + request.toAccountNumber() + "' tại 7Bank"));
 
@@ -128,6 +132,37 @@ public class TransferService {
                 TransactionStatus.SUCCESS
         );
         Transaction savedTx = transactionRepository.save(tx);
+
+        // 7b. Record balance change notifications for sender (and internal receiver)
+        String senderDetail = isInternal
+                ? "Chuyển nội bộ tới TK " + request.toAccountNumber()
+                : "Chuyển tiền tới " + request.toBankCode() + " - " + request.toAccountNumber();
+        notificationService.recordBalanceChange(
+                userId,
+                sourceAccount.getAccountNumber(),
+                "OUT",
+                request.amount(),
+                fee,
+                sourceAccount.getBalance(),
+                senderDetail,
+                savedTx.getReferenceCode()
+        );
+
+        if (destAccount != null) {
+            notificationService.recordBalanceChange(
+                    destAccount.getUserId(),
+                    destAccount.getAccountNumber(),
+                    "IN",
+                    request.amount(),
+                    BigDecimal.ZERO,
+                    destAccount.getBalance(),
+                    "Nhận tiền từ TK " + sourceAccount.getAccountNumber()
+                            + (request.description() != null && !request.description().isBlank()
+                            ? " (" + request.description() + ")"
+                            : ""),
+                    savedTx.getReferenceCode()
+            );
+        }
 
         // 8. Publish Integration Event
         eventPublisher.publishEvent(new TransactionCompletedEvent(
@@ -167,20 +202,32 @@ public class TransferService {
             throw new BusinessRuleException("Bạn không có quyền xem lịch sử giao dịch của tài khoản này");
         }
 
-        return transactionRepository.findByFromAccountIdOrderByCreatedAtDesc(accountId).stream()
-                .map(tx -> new TransferResponse(
-                        tx.getId(),
-                        tx.getReferenceCode(),
-                        account.getAccountNumber(),
-                        tx.getToAccountNumber(),
-                        tx.getToBankCode(),
-                        tx.getAmount(),
-                        tx.getFee(),
-                        tx.getDescription(),
-                        tx.getStatus().name(),
-                        account.getBalance(),
-                        tx.getCreatedAt()
-                ))
+        return transactionRepository.findAccountHistory(accountId, account.getAccountNumber()).stream()
+                .map(tx -> {
+                    String fromAccNumber;
+                    if (tx.getFromAccountId() == null) {
+                        fromAccNumber = "SYSTEM";
+                    } else if (tx.getFromAccountId().equals(accountId)) {
+                        fromAccNumber = account.getAccountNumber();
+                    } else {
+                        fromAccNumber = accountRepository.findById(tx.getFromAccountId())
+                                .map(Account::getAccountNumber)
+                                .orElse("7BANK");
+                    }
+                    return new TransferResponse(
+                            tx.getId(),
+                            tx.getReferenceCode(),
+                            fromAccNumber,
+                            tx.getToAccountNumber(),
+                            tx.getToBankCode(),
+                            tx.getAmount(),
+                            tx.getFee(),
+                            tx.getDescription(),
+                            tx.getStatus().name(),
+                            account.getBalance(),
+                            tx.getCreatedAt()
+                    );
+                })
                 .toList();
     }
 }

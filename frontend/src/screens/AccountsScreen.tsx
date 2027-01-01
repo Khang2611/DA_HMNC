@@ -43,6 +43,7 @@ import { Palette, Typography, Spacing, Radius } from '../theme/tokens';
 import { GlassView } from '../components/GlassView';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { TransactionItem } from '../components/TransactionItem';
+import { TransactionDetailView } from '../components/TransactionDetailView';
 import { formatVND, maskAccountNumber } from '../utils/formatters';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -120,6 +121,7 @@ const AccountDetailView: React.FC<AccountDetailViewProps> = ({
 
   const [balanceVisible, setBalanceVisible] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState<'none' | 'number' | 'name'>('none');
+  const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
 
   // Up to 5 most-recent transactions — no account-level filter since the mock
   // data has no accountId field on Transaction; we show the global recent list
@@ -137,6 +139,16 @@ const AccountDetailView: React.FC<AccountDetailViewProps> = ({
   }, []);
 
   const cleanAccountNumber = account.accountNumber.replace(/\s+/g, '');
+
+  if (selectedTransaction) {
+    return (
+      <TransactionDetailView
+        transaction={selectedTransaction}
+        accounts={[account]}
+        onBack={() => setSelectedTransaction(null)}
+      />
+    );
+  }
 
   return (
     <View style={[detailStyles.root, { backgroundColor: Palette.bg }]}>
@@ -357,6 +369,7 @@ const AccountDetailView: React.FC<AccountDetailViewProps> = ({
                   key={tx.id}
                   transaction={tx}
                   isLast={idx === recentTx.length - 1}
+                  onPress={() => setSelectedTransaction(tx)}
                 />
               ))}
             </View>

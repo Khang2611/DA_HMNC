@@ -5,9 +5,14 @@ import com.vinatrust.bank.banking.internal.api.dto.SavingsResponse;
 import com.vinatrust.bank.banking.internal.application.mapper.BankingMapper;
 import com.vinatrust.bank.banking.internal.domain.Account;
 import com.vinatrust.bank.banking.internal.domain.AccountRepository;
+import com.vinatrust.bank.banking.internal.domain.AuthMethod;
 import com.vinatrust.bank.banking.internal.domain.SavingsAccount;
 import com.vinatrust.bank.banking.internal.domain.SavingsAccountRepository;
 import com.vinatrust.bank.banking.internal.domain.SavingsStatus;
+import com.vinatrust.bank.banking.internal.domain.Transaction;
+import com.vinatrust.bank.banking.internal.domain.TransactionChannel;
+import com.vinatrust.bank.banking.internal.domain.TransactionRepository;
+import com.vinatrust.bank.banking.internal.domain.TransactionStatus;
 import com.vinatrust.bank.shared.exception.BusinessRuleException;
 import com.vinatrust.bank.shared.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
@@ -15,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -26,15 +32,22 @@ public class SavingsService {
     private final SavingsAccountRepository savingsAccountRepository;
     private final AccountRepository accountRepository;
     private final BankingMapper bankingMapper;
+    private final TransactionRepository transactionRepository;
+    private final AccountNotificationService notificationService;
+    private final SecureRandom random = new SecureRandom();
 
     public SavingsService(
             SavingsAccountRepository savingsAccountRepository,
             AccountRepository accountRepository,
-            BankingMapper bankingMapper
+            BankingMapper bankingMapper,
+            TransactionRepository transactionRepository,
+            AccountNotificationService notificationService
     ) {
         this.savingsAccountRepository = savingsAccountRepository;
         this.accountRepository = accountRepository;
         this.bankingMapper = bankingMapper;
+        this.transactionRepository = transactionRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -76,6 +89,34 @@ public class SavingsService {
         );
 
         SavingsAccount saved = savingsAccountRepository.save(savings);
+
+        String savingsCode = "STK-" + saved.getId().toString().substring(0, 6).toUpperCase();
+        String refCode = "SAV" + System.currentTimeMillis() + (1000 + random.nextInt(9000));
+        transactionRepository.save(new Transaction(
+                UUID.randomUUID(),
+                refCode,
+                sourceAccount.getId(),
+                savingsCode,
+                "7BANK",
+                request.principalAmount(),
+                BigDecimal.ZERO,
+                TransactionChannel.SAVINGS_OPEN,
+                AuthMethod.NONE,
+                "Gửi tiết kiệm kỳ hạn " + request.termMonths() + " tháng (" + savingsCode + ")",
+                TransactionStatus.SUCCESS
+        ));
+
+        notificationService.recordBalanceChange(
+                userId,
+                sourceAccount.getAccountNumber(),
+                "OUT",
+                request.principalAmount(),
+                BigDecimal.ZERO,
+                sourceAccount.getBalance(),
+                "Mở sổ tiết kiệm " + savingsCode + " (" + request.termMonths() + " tháng)",
+                refCode
+        );
+
         return bankingMapper.toSavingsResponse(saved);
     }
 
@@ -103,6 +144,33 @@ public class SavingsService {
         BigDecimal totalPayout = savings.getPrincipalAmount().add(interest);
         sourceAccount.credit(totalPayout);
         accountRepository.save(sourceAccount);
+
+        String savingsCode = "STK-" + savings.getId().toString().substring(0, 6).toUpperCase();
+        String refCode = "STL" + System.currentTimeMillis() + (1000 + random.nextInt(9000));
+        transactionRepository.save(new Transaction(
+                UUID.randomUUID(),
+                refCode,
+                null,
+                sourceAccount.getAccountNumber(),
+                "7BANK",
+                totalPayout,
+                BigDecimal.ZERO,
+                TransactionChannel.SAVINGS_SETTLE,
+                AuthMethod.NONE,
+                "Tất toán sổ tiết kiệm " + savingsCode,
+                TransactionStatus.SUCCESS
+        ));
+
+        notificationService.recordBalanceChange(
+                userId,
+                sourceAccount.getAccountNumber(),
+                "IN",
+                totalPayout,
+                BigDecimal.ZERO,
+                sourceAccount.getBalance(),
+                "Tất toán sổ tiết kiệm " + savingsCode,
+                refCode
+        );
 
         return bankingMapper.toSavingsResponse(savings);
     }

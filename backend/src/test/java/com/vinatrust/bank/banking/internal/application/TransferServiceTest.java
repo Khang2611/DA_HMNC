@@ -45,6 +45,9 @@ class TransferServiceTest {
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
+    @Mock
+    private AccountNotificationService notificationService;
+
     private final BiometricLimitPolicy biometricLimitPolicy = new BiometricLimitPolicy();
     private final FeePolicy feePolicy = new FeePolicy();
     private final BankingMapper bankingMapper = new BankingMapper();
@@ -64,7 +67,8 @@ class TransferServiceTest {
                 biometricLimitPolicy,
                 feePolicy,
                 eventPublisher,
-                bankingMapper
+                bankingMapper,
+                notificationService
         );
 
         userId = UUID.randomUUID();

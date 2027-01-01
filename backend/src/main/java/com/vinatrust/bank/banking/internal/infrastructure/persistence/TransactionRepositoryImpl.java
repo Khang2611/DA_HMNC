@@ -38,6 +38,11 @@ public class TransactionRepositoryImpl implements TransactionRepository {
     }
 
     @Override
+    public List<Transaction> findAccountHistory(UUID accountId, String accountNumber) {
+        return jpaTransactionRepository.findAccountHistory(accountId, accountNumber);
+    }
+
+    @Override
     public Transaction save(Transaction transaction) {
         return jpaTransactionRepository.save(transaction);
     }

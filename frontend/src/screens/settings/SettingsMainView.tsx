@@ -351,7 +351,7 @@ export const SettingsMainView: React.FC<SettingsMainViewProps> = ({
         variant="danger"
         onConfirm={() => {
           setShowSignOutModal(false);
-          onSignOut();
+          setTimeout(() => onSignOut(), 180);
         }}
         onCancel={() => setShowSignOutModal(false)}
       />
