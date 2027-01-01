@@ -94,3 +94,17 @@ export interface LoanApplicationRequest {
   monthlyIncome: number;
 }
 
+export interface AccountNotificationResponse {
+  id: string;
+  accountNumber: string;
+  direction: 'IN' | 'OUT' | string;
+  amount: number;
+  fee: number;
+  balanceAfter: number;
+  title: string;
+  message: string;
+  referenceCode?: string | null;
+  read: boolean;
+  createdAt: string;
+}
+

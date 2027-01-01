@@ -182,7 +182,7 @@ export function StaffDashboardScreen({ role, onSignOut }: StaffDashboardScreenPr
       {/* Top Bar */}
       <View style={styles.topBar}>
         <View>
-          <Text style={styles.brand}>VinaTrust AI Helpdesk</Text>
+          <Text style={styles.brand}>7Bank AI Helpdesk</Text>
           <Text style={styles.subBrand}>Web & Operations Portal</Text>
         </View>
         <View style={styles.topActions}>
@@ -506,13 +506,13 @@ export function StaffDashboardScreen({ role, onSignOut }: StaffDashboardScreenPr
                                             freezeCustomerAccount(
                                               selectedTicket.id,
                                               acc.accountId,
-                                              `Phong tỏa khẩn cấp từ ticket ${selectedTicket.ticketCode}`,
+                                              `Khóa tài khoản khẩn cấp từ ticket ${selectedTicket.ticketCode}`,
                                             ),
-                                          `Đã phong tỏa TK ${acc.accountNumber}.`,
+                                          `Đã khóa tài khoản ${acc.accountNumber}.`,
                                         )
                                       }
                                     >
-                                      <Text style={styles.btnText}>Phong tỏa TK</Text>
+                                      <Text style={styles.btnText}>Khóa tài khoản</Text>
                                     </Pressable>
                                   ) : (
                                     <Pressable
@@ -524,13 +524,13 @@ export function StaffDashboardScreen({ role, onSignOut }: StaffDashboardScreenPr
                                             unfreezeCustomerAccount(
                                               selectedTicket.id,
                                               acc.accountId,
-                                              `Mở phong tỏa từ ticket ${selectedTicket.ticketCode}`,
+                                              `Mở khóa tài khoản từ ticket ${selectedTicket.ticketCode}`,
                                             ),
-                                          `Đã mở phong tỏa TK ${acc.accountNumber}.`,
+                                          `Đã mở khóa tài khoản ${acc.accountNumber}.`,
                                         )
                                       }
                                     >
-                                      <Text style={styles.btnText}>Mở phong tỏa TK</Text>
+                                      <Text style={styles.btnText}>Mở khóa tài khoản</Text>
                                     </Pressable>
                                   )}
                                 </View>

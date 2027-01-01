@@ -171,6 +171,7 @@ export const CustomerDashboardPage: React.FC = () => {
         setIsTransferOpen(false);
         setTransferForm({ toAccountNumber: '', toBankCode: '7BANK', amount: '', description: '' });
         loadBankingData();
+        window.dispatchEvent(new Event('vinatrust:refresh-notifications'));
       }
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -730,7 +731,7 @@ export const CustomerDashboardPage: React.FC = () => {
               <tr>
                 <th className="py-3 px-4">Mã giao dịch</th>
                 <th className="py-3 px-4">Thời gian</th>
-                <th className="py-3 px-4">Người nhận / Ngân hàng</th>
+                <th className="py-3 px-4">Đối tác / Ngân hàng</th>
                 <th className="py-3 px-4">Nội dung</th>
                 <th className="py-3 px-4 text-right">Số tiền</th>
                 <th className="py-3 px-4 text-center">Trạng thái</th>
@@ -744,29 +745,51 @@ export const CustomerDashboardPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                transactions.map((tx) => (
-                  <tr key={tx.transactionId} className="hover:bg-brand-surfaceL2/40 transition-colors">
-                    <td className="py-3 px-4 font-mono text-[11px] text-brand-secondary">
-                      {tx.referenceCode}
-                    </td>
-                    <td className="py-3 px-4 text-brand-light/60">
-                      {new Date(tx.createdAt).toLocaleString('vi-VN')}
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="font-semibold text-white">{tx.toAccountNumber}</span>
-                      <span className="text-[10px] text-brand-light/50 ml-1.5 font-mono">({tx.toBankCode})</span>
-                    </td>
-                    <td className="py-3 px-4 text-brand-light/70">{tx.description}</td>
-                    <td className="py-3 px-4 text-right font-bold text-red-400">
-                      -{Number(tx.amount).toLocaleString('vi-VN')} ₫
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-medium">
-                        {tx.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))
+                transactions.map((tx) => {
+                  const isIncoming = Boolean(
+                    activeAccount &&
+                      tx.toAccountNumber === activeAccount.accountNumber &&
+                      tx.fromAccountNumber !== activeAccount.accountNumber,
+                  );
+                  const counterparty = isIncoming ? tx.fromAccountNumber : tx.toAccountNumber;
+                  return (
+                    <tr key={tx.transactionId} className="hover:bg-brand-surfaceL2/40 transition-colors">
+                      <td className="py-3 px-4 font-mono text-[11px] text-brand-secondary">
+                        {tx.referenceCode}
+                      </td>
+                      <td className="py-3 px-4 text-brand-light/60">
+                        {new Date(tx.createdAt).toLocaleString('vi-VN')}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded mr-1.5 font-medium ${
+                            isIncoming
+                              ? 'bg-emerald-500/15 text-emerald-400'
+                              : 'bg-brand-surfaceL2 text-brand-light/60'
+                          }`}
+                        >
+                          {isIncoming ? 'Nhận từ' : 'Chuyển tới'}
+                        </span>
+                        <span className="font-semibold text-white">{counterparty}</span>
+                        <span className="text-[10px] text-brand-light/50 ml-1.5 font-mono">({tx.toBankCode})</span>
+                      </td>
+                      <td className="py-3 px-4 text-brand-light/70">{tx.description}</td>
+                      <td
+                        className={`py-3 px-4 text-right font-bold ${
+                          isIncoming ? 'text-emerald-400' : 'text-red-400'
+                        }`}
+                      >
+                        {isIncoming ? '+' : '-'}
+                        {Number(tx.amount).toLocaleString('vi-VN')} ₫
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-medium">
+                          {tx.status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

@@ -431,7 +431,7 @@ class AnswerService:
                 fallback_to_c=True,
                 fallback_reason="NO_KB_SUPPORT",
             )
-        answer = f"Theo quy định hiện hành của 7bank [{doc_id}]:\n{top_sec['text']}"
+        answer = f"Theo quy định hiện hành của 7Bank:\n{top_sec['text']}"
         used_numbers = _extract_used_numbers(answer)
         fact_ok = self._verify_numbers(used_numbers, [doc_id])
 

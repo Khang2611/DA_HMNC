@@ -107,7 +107,7 @@ public class SupportStaffController {
                 resolveStaffRole(),
                 request != null ? request.reason() : null
         );
-        return ResponseEntity.ok(ApiResponse.success("Phong tỏa tài khoản khách hàng thành công", null));
+        return ResponseEntity.ok(ApiResponse.success("Khóa tài khoản khách hàng thành công", null));
     }
 
     @PostMapping("/tickets/{ticketId}/accounts/{accountId}/unfreeze")
@@ -124,7 +124,7 @@ public class SupportStaffController {
                 resolveStaffRole(),
                 request != null ? request.reason() : null
         );
-        return ResponseEntity.ok(ApiResponse.success("Mở phong tỏa tài khoản khách hàng thành công", null));
+        return ResponseEntity.ok(ApiResponse.success("Mở khóa tài khoản khách hàng thành công", null));
     }
 
     @PostMapping("/tickets/{ticketId}/cards/{cardId}/lock")

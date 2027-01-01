@@ -8,7 +8,7 @@ _DEV_DEFAULT_KEY = "vinatrust-internal-ai-dev-key"
 class Settings(BaseSettings):
     """Stateless AI service configuration (strictly no Core Banking DB credentials)."""
 
-    app_name: str = "VinaTrust AI Helpdesk Service"
+    app_name: str = "7Bank AI Helpdesk Service"
     env: str = "dev"
     internal_api_key: str = _DEV_DEFAULT_KEY
     data_dir: Path = Path(__file__).resolve().parents[2] / "data"

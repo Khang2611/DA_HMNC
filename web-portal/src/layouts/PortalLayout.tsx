@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { bankingApi } from '../api/bankingApi';
+import { AccountNotificationResponse } from '../types/banking';
 import {
   Shield,
   Users,
@@ -15,6 +17,8 @@ import {
   ShieldCheck,
   UserCheck,
   Building,
+  Bell,
+  X,
 } from 'lucide-react';
 import { Role } from '../types/api';
 
@@ -30,6 +34,51 @@ export const PortalLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [liveToast, setLiveToast] = useState<AccountNotificationResponse | null>(null);
+  const knownNotifIdsRef = useRef<Set<string>>(new Set());
+  const notifsInitializedRef = useRef(false);
+
+  const pollNotifications = useCallback(async () => {
+    if (role !== 'CUSTOMER') return;
+    try {
+      const res = await bankingApi.getNotifications();
+      const list = res.data || [];
+      setUnreadCount(list.filter((n) => !n.read).length);
+
+      if (notifsInitializedRef.current) {
+        const newestCredit = list.find(
+          (n) => !n.read && n.direction === 'IN' && !knownNotifIdsRef.current.has(n.id),
+        );
+        if (newestCredit) {
+          setLiveToast(newestCredit);
+        }
+      }
+      list.forEach((n) => knownNotifIdsRef.current.add(n.id));
+      notifsInitializedRef.current = true;
+    } catch {
+      // ignore polling errors
+    }
+  }, [role]);
+
+  useEffect(() => {
+    if (role !== 'CUSTOMER') return;
+    void pollNotifications();
+    const interval = setInterval(() => void pollNotifications(), 15000);
+    const onRefresh = () => void pollNotifications();
+    window.addEventListener('vinatrust:refresh-notifications', onRefresh);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('vinatrust:refresh-notifications', onRefresh);
+    };
+  }, [role, pollNotifications]);
+
+  useEffect(() => {
+    if (!liveToast) return;
+    const timer = setTimeout(() => setLiveToast(null), 5000);
+    return () => clearTimeout(timer);
+  }, [liveToast]);
+
   const getNavItems = (currentRole: Role | null): NavItem[] => {
     switch (currentRole) {
       case 'ADMIN':
@@ -39,6 +88,12 @@ export const PortalLayout: React.FC = () => {
       case 'CUSTOMER':
         return [
           { label: 'Tổng quan Tài khoản', path: '/customer/dashboard', icon: LayoutDashboard },
+          {
+            label: 'Thông báo biến động',
+            path: '/customer/notifications',
+            icon: Bell,
+            badge: unreadCount > 0 ? (unreadCount > 9 ? '9+' : String(unreadCount)) : undefined,
+          },
         ];
       case 'AGENT':
         return [
@@ -185,6 +240,20 @@ export const PortalLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
+            {role === 'CUSTOMER' && (
+              <button
+                onClick={() => navigate('/customer/notifications')}
+                title="Thông báo biến động số dư"
+                className="relative p-2 rounded-full bg-brand-surfaceL2/80 border border-brand-borderMauve/20 hover:border-brand-secondary/50 text-brand-light/80 hover:text-white transition-colors"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-500 text-[10px] font-bold text-slate-950 flex items-center justify-center">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+            )}
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-surfaceL2/80 border border-brand-borderMauve/20 text-xs">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-brand-light/80 font-medium">{getRoleLabel(role)}</span>
@@ -201,6 +270,26 @@ export const PortalLayout: React.FC = () => {
         <main className="p-6 flex-1 bg-brand-bg">
           <Outlet />
         </main>
+
+        {/* Live incoming credit notification toast */}
+        {liveToast && (
+          <div className="fixed top-20 right-6 z-50 max-w-sm glass-card rounded-2xl p-4 border border-emerald-500/40 bg-brand-surfaceL1/95 shadow-2xl flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+              <Bell className="w-4 h-4" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-bold text-emerald-400">{liveToast.title}</p>
+              <p className="text-xs text-brand-light/85 mt-0.5 leading-relaxed">{liveToast.message}</p>
+            </div>
+            <button
+              onClick={() => setLiveToast(null)}
+              className="text-brand-light/40 hover:text-white transition-colors"
+              aria-label="Đóng thông báo"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

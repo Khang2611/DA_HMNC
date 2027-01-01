@@ -10,6 +10,7 @@ import {
   OpenSavingsRequest,
   LoanResponse,
   LoanApplicationRequest,
+  AccountNotificationResponse,
 } from '../types/banking';
 
 export const bankingApi = {
@@ -95,6 +96,22 @@ export const bankingApi = {
 
   applyLoan: async (data: LoanApplicationRequest) => {
     const response = await axiosClient.post<ApiResponse<LoanResponse>>('/banking/loans/apply', data);
+    return response.data;
+  },
+
+  // Notifications
+  getNotifications: async () => {
+    const response = await axiosClient.get<ApiResponse<AccountNotificationResponse[]>>('/banking/notifications');
+    return response.data;
+  },
+
+  markNotificationRead: async (id: string) => {
+    const response = await axiosClient.post<ApiResponse<void>>(`/banking/notifications/${id}/read`);
+    return response.data;
+  },
+
+  markAllNotificationsRead: async () => {
+    const response = await axiosClient.post<ApiResponse<void>>('/banking/notifications/read-all');
     return response.data;
   },
 };

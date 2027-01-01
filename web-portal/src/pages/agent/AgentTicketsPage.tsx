@@ -428,25 +428,25 @@ export const AgentTicketsPage: React.FC = () => {
                             disabled={isSubmittingAction || acc.status !== 'ACTIVE'}
                             onClick={() =>
                               handleBankingAction(
-                                () => supportApi.freezeAccount(detail.ticket.id, acc.accountId, 'Agent phong tỏa theo ticket'),
-                                `Đã phong tỏa tài khoản ${acc.accountNumber}`
+                                () => supportApi.freezeAccount(detail.ticket.id, acc.accountId, 'Agent khóa tài khoản theo ticket'),
+                                `Đã khóa tài khoản ${acc.accountNumber}`
                               )
                             }
                             className="text-[10px] px-2 py-1 rounded bg-red-500/15 text-red-300 border border-red-500/30 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
-                            Phong tỏa TK
+                            Khóa tài khoản
                           </button>
                           <button
                             disabled={isSubmittingAction || acc.status === 'ACTIVE'}
                             onClick={() =>
                               handleBankingAction(
-                                () => supportApi.unfreezeAccount(detail.ticket.id, acc.accountId, 'Agent mở phong tỏa'),
-                                `Đã mở phong tỏa tài khoản ${acc.accountNumber}`
+                                () => supportApi.unfreezeAccount(detail.ticket.id, acc.accountId, 'Agent mở khóa tài khoản'),
+                                `Đã mở khóa tài khoản ${acc.accountNumber}`
                               )
                             }
                             className="text-[10px] px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
-                            Mở TK
+                            Mở khóa tài khoản
                           </button>
                         </div>
                       </div>

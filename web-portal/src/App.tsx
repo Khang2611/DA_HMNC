@@ -9,6 +9,7 @@ import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
 import { ForbiddenPage } from './pages/error/ForbiddenPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { CustomerDashboardPage } from './pages/customer/CustomerDashboardPage';
+import { CustomerNotificationsPage } from './pages/customer/CustomerNotificationsPage';
 import { AgentTicketsPage } from './pages/agent/AgentTicketsPage';
 import { LeadApprovalsPage } from './pages/lead/LeadApprovalsPage';
 
@@ -53,6 +54,7 @@ export const App: React.FC = () => {
               {/* CUSTOMER Routes */}
               <Route element={<ProtectedRoute allowedRoles={['CUSTOMER']} />}>
                 <Route path="/customer/dashboard" element={<CustomerDashboardPage />} />
+                <Route path="/customer/notifications" element={<CustomerNotificationsPage />} />
               </Route>
 
               {/* AGENT Routes */}

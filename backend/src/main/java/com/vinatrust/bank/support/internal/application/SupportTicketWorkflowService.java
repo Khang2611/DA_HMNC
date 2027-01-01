@@ -322,7 +322,7 @@ public class SupportTicketWorkflowService {
     public void freezeCustomerAccount(UUID ticketId, UUID accountId, UUID actorId, String actorRole, String reason) {
         SupportTicket ticket = findTicketOrThrow(ticketId);
         assertBankingActionAllowed(ticket, actorRole);
-        String note = (reason != null && !reason.isBlank()) ? reason : "Phong tỏa tài khoản theo xử lý ticket " + ticket.getTicketCode();
+        String note = (reason != null && !reason.isBlank()) ? reason : "Khóa tài khoản theo xử lý ticket " + ticket.getTicketCode();
         bankingSupportContract.freezeAccount(accountId, note);
         recordEvent(ticketId, ticket.getStatus(), ticket.getStatus(), actorId, actorRole, "BANKING_ACTION: FREEZE_ACCOUNT (" + accountId + ") - " + note);
     }
@@ -331,7 +331,7 @@ public class SupportTicketWorkflowService {
     public void unfreezeCustomerAccount(UUID ticketId, UUID accountId, UUID actorId, String actorRole, String reason) {
         SupportTicket ticket = findTicketOrThrow(ticketId);
         assertBankingActionAllowed(ticket, actorRole);
-        String note = (reason != null && !reason.isBlank()) ? reason : "Mở phong tỏa tài khoản theo xử lý ticket " + ticket.getTicketCode();
+        String note = (reason != null && !reason.isBlank()) ? reason : "Mở khóa tài khoản theo xử lý ticket " + ticket.getTicketCode();
         bankingSupportContract.unfreezeAccount(accountId, note);
         recordEvent(ticketId, ticket.getStatus(), ticket.getStatus(), actorId, actorRole, "BANKING_ACTION: UNFREEZE_ACCOUNT (" + accountId + ") - " + note);
     }

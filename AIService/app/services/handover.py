@@ -25,7 +25,7 @@ TEAM_DRAFT_TEMPLATES: dict[SupportTeam, str] = {
     SupportTeam.EMERGENCY_FRAUD: (
         "Kính chào Quý khách, 7bank đã tiếp nhận báo cáo sự cố khẩn cấp của Quý khách. "
         "Chuyên viên đã kiểm tra trạng thái tài khoản/thẻ trên hệ thống [AGENT_VERIFIED: mã_xử_lý_khẩn_cấp] "
-        "và thực hiện biện pháp phong tỏa bảo vệ an toàn. Quý khách vui lòng không cung cấp mã OTP cho bất kỳ ai."
+        "và thực hiện biện pháp khóa tài khoản bảo vệ an toàn. Quý khách vui lòng không cung cấp mã OTP cho bất kỳ ai."
     ),
     SupportTeam.TRANSFER_DISPUTE_247: (
         "Kính chào Quý khách, 7bank đã tiếp nhận yêu cầu tra soát giao dịch chuyển tiền. "
