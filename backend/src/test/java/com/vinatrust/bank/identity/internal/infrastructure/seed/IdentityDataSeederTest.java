@@ -43,6 +43,9 @@ class IdentityDataSeederTest {
     void run_WhenNoAdminExists_ShouldSeedSingleAdmin() {
         when(userRepository.existsByRole(Role.ADMIN)).thenReturn(false);
         when(userRepository.existsByUsername("admin")).thenReturn(false);
+        when(userRepository.existsByRole(Role.AI_AGENT)).thenReturn(true);
+        when(userRepository.existsByUsername("agent1")).thenReturn(true);
+        when(userRepository.existsByUsername("lead1")).thenReturn(true);
         when(passwordEncoder.encode("7BankAdmin@2026")).thenReturn("hashedAdminPass");
 
         seeder.run();
@@ -65,7 +68,7 @@ class IdentityDataSeederTest {
     @Test
     @DisplayName("Idempotent: Chạy lần thứ 2 không tạo thêm ADMIN nếu đã tồn tại")
     void run_WhenAdminAlreadyExists_ShouldSkipSeeding() {
-        when(userRepository.existsByRole(Role.ADMIN)).thenReturn(true);
+        when(userRepository.existsByRole(any())).thenReturn(true);
 
         seeder.run();
 

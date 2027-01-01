@@ -37,10 +37,10 @@ public class IdentityDataSeeder implements CommandLineRunner {
     private String adminPhone;
 
     @Value("${app.seed.ai-agent.username:vinatrust_ai_bot}")
-    private String aiAgentUsername;
+    private String aiAgentUsername = "vinatrust_ai_bot";
 
     @Value("${app.seed.ai-agent.email:ai-bot@vinatrust.vn}")
-    private String aiAgentEmail;
+    private String aiAgentEmail = "ai-bot@vinatrust.vn";
 
     @Value("${app.seed.ai-agent.phone:0900000002}")
     private String aiAgentPhone = "0900000002";
