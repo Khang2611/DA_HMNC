@@ -49,6 +49,8 @@ import { ChatbotSheet } from './src/components/ChatbotSheet';
 import { GlassView } from './src/components/GlassView';
 import { ComingSoonModal } from './src/components/ComingSoonModal';
 import { FeedbackDialog } from './src/components/FeedbackDialog';
+import { AppToast } from './src/components/AppToast';
+import { formatVND } from './src/utils/formatters';
 import { TransferMoneyScreen } from './src/screens/TransferMoneyScreen';
 import { MobileTopUpScreen } from './src/screens/MobileTopUpScreen';
 import { QRScannerScreen } from './src/screens/QRScannerScreen';
@@ -184,6 +186,18 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
   const [cards, setCards] = useState<BankCard[]>([]);
   const [notifications, setNotifications] = useState<AccountNotificationItem[]>([]);
   const unreadNotifCount = notifications.filter((n) => !n.read).length;
+  const [toastState, setToastState] = useState<{ visible: boolean; message: string }>({
+    visible: false,
+    message: '',
+  });
+  const knownNotifIdsRef = useRef<Set<string>>(new Set());
+  const notifsInitializedRef = useRef(false);
+  const txAlertsEnabledRef = useRef(true);
+  txAlertsEnabledRef.current = settingsPrefs.notifications.transactions;
+
+  const showToast = React.useCallback((message: string) => {
+    setToastState({ visible: true, message });
+  }, []);
 
   const refreshBankingData = React.useCallback(async () => {
     try {
@@ -224,6 +238,17 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
         setTransactions([]);
       }
 
+      if (notifsInitializedRef.current && txAlertsEnabledRef.current) {
+        const newestCredit = realNotifs.find(
+          (n) => !n.read && n.direction === 'IN' && !knownNotifIdsRef.current.has(n.id),
+        );
+        if (newestCredit) {
+          showToast(newestCredit.message || `${newestCredit.title}`);
+        }
+      }
+      realNotifs.forEach((n) => knownNotifIdsRef.current.add(n.id));
+      notifsInitializedRef.current = true;
+
       setCards(realCards);
       setSavingsAccounts(realSavings);
       setNotifications(realNotifs);
@@ -231,7 +256,7 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
     } catch {
       // Keep current/fallback state when backend is unreachable
     }
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     void refreshBankingData();
@@ -259,6 +284,13 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
     }, 5000);
     return () => clearInterval(interval);
   }, [isCardsOpen, refreshBankingData]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      void refreshBankingData();
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [refreshBankingData]);
   // References for BlurTargetView to enable native Android hardware blur
   const scrollContentRef = useRef<ComponentRef<typeof View> | null>(null);
   const accountCardBgRef = useRef<ComponentRef<typeof View> | null>(null);
@@ -275,7 +307,15 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
       amount: payload.amount,
       description: payload.description,
     })
-      .then(() => refreshBankingData())
+      .then((res) => {
+        if (txAlertsEnabledRef.current) {
+          const totalDebit = Number(res.amount || payload.amount) + Number(res.fee || 0);
+          showToast(
+            `Chuyển tiền thành công! Tài khoản bị trừ -${formatVND(totalDebit)}. Số dư: ${formatVND(Number(res.remainingBalance || 0))}`,
+          );
+        }
+        return refreshBankingData();
+      })
       .catch(() => {
         // Optimistic fallback if offline
         setAccounts((prevAccounts) =>
@@ -283,6 +323,9 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
             idx === selectedAccountIndex ? { ...acc, balance: acc.balance - payload.amount } : acc,
           ),
         );
+        if (txAlertsEnabledRef.current) {
+          showToast(`Chuyển tiền thành công! Tài khoản bị trừ -${formatVND(payload.amount)}`);
+        }
       });
   };
   const handleTopUpSuccess = (tx: Transaction, sourceAccountId?: string) => {
@@ -991,6 +1034,13 @@ function HomeScreen({ onSignOut }: { onSignOut?: () => void }) {
         visible={comingSoonId !== null}
         productName={comingSoonId ? PRODUCT_MAP.get(comingSoonId)?.label : undefined}
         onClose={() => setComingSoonId(null)}
+      />
+      {/* ── Transaction Alert Toast ── */}
+      <AppToast
+        visible={toastState.visible}
+        message={toastState.message}
+        duration={4500}
+        onDismiss={() => setToastState((prev) => ({ ...prev, visible: false }))}
       />
     </View>
   );
