@@ -1,0 +1,1548 @@
+[
+  {
+    "doc_id": "KB_01_TRANSFER_FEE",
+    "title": "Biểu phí dịch vụ chuyển tiền điện tử cá nhân",
+    "category": "Phí và lãi suất",
+    "action_group": "A",
+    "is_simulated": true,
+    "source_reference": "Biểu phí dịch vụ ngân hàng số 7bank (mô phỏng tham chiếu biểu phí Vietcombank, BIDV & Napas 24/7)",
+    "effective_date": "2026-01-01",
+    "content": "1. Chuyển tiền nội bộ cùng hệ thống ngân hàng: Miễn phí (0 đồng) cho toàn bộ giao dịch trên ứng dụng ngân hàng số.\n2. Chuyển tiền nhanh liên ngân hàng 24/7 qua hệ thống Napas: Miễn phí (0 đồng) đối với giao dịch có giá trị dưới 500.000 đồng; áp dụng mức phí 2.200 đồng/giao dịch (đã bao gồm 10% VAT) đối với giao dịch từ 500.000 đồng trở lên tại các gói tài khoản tiêu chuẩn.\n3. Chuyển tiền thông thường qua hệ thống thanh toán điện tử liên ngân hàng (CITAD - ngoài giờ hành chính xử lý vào ngày làm việc kế tiếp): Mức phí 0,02% số tiền giao dịch, tối thiểu 10.000 đồng và tối đa 1.000.000 đồng/giao dịch.",
+    "key_numbers": [
+      "0",
+      "500.000",
+      "2.200",
+      "10%",
+      "0,02%",
+      "10.000",
+      "1.000.000"
+    ],
+    "key_numbers_norm": [
+      0,
+      500000,
+      2200,
+      10,
+      0.02,
+      10000,
+      1000000
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "0 đồng",
+        "value": 0,
+        "unit": "vnd"
+      },
+      {
+        "raw": "500.000 đồng",
+        "value": 500000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "2.200 đồng",
+        "value": 2200,
+        "unit": "vnd"
+      },
+      {
+        "raw": "10%",
+        "value": 10,
+        "unit": "percent"
+      },
+      {
+        "raw": "0,02%",
+        "value": 0.02,
+        "unit": "percent"
+      },
+      {
+        "raw": "10.000 đồng",
+        "value": 10000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "1.000.000 đồng",
+        "value": 1000000,
+        "unit": "vnd"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_01_TRANSFER_FEE#S1",
+        "doc_id": "KB_01_TRANSFER_FEE",
+        "title": "Biểu phí dịch vụ chuyển tiền điện tử cá nhân",
+        "action_group": "A",
+        "text": "1. Chuyển tiền nội bộ cùng hệ thống ngân hàng: Miễn phí (0 đồng) cho toàn bộ giao dịch trên ứng dụng ngân hàng số.",
+        "key_numbers_with_units": [
+          {
+            "raw": "0 đồng",
+            "value": 0,
+            "unit": "vnd"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_01_TRANSFER_FEE#S2",
+        "doc_id": "KB_01_TRANSFER_FEE",
+        "title": "Biểu phí dịch vụ chuyển tiền điện tử cá nhân",
+        "action_group": "A",
+        "text": "2. Chuyển tiền nhanh liên ngân hàng 24/7 qua hệ thống Napas: Miễn phí (0 đồng) đối với giao dịch có giá trị dưới 500.000 đồng; áp dụng mức phí 2.200 đồng/giao dịch (đã bao gồm 10% VAT) đối với giao dịch từ 500.000 đồng trở lên tại các gói tài khoản tiêu chuẩn.",
+        "key_numbers_with_units": [
+          {
+            "raw": "0 đồng",
+            "value": 0,
+            "unit": "vnd"
+          },
+          {
+            "raw": "500.000 đồng",
+            "value": 500000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "2.200 đồng",
+            "value": 2200,
+            "unit": "vnd"
+          },
+          {
+            "raw": "10%",
+            "value": 10,
+            "unit": "percent"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_01_TRANSFER_FEE#S3",
+        "doc_id": "KB_01_TRANSFER_FEE",
+        "title": "Biểu phí dịch vụ chuyển tiền điện tử cá nhân",
+        "action_group": "A",
+        "text": "3. Chuyển tiền thông thường qua hệ thống thanh toán điện tử liên ngân hàng (CITAD - ngoài giờ hành chính xử lý vào ngày làm việc kế tiếp): Mức phí 0,02% số tiền giao dịch, tối thiểu 10.000 đồng và tối đa 1.000.000 đồng/giao dịch.",
+        "key_numbers_with_units": [
+          {
+            "raw": "0,02%",
+            "value": 0.02,
+            "unit": "percent"
+          },
+          {
+            "raw": "10.000 đồng",
+            "value": 10000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "1.000.000 đồng",
+            "value": 1000000,
+            "unit": "vnd"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_02_ACCOUNT_MAINTENANCE_FEE",
+    "title": "Biểu phí quản lý tài khoản thanh toán và dịch vụ ngân hàng điện tử",
+    "category": "Phí và lãi suất",
+    "action_group": "A",
+    "is_simulated": true,
+    "source_reference": "Biểu phí dịch vụ tài khoản thanh toán cá nhân 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "1. Phí quản lý tài khoản thanh toán hàng tháng (thu vào ngày làm việc cuối cùng của tháng): 11.000 đồng/tháng đối với gói tài khoản tiêu chuẩn; miễn phí (0 đồng) nếu số dư bình quân tháng đạt từ 2.000.000 đồng trở lên (việc miễn phí căn cứ vào số dư bình quân tháng, không căn cứ vào số lượng giao dịch phát sinh).\n2. Phí duy trì dịch vụ Ngân hàng số (Mobile Banking): Miễn phí (0 đồng/tháng). Phí dịch vụ biến động số dư qua tin nhắn SMS Banking: 11.000 đồng/tháng/số điện thoại (miễn phí nhận thông báo OTT trên ứng dụng).",
+    "key_numbers": [
+      "11.000",
+      "0",
+      "2.000.000"
+    ],
+    "key_numbers_norm": [
+      11000,
+      0,
+      2000000
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "11.000 đồng",
+        "value": 11000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "0 đồng",
+        "value": 0,
+        "unit": "vnd"
+      },
+      {
+        "raw": "2.000.000 đồng",
+        "value": 2000000,
+        "unit": "vnd"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_02_ACCOUNT_MAINTENANCE_FEE#S1",
+        "doc_id": "KB_02_ACCOUNT_MAINTENANCE_FEE",
+        "title": "Biểu phí quản lý tài khoản thanh toán và dịch vụ ngân hàng điện tử",
+        "action_group": "A",
+        "text": "1. Phí quản lý tài khoản thanh toán hàng tháng (thu vào ngày làm việc cuối cùng của tháng): 11.000 đồng/tháng đối với gói tài khoản tiêu chuẩn; miễn phí (0 đồng) nếu số dư bình quân tháng đạt từ 2.000.000 đồng trở lên (việc miễn phí căn cứ vào số dư bình quân tháng, không căn cứ vào số lượng giao dịch phát sinh).",
+        "key_numbers_with_units": [
+          {
+            "raw": "11.000 đồng",
+            "value": 11000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "0 đồng",
+            "value": 0,
+            "unit": "vnd"
+          },
+          {
+            "raw": "2.000.000 đồng",
+            "value": 2000000,
+            "unit": "vnd"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_02_ACCOUNT_MAINTENANCE_FEE#S2",
+        "doc_id": "KB_02_ACCOUNT_MAINTENANCE_FEE",
+        "title": "Biểu phí quản lý tài khoản thanh toán và dịch vụ ngân hàng điện tử",
+        "action_group": "A",
+        "text": "2. Phí duy trì dịch vụ Ngân hàng số (Mobile Banking): Miễn phí (0 đồng/tháng). Phí dịch vụ biến động số dư qua tin nhắn SMS Banking: 11.000 đồng/tháng/số điện thoại (miễn phí nhận thông báo OTT trên ứng dụng).",
+        "key_numbers_with_units": [
+          {
+            "raw": "0 đồng",
+            "value": 0,
+            "unit": "vnd"
+          },
+          {
+            "raw": "11.000 đồng",
+            "value": 11000,
+            "unit": "vnd"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_03_DISPUTE_SLA",
+    "title": "Quy định thời hạn tiếp nhận và xử lý tra soát, khiếu nại giao dịch",
+    "category": "Chuyển tiền và thanh toán",
+    "action_group": "A",
+    "is_simulated": true,
+    "source_reference": "Quy định tra soát 7bank (mô phỏng neo theo Thông tư 15/2024/TT-NHNN & Quy chế hoạt động thẻ)",
+    "effective_date": "2026-01-01",
+    "content": "1. Thời hạn khách hàng gửi đề nghị tra soát, khiếu nại đối với giao dịch thẻ: Tối thiểu 60 ngày kể từ ngày phát sinh giao dịch đề nghị tra soát.\n2. Thời hạn xử lý tra soát đối với giao dịch chuyển tiền nhanh liên ngân hàng 24/7 (Napas): Ngân hàng tiếp nhận phải phản hồi kết quả xử lý sơ bộ trong vòng 04 ngày làm việc kể từ ngày nhận được yêu cầu tra soát.\n3. Thời hạn xử lý tra soát, khiếu nại đối với tài khoản thanh toán (bao gồm giao dịch ATM không nhả tiền hoặc lỗi trừ tiền): Ngân hàng xử lý trong thời hạn tối đa 30 ngày làm việc kể từ ngày tiếp nhận đề nghị tra soát, khiếu nại lần đầu của khách hàng.\n4. Trường hợp khẩn cấp (mất thẻ, lộ mã OTP, nghi ngờ gian lận lừa đảo): Khách hàng có thể tự khóa thẻ tạm thời ngay trong ứng dụng Ngân hàng số; đồng thời hệ thống tạo ticket ưu tiên P1 để đội An ninh và gian lận xử lý phong tỏa theo SLA khẩn cấp.",
+    "key_numbers": [
+      "60",
+      "04",
+      "30"
+    ],
+    "key_numbers_norm": [
+      60,
+      4,
+      30
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "60 ngày",
+        "value": 60,
+        "unit": "day"
+      },
+      {
+        "raw": "04 ngày làm việc",
+        "value": 4,
+        "unit": "business_day"
+      },
+      {
+        "raw": "30 ngày làm việc",
+        "value": 30,
+        "unit": "business_day"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_03_DISPUTE_SLA#S1",
+        "doc_id": "KB_03_DISPUTE_SLA",
+        "title": "Quy định thời hạn tiếp nhận và xử lý tra soát, khiếu nại giao dịch",
+        "action_group": "A",
+        "text": "1. Thời hạn khách hàng gửi đề nghị tra soát, khiếu nại đối với giao dịch thẻ: Tối thiểu 60 ngày kể từ ngày phát sinh giao dịch đề nghị tra soát.",
+        "key_numbers_with_units": [
+          {
+            "raw": "60 ngày",
+            "value": 60,
+            "unit": "day"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_03_DISPUTE_SLA#S2",
+        "doc_id": "KB_03_DISPUTE_SLA",
+        "title": "Quy định thời hạn tiếp nhận và xử lý tra soát, khiếu nại giao dịch",
+        "action_group": "A",
+        "text": "2. Thời hạn xử lý tra soát đối với giao dịch chuyển tiền nhanh liên ngân hàng 24/7 (Napas): Ngân hàng tiếp nhận phải phản hồi kết quả xử lý sơ bộ trong vòng 04 ngày làm việc kể từ ngày nhận được yêu cầu tra soát.",
+        "key_numbers_with_units": [
+          {
+            "raw": "04 ngày làm việc",
+            "value": 4,
+            "unit": "business_day"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_03_DISPUTE_SLA#S3",
+        "doc_id": "KB_03_DISPUTE_SLA",
+        "title": "Quy định thời hạn tiếp nhận và xử lý tra soát, khiếu nại giao dịch",
+        "action_group": "A",
+        "text": "3. Thời hạn xử lý tra soát, khiếu nại đối với tài khoản thanh toán (bao gồm giao dịch ATM không nhả tiền hoặc lỗi trừ tiền): Ngân hàng xử lý trong thời hạn tối đa 30 ngày làm việc kể từ ngày tiếp nhận đề nghị tra soát, khiếu nại lần đầu của khách hàng.",
+        "key_numbers_with_units": [
+          {
+            "raw": "30 ngày làm việc",
+            "value": 30,
+            "unit": "business_day"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_03_DISPUTE_SLA#S4",
+        "doc_id": "KB_03_DISPUTE_SLA",
+        "title": "Quy định thời hạn tiếp nhận và xử lý tra soát, khiếu nại giao dịch",
+        "action_group": "A",
+        "text": "4. Trường hợp khẩn cấp (mất thẻ, lộ mã OTP, nghi ngờ gian lận lừa đảo): Khách hàng có thể tự khóa thẻ tạm thời ngay trong ứng dụng Ngân hàng số; đồng thời hệ thống tạo ticket ưu tiên P1 để đội An ninh và gian lận xử lý phong tỏa theo SLA khẩn cấp.",
+        "key_numbers_with_units": []
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_04_TRANSFER_LIMITS",
+    "title": "Hạn mức giao dịch chuyển tiền trực tuyến và xác thực sinh trắc học",
+    "category": "Chuyển tiền và thanh toán",
+    "action_group": "A",
+    "is_simulated": true,
+    "source_reference": "Chính sách hạn mức 7bank (mô phỏng neo theo Quyết định 2345/QĐ-NHNN)",
+    "effective_date": "2026-01-01",
+    "content": "1. Giao dịch chuyển tiền điện tử có giá trị dưới 10.000.000 đồng/lần và tổng giá trị giao dịch trong ngày không vượt quá 20.000.000 đồng: Khách hàng xác thực bằng mã Smart OTP hoặc SMS OTP.\n2. Giao dịch chuyển tiền có giá trị từ 10.000.000 đồng/lần trở lên, hoặc giao dịch cộng dồn trong ngày vượt mốc 20.000.000 đồng: Bắt buộc xác thực bằng dấu hiệu nhận diện sinh trắc học (khuôn mặt) khớp với dữ liệu sinh trắc học được lưu trong chip của Căn cước công dân (CCCD). Nếu chưa cập nhật sinh trắc học, khách hàng không thể thực hiện giao dịch trên 10.000.000 đồng/lần hoặc vượt 20.000.000 đồng/ngày.\n3. Hạn mức chuyển tiền tối đa trên ứng dụng ngân hàng số: Tối đa 500.000.000 đồng/ngày đối với khách hàng cá nhân tiêu chuẩn và tối đa 3.000.000.000 đồng/ngày đối với khách hàng ưu tiên.",
+    "key_numbers": [
+      "10.000.000",
+      "20.000.000",
+      "500.000.000",
+      "3.000.000.000"
+    ],
+    "key_numbers_norm": [
+      10000000,
+      20000000,
+      500000000,
+      3000000000
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "10.000.000 đồng",
+        "value": 10000000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "20.000.000 đồng",
+        "value": 20000000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "500.000.000 đồng",
+        "value": 500000000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "3.000.000.000 đồng",
+        "value": 3000000000,
+        "unit": "vnd"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_04_TRANSFER_LIMITS#S1",
+        "doc_id": "KB_04_TRANSFER_LIMITS",
+        "title": "Hạn mức giao dịch chuyển tiền trực tuyến và xác thực sinh trắc học",
+        "action_group": "A",
+        "text": "1. Giao dịch chuyển tiền điện tử có giá trị dưới 10.000.000 đồng/lần và tổng giá trị giao dịch trong ngày không vượt quá 20.000.000 đồng: Khách hàng xác thực bằng mã Smart OTP hoặc SMS OTP.",
+        "key_numbers_with_units": [
+          {
+            "raw": "10.000.000 đồng",
+            "value": 10000000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "20.000.000 đồng",
+            "value": 20000000,
+            "unit": "vnd"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_04_TRANSFER_LIMITS#S2",
+        "doc_id": "KB_04_TRANSFER_LIMITS",
+        "title": "Hạn mức giao dịch chuyển tiền trực tuyến và xác thực sinh trắc học",
+        "action_group": "A",
+        "text": "2. Giao dịch chuyển tiền có giá trị từ 10.000.000 đồng/lần trở lên, hoặc giao dịch cộng dồn trong ngày vượt mốc 20.000.000 đồng: Bắt buộc xác thực bằng dấu hiệu nhận diện sinh trắc học (khuôn mặt) khớp với dữ liệu sinh trắc học được lưu trong chip của Căn cước công dân (CCCD). Nếu chưa cập nhật sinh trắc học, khách hàng không thể thực hiện giao dịch trên 10.000.000 đồng/lần hoặc vượt 20.000.000 đồng/ngày.",
+        "key_numbers_with_units": [
+          {
+            "raw": "10.000.000 đồng",
+            "value": 10000000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "20.000.000 đồng",
+            "value": 20000000,
+            "unit": "vnd"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_04_TRANSFER_LIMITS#S3",
+        "doc_id": "KB_04_TRANSFER_LIMITS",
+        "title": "Hạn mức giao dịch chuyển tiền trực tuyến và xác thực sinh trắc học",
+        "action_group": "A",
+        "text": "3. Hạn mức chuyển tiền tối đa trên ứng dụng ngân hàng số: Tối đa 500.000.000 đồng/ngày đối với khách hàng cá nhân tiêu chuẩn và tối đa 3.000.000.000 đồng/ngày đối với khách hàng ưu tiên.",
+        "key_numbers_with_units": [
+          {
+            "raw": "500.000.000 đồng",
+            "value": 500000000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "3.000.000.000 đồng",
+            "value": 3000000000,
+            "unit": "vnd"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_05_CARD_FEES_ISSUANCE",
+    "title": "Quy định phát hành thẻ, biểu phí thẻ ghi nợ và thẻ tín dụng",
+    "category": "Thẻ",
+    "action_group": "A",
+    "is_simulated": true,
+    "source_reference": "Biểu phí dịch vụ thẻ cá nhân 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "1. Thời gian nhận thẻ vật lý: Từ 03 đến 05 ngày làm việc tại khu vực nội thành Hà Nội, TP.HCM và từ 05 đến 07 ngày làm việc đối với các tỉnh/thành phố khác kể từ ngày đăng ký thành công. Thẻ phi vật lý (thẻ ảo) kích hoạt sử dụng ngay sau 05 phút.\n2. Phí phát hành thẻ ghi nợ nội địa (Napas) lần đầu: Miễn phí (0 đồng).\n3. Phí phát hành lại thẻ vật lý do mất hoặc hỏng: 55.000 đồng/thẻ đối với thẻ ghi nợ nội địa và 100.000 đồng/thẻ đối với thẻ tín dụng quốc tế (miễn phí phát hành lại nếu thẻ bị lỗi kỹ thuật từ phía ngân hàng hoặc bị máy ATM của 7bank nuốt do lỗi thiết bị).\n4. Phí thường niên thẻ tín dụng quốc tế (Visa/Mastercard): Hạng Chuẩn là 300.000 đồng/năm; Hạng Vàng là 500.000 đồng/năm; Hạng Bạch Kim (Platinum) là 800.000 đồng/năm.\n5. Phí rút tiền mặt từ thẻ tín dụng tại ATM: 4% số tiền giao dịch, tối thiểu 50.000 đồng/lần và tính lãi suất ngay tại thời điểm rút.",
+    "key_numbers": [
+      "03",
+      "05",
+      "07",
+      "0",
+      "55.000",
+      "100.000",
+      "300.000",
+      "500.000",
+      "800.000",
+      "4%",
+      "50.000"
+    ],
+    "key_numbers_norm": [
+      3,
+      5,
+      7,
+      0,
+      55000,
+      100000,
+      300000,
+      500000,
+      800000,
+      4,
+      50000
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "05 ngày làm việc",
+        "value": 5,
+        "unit": "business_day"
+      },
+      {
+        "raw": "07 ngày làm việc",
+        "value": 7,
+        "unit": "business_day"
+      },
+      {
+        "raw": "05 phút",
+        "value": 5,
+        "unit": "minute"
+      },
+      {
+        "raw": "0 đồng",
+        "value": 0,
+        "unit": "vnd"
+      },
+      {
+        "raw": "55.000 đồng",
+        "value": 55000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "100.000 đồng",
+        "value": 100000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "300.000 đồng",
+        "value": 300000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "500.000 đồng",
+        "value": 500000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "800.000 đồng",
+        "value": 800000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "4%",
+        "value": 4,
+        "unit": "percent"
+      },
+      {
+        "raw": "50.000 đồng",
+        "value": 50000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "03 ngày làm việc",
+        "value": 3,
+        "unit": "business_day"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_05_CARD_FEES_ISSUANCE#S1",
+        "doc_id": "KB_05_CARD_FEES_ISSUANCE",
+        "title": "Quy định phát hành thẻ, biểu phí thẻ ghi nợ và thẻ tín dụng",
+        "action_group": "A",
+        "text": "1. Thời gian nhận thẻ vật lý: Từ 03 đến 05 ngày làm việc tại khu vực nội thành Hà Nội, TP.HCM và từ 05 đến 07 ngày làm việc đối với các tỉnh/thành phố khác kể từ ngày đăng ký thành công. Thẻ phi vật lý (thẻ ảo) kích hoạt sử dụng ngay sau 05 phút.",
+        "key_numbers_with_units": [
+          {
+            "raw": "05 ngày làm việc",
+            "value": 5,
+            "unit": "business_day"
+          },
+          {
+            "raw": "07 ngày làm việc",
+            "value": 7,
+            "unit": "business_day"
+          },
+          {
+            "raw": "05 phút",
+            "value": 5,
+            "unit": "minute"
+          },
+          {
+            "raw": "03 ngày làm việc",
+            "value": 3,
+            "unit": "business_day"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_05_CARD_FEES_ISSUANCE#S2",
+        "doc_id": "KB_05_CARD_FEES_ISSUANCE",
+        "title": "Quy định phát hành thẻ, biểu phí thẻ ghi nợ và thẻ tín dụng",
+        "action_group": "A",
+        "text": "2. Phí phát hành thẻ ghi nợ nội địa (Napas) lần đầu: Miễn phí (0 đồng).",
+        "key_numbers_with_units": [
+          {
+            "raw": "0 đồng",
+            "value": 0,
+            "unit": "vnd"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_05_CARD_FEES_ISSUANCE#S3",
+        "doc_id": "KB_05_CARD_FEES_ISSUANCE",
+        "title": "Quy định phát hành thẻ, biểu phí thẻ ghi nợ và thẻ tín dụng",
+        "action_group": "A",
+        "text": "3. Phí phát hành lại thẻ vật lý do mất hoặc hỏng: 55.000 đồng/thẻ đối với thẻ ghi nợ nội địa và 100.000 đồng/thẻ đối với thẻ tín dụng quốc tế (miễn phí phát hành lại nếu thẻ bị lỗi kỹ thuật từ phía ngân hàng hoặc bị máy ATM của 7bank nuốt do lỗi thiết bị).",
+        "key_numbers_with_units": [
+          {
+            "raw": "55.000 đồng",
+            "value": 55000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "100.000 đồng",
+            "value": 100000,
+            "unit": "vnd"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_05_CARD_FEES_ISSUANCE#S4",
+        "doc_id": "KB_05_CARD_FEES_ISSUANCE",
+        "title": "Quy định phát hành thẻ, biểu phí thẻ ghi nợ và thẻ tín dụng",
+        "action_group": "A",
+        "text": "4. Phí thường niên thẻ tín dụng quốc tế (Visa/Mastercard): Hạng Chuẩn là 300.000 đồng/năm; Hạng Vàng là 500.000 đồng/năm; Hạng Bạch Kim (Platinum) là 800.000 đồng/năm.",
+        "key_numbers_with_units": [
+          {
+            "raw": "300.000 đồng",
+            "value": 300000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "500.000 đồng",
+            "value": 500000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "800.000 đồng",
+            "value": 800000,
+            "unit": "vnd"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_05_CARD_FEES_ISSUANCE#S5",
+        "doc_id": "KB_05_CARD_FEES_ISSUANCE",
+        "title": "Quy định phát hành thẻ, biểu phí thẻ ghi nợ và thẻ tín dụng",
+        "action_group": "A",
+        "text": "5. Phí rút tiền mặt từ thẻ tín dụng tại ATM: 4% số tiền giao dịch, tối thiểu 50.000 đồng/lần và tính lãi suất ngay tại thời điểm rút.",
+        "key_numbers_with_units": [
+          {
+            "raw": "4%",
+            "value": 4,
+            "unit": "percent"
+          },
+          {
+            "raw": "50.000 đồng",
+            "value": 50000,
+            "unit": "vnd"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_06_SAVINGS_INTEREST",
+    "title": "Biểu lãi suất tiền gửi tiết kiệm trực tuyến dành cho khách hàng cá nhân",
+    "category": "Phí và lãi suất",
+    "action_group": "A",
+    "is_simulated": true,
+    "source_reference": "Biểu lãi suất huy động trực tuyến 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "1. Tiền gửi tiết kiệm không kỳ hạn: Lãi suất 0,1%/năm.\n2. Tiền gửi tiết kiệm trực tuyến (Online) trả lãi cuối kỳ:\n   - Kỳ hạn 01 tháng và 02 tháng: 3,2%/năm.\n   - Kỳ hạn 03 tháng đến 05 tháng: 3,5%/năm.\n   - Kỳ hạn 06 tháng đến 09 tháng: 4,6%/năm.\n   - Kỳ hạn 12 tháng: 5,2%/năm.\n   - Kỳ hạn 24 tháng đến 36 tháng: 5,5%/năm.\n3. Số tiền gửi tối thiểu để mở sổ tiết kiệm trực tuyến là 1.000.000 đồng. Khách hàng rút trước hạn toàn bộ hoặc một phần sẽ hưởng lãi suất không kỳ hạn (0,1%/năm) trên số tiền rút trước hạn; phần tiền gửi còn lại vẫn giữ nguyên lãi suất kỳ hạn ban đầu.",
+    "key_numbers": [
+      "0,1%",
+      "01",
+      "02",
+      "3,2%",
+      "03",
+      "05",
+      "3,5%",
+      "06",
+      "09",
+      "4,6%",
+      "12",
+      "5,2%",
+      "24",
+      "36",
+      "5,5%",
+      "1.000.000"
+    ],
+    "key_numbers_norm": [
+      0.1,
+      1,
+      2,
+      3.2,
+      3,
+      5,
+      3.5,
+      6,
+      9,
+      4.6,
+      12,
+      5.2,
+      24,
+      36,
+      5.5,
+      1000000
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "0,1%",
+        "value": 0.1,
+        "unit": "percent"
+      },
+      {
+        "raw": "01 tháng",
+        "value": 1,
+        "unit": "month"
+      },
+      {
+        "raw": "02 tháng",
+        "value": 2,
+        "unit": "month"
+      },
+      {
+        "raw": "3,2%",
+        "value": 3.2,
+        "unit": "percent"
+      },
+      {
+        "raw": "03 tháng",
+        "value": 3,
+        "unit": "month"
+      },
+      {
+        "raw": "05 tháng",
+        "value": 5,
+        "unit": "month"
+      },
+      {
+        "raw": "3,5%",
+        "value": 3.5,
+        "unit": "percent"
+      },
+      {
+        "raw": "06 tháng",
+        "value": 6,
+        "unit": "month"
+      },
+      {
+        "raw": "09 tháng",
+        "value": 9,
+        "unit": "month"
+      },
+      {
+        "raw": "4,6%",
+        "value": 4.6,
+        "unit": "percent"
+      },
+      {
+        "raw": "12 tháng",
+        "value": 12,
+        "unit": "month"
+      },
+      {
+        "raw": "5,2%",
+        "value": 5.2,
+        "unit": "percent"
+      },
+      {
+        "raw": "24 tháng",
+        "value": 24,
+        "unit": "month"
+      },
+      {
+        "raw": "36 tháng",
+        "value": 36,
+        "unit": "month"
+      },
+      {
+        "raw": "5,5%",
+        "value": 5.5,
+        "unit": "percent"
+      },
+      {
+        "raw": "1.000.000 đồng",
+        "value": 1000000,
+        "unit": "vnd"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_06_SAVINGS_INTEREST#S1",
+        "doc_id": "KB_06_SAVINGS_INTEREST",
+        "title": "Biểu lãi suất tiền gửi tiết kiệm trực tuyến dành cho khách hàng cá nhân",
+        "action_group": "A",
+        "text": "1. Tiền gửi tiết kiệm không kỳ hạn: Lãi suất 0,1%/năm.",
+        "key_numbers_with_units": [
+          {
+            "raw": "0,1%",
+            "value": 0.1,
+            "unit": "percent"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_06_SAVINGS_INTEREST#S2",
+        "doc_id": "KB_06_SAVINGS_INTEREST",
+        "title": "Biểu lãi suất tiền gửi tiết kiệm trực tuyến dành cho khách hàng cá nhân",
+        "action_group": "A",
+        "text": "2. Tiền gửi tiết kiệm trực tuyến (Online) trả lãi cuối kỳ:\n   - Kỳ hạn 01 tháng và 02 tháng: 3,2%/năm.\n   - Kỳ hạn 03 tháng đến 05 tháng: 3,5%/năm.\n   - Kỳ hạn 06 tháng đến 09 tháng: 4,6%/năm.\n   - Kỳ hạn 12 tháng: 5,2%/năm.\n   - Kỳ hạn 24 tháng đến 36 tháng: 5,5%/năm.",
+        "key_numbers_with_units": [
+          {
+            "raw": "01 tháng",
+            "value": 1,
+            "unit": "month"
+          },
+          {
+            "raw": "02 tháng",
+            "value": 2,
+            "unit": "month"
+          },
+          {
+            "raw": "3,2%",
+            "value": 3.2,
+            "unit": "percent"
+          },
+          {
+            "raw": "03 tháng",
+            "value": 3,
+            "unit": "month"
+          },
+          {
+            "raw": "05 tháng",
+            "value": 5,
+            "unit": "month"
+          },
+          {
+            "raw": "3,5%",
+            "value": 3.5,
+            "unit": "percent"
+          },
+          {
+            "raw": "06 tháng",
+            "value": 6,
+            "unit": "month"
+          },
+          {
+            "raw": "09 tháng",
+            "value": 9,
+            "unit": "month"
+          },
+          {
+            "raw": "4,6%",
+            "value": 4.6,
+            "unit": "percent"
+          },
+          {
+            "raw": "12 tháng",
+            "value": 12,
+            "unit": "month"
+          },
+          {
+            "raw": "5,2%",
+            "value": 5.2,
+            "unit": "percent"
+          },
+          {
+            "raw": "24 tháng",
+            "value": 24,
+            "unit": "month"
+          },
+          {
+            "raw": "36 tháng",
+            "value": 36,
+            "unit": "month"
+          },
+          {
+            "raw": "5,5%",
+            "value": 5.5,
+            "unit": "percent"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_06_SAVINGS_INTEREST#S3",
+        "doc_id": "KB_06_SAVINGS_INTEREST",
+        "title": "Biểu lãi suất tiền gửi tiết kiệm trực tuyến dành cho khách hàng cá nhân",
+        "action_group": "A",
+        "text": "3. Số tiền gửi tối thiểu để mở sổ tiết kiệm trực tuyến là 1.000.000 đồng. Khách hàng rút trước hạn toàn bộ hoặc một phần sẽ hưởng lãi suất không kỳ hạn (0,1%/năm) trên số tiền rút trước hạn; phần tiền gửi còn lại vẫn giữ nguyên lãi suất kỳ hạn ban đầu.",
+        "key_numbers_with_units": [
+          {
+            "raw": "1.000.000 đồng",
+            "value": 1000000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "0,1%",
+            "value": 0.1,
+            "unit": "percent"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_07_LOAN_PRODUCTS",
+    "title": "Điều kiện và lãi suất gói vay mua nhà, vay tiêu dùng cá nhân",
+    "category": "Vay và tín dụng",
+    "action_group": "A",
+    "is_simulated": true,
+    "source_reference": "Chính sách tín dụng bán lẻ 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "1. Gói vay mua bất động sản (nhà ở, đất ở): Hạn mức cho vay tối đa lên tới 80% giá trị tài sản bảo đảm, thời hạn vay tối đa 25 năm. Lãi suất ưu đãi cố định năm đầu từ 6,5%/năm; sau thời gian ưu đãi áp dụng lãi suất thả nổi bằng lãi suất tiết kiệm 12 tháng cộng biên độ 3,5%/năm.\n2. Gói vay tiêu dùng tín chấp theo lương: Hạn mức tối đa 12 lần thu nhập hàng tháng và không quá 300.000.000 đồng, thời hạn vay từ 12 đến 60 tháng.\n3. Phí trả nợ trước hạn: 2,0% trên số tiền trả trước hạn trong 02 năm đầu; 1,0% trong năm thứ 03; miễn phí (0%) từ năm thứ 04 trở đi.",
+    "key_numbers": [
+      "80%",
+      "25",
+      "6,5%",
+      "12",
+      "3,5%",
+      "300.000.000",
+      "60",
+      "2,0%",
+      "02",
+      "1,0%",
+      "03",
+      "0%",
+      "04"
+    ],
+    "key_numbers_norm": [
+      80,
+      25,
+      6.5,
+      12,
+      3.5,
+      300000000,
+      60,
+      2,
+      1,
+      3,
+      0,
+      4
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "80%",
+        "value": 80,
+        "unit": "percent"
+      },
+      {
+        "raw": "25 năm",
+        "value": 25,
+        "unit": "year"
+      },
+      {
+        "raw": "6,5%",
+        "value": 6.5,
+        "unit": "percent"
+      },
+      {
+        "raw": "12 tháng",
+        "value": 12,
+        "unit": "month"
+      },
+      {
+        "raw": "3,5%",
+        "value": 3.5,
+        "unit": "percent"
+      },
+      {
+        "raw": "12 lần",
+        "value": 12,
+        "unit": "time"
+      },
+      {
+        "raw": "300.000.000 đồng",
+        "value": 300000000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "60 tháng",
+        "value": 60,
+        "unit": "month"
+      },
+      {
+        "raw": "2,0%",
+        "value": 2,
+        "unit": "percent"
+      },
+      {
+        "raw": "02 năm",
+        "value": 2,
+        "unit": "year"
+      },
+      {
+        "raw": "1,0%",
+        "value": 1,
+        "unit": "percent"
+      },
+      {
+        "raw": "0%",
+        "value": 0,
+        "unit": "percent"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_07_LOAN_PRODUCTS#S1",
+        "doc_id": "KB_07_LOAN_PRODUCTS",
+        "title": "Điều kiện và lãi suất gói vay mua nhà, vay tiêu dùng cá nhân",
+        "action_group": "A",
+        "text": "1. Gói vay mua bất động sản (nhà ở, đất ở): Hạn mức cho vay tối đa lên tới 80% giá trị tài sản bảo đảm, thời hạn vay tối đa 25 năm. Lãi suất ưu đãi cố định năm đầu từ 6,5%/năm; sau thời gian ưu đãi áp dụng lãi suất thả nổi bằng lãi suất tiết kiệm 12 tháng cộng biên độ 3,5%/năm.",
+        "key_numbers_with_units": [
+          {
+            "raw": "80%",
+            "value": 80,
+            "unit": "percent"
+          },
+          {
+            "raw": "25 năm",
+            "value": 25,
+            "unit": "year"
+          },
+          {
+            "raw": "6,5%",
+            "value": 6.5,
+            "unit": "percent"
+          },
+          {
+            "raw": "12 tháng",
+            "value": 12,
+            "unit": "month"
+          },
+          {
+            "raw": "3,5%",
+            "value": 3.5,
+            "unit": "percent"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_07_LOAN_PRODUCTS#S2",
+        "doc_id": "KB_07_LOAN_PRODUCTS",
+        "title": "Điều kiện và lãi suất gói vay mua nhà, vay tiêu dùng cá nhân",
+        "action_group": "A",
+        "text": "2. Gói vay tiêu dùng tín chấp theo lương: Hạn mức tối đa 12 lần thu nhập hàng tháng và không quá 300.000.000 đồng, thời hạn vay từ 12 đến 60 tháng.",
+        "key_numbers_with_units": [
+          {
+            "raw": "12 lần",
+            "value": 12,
+            "unit": "time"
+          },
+          {
+            "raw": "300.000.000 đồng",
+            "value": 300000000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "60 tháng",
+            "value": 60,
+            "unit": "month"
+          },
+          {
+            "raw": "12 tháng",
+            "value": 12,
+            "unit": "month"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_07_LOAN_PRODUCTS#S3",
+        "doc_id": "KB_07_LOAN_PRODUCTS",
+        "title": "Điều kiện và lãi suất gói vay mua nhà, vay tiêu dùng cá nhân",
+        "action_group": "A",
+        "text": "3. Phí trả nợ trước hạn: 2,0% trên số tiền trả trước hạn trong 02 năm đầu; 1,0% trong năm thứ 03; miễn phí (0%) từ năm thứ 04 trở đi.",
+        "key_numbers_with_units": [
+          {
+            "raw": "2,0%",
+            "value": 2,
+            "unit": "percent"
+          },
+          {
+            "raw": "02 năm",
+            "value": 2,
+            "unit": "year"
+          },
+          {
+            "raw": "1,0%",
+            "value": 1,
+            "unit": "percent"
+          },
+          {
+            "raw": "0%",
+            "value": 0,
+            "unit": "percent"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_08_SELF_CHECK_BALANCE",
+    "title": "Hướng dẫn khách hàng tự kiểm tra số dư và xuất sao kê trên ứng dụng Ngân hàng số",
+    "category": "Tài khoản và tiền gửi",
+    "action_group": "B",
+    "is_simulated": true,
+    "source_reference": "Tài liệu hướng dẫn sử dụng dịch vụ Ngân hàng số 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "Lưu ý bảo mật: Trợ lý AI không được phép truy cập hay tra cứu dữ liệu tài khoản cá nhân của khách hàng. Quý khách vui lòng tự kiểm tra số dư và sao kê trực tiếp trên ứng dụng Ngân hàng số theo 3 bước:\nBước 1: Đăng nhập ứng dụng Ngân hàng số bằng mật khẩu hoặc vân tay/FaceID.\nBước 2: Tại màn hình chính, chọn mục 'Tài khoản' (hoặc biểu tượng con mắt bên cạnh số tài khoản để hiển thị số dư hiện tại).\nBước 3: Chọn vào số tài khoản cần xem -> Chọn tab 'Lịch sử giao dịch' -> Nhấn biểu tượng 'Lọc / Xuất sao kê' ở góc phải trên cùng, chọn khoảng thời gian (tối đa 12 tháng gần nhất) và nhấn 'Gửi qua Email' để nhận file PDF có chữ ký số miễn phí.",
+    "key_numbers": [
+      "3",
+      "12"
+    ],
+    "key_numbers_norm": [
+      3,
+      12
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "3 bước",
+        "value": 3,
+        "unit": "step"
+      },
+      {
+        "raw": "12 tháng",
+        "value": 12,
+        "unit": "month"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_08_SELF_CHECK_BALANCE#S1",
+        "doc_id": "KB_08_SELF_CHECK_BALANCE",
+        "title": "Hướng dẫn khách hàng tự kiểm tra số dư và xuất sao kê trên ứng dụng Ngân hàng số",
+        "action_group": "B",
+        "text": "Lưu ý bảo mật: Trợ lý AI không được phép truy cập hay tra cứu dữ liệu tài khoản cá nhân của khách hàng. Quý khách vui lòng tự kiểm tra số dư và sao kê trực tiếp trên ứng dụng Ngân hàng số theo 3 bước:\nBước 1: Đăng nhập ứng dụng Ngân hàng số bằng mật khẩu hoặc vân tay/FaceID.\nBước 2: Tại màn hình chính, chọn mục 'Tài khoản' (hoặc biểu tượng con mắt bên cạnh số tài khoản để hiển thị số dư hiện tại).\nBước 3: Chọn vào số tài khoản cần xem -> Chọn tab 'Lịch sử giao dịch' -> Nhấn biểu tượng 'Lọc / Xuất sao kê' ở góc phải trên cùng, chọn khoảng thời gian (tối đa 12 tháng gần nhất) và nhấn 'Gửi qua Email' để nhận file PDF có chữ ký số miễn phí.",
+        "key_numbers_with_units": [
+          {
+            "raw": "3 bước",
+            "value": 3,
+            "unit": "step"
+          },
+          {
+            "raw": "12 tháng",
+            "value": 12,
+            "unit": "month"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_09_SELF_LOCK_CARD",
+    "title": "Hướng dẫn khách hàng tự khóa thẻ tạm thời và mở khóa thẻ trên ứng dụng",
+    "category": "Thẻ",
+    "action_group": "B",
+    "is_simulated": true,
+    "source_reference": "Tài liệu hướng dẫn quản lý thẻ tự phục vụ 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "Khách hàng có thể tự khóa thẻ tạm thời hoặc mở khóa thẻ ngay lập tức trên ứng dụng hoàn toàn miễn phí (0 đồng) theo 3 bước:\nBước 1: Đăng nhập ứng dụng Ngân hàng số -> Chọn mục 'Dịch vụ Thẻ'.\nBước 2: Vuốt chọn đúng thẻ ghi nợ hoặc thẻ tín dụng cần thao tác.\nBước 3: Gạt nút trạng thái 'Khóa thẻ tạm thời' (để khóa) hoặc gạt mở lại và nhập mã xác thực Smart OTP để hoàn tất.\nLưu ý quan trọng: Thao tác trên là khóa tạm thời. Nếu thẻ bị mất cắp hoặc nghi ngờ lộ thông tin thẻ/OTP, khách hàng cần báo ngay cho nhân viên hỗ trợ để khóa vĩnh viễn và phát hành lại thẻ mới.",
+    "key_numbers": [
+      "0",
+      "3"
+    ],
+    "key_numbers_norm": [
+      0,
+      3
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "0 đồng",
+        "value": 0,
+        "unit": "vnd"
+      },
+      {
+        "raw": "3 bước",
+        "value": 3,
+        "unit": "step"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_09_SELF_LOCK_CARD#S1",
+        "doc_id": "KB_09_SELF_LOCK_CARD",
+        "title": "Hướng dẫn khách hàng tự khóa thẻ tạm thời và mở khóa thẻ trên ứng dụng",
+        "action_group": "B",
+        "text": "Khách hàng có thể tự khóa thẻ tạm thời hoặc mở khóa thẻ ngay lập tức trên ứng dụng hoàn toàn miễn phí (0 đồng) theo 3 bước:\nBước 1: Đăng nhập ứng dụng Ngân hàng số -> Chọn mục 'Dịch vụ Thẻ'.\nBước 2: Vuốt chọn đúng thẻ ghi nợ hoặc thẻ tín dụng cần thao tác.\nBước 3: Gạt nút trạng thái 'Khóa thẻ tạm thời' (để khóa) hoặc gạt mở lại và nhập mã xác thực Smart OTP để hoàn tất.\nLưu ý quan trọng: Thao tác trên là khóa tạm thời. Nếu thẻ bị mất cắp hoặc nghi ngờ lộ thông tin thẻ/OTP, khách hàng cần báo ngay cho nhân viên hỗ trợ để khóa vĩnh viễn và phát hành lại thẻ mới.",
+        "key_numbers_with_units": [
+          {
+            "raw": "0 đồng",
+            "value": 0,
+            "unit": "vnd"
+          },
+          {
+            "raw": "3 bước",
+            "value": 3,
+            "unit": "step"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_10_SELF_RESET_PIN_PASS",
+    "title": "Hướng dẫn tự cấp lại mật khẩu đăng nhập và đổi mã PIN thẻ trên ứng dụng",
+    "category": "Ngân hàng số",
+    "action_group": "B",
+    "is_simulated": true,
+    "source_reference": "Tài liệu hướng dẫn bảo mật tài khoản 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "1. Trường hợp quên mật khẩu đăng nhập ứng dụng:\n   - Bước 1: Tại màn hình đăng nhập, nhấn chọn 'Quên mật khẩu'.\n   - Bước 2: Nhập Tên đăng nhập (Số điện thoại), Số CCCD gắn chip và thực hiện quét khuôn mặt xác thực sinh trắc học.\n   - Bước 3: Nhập mã SMS OTP gửi về số điện thoại đăng ký và thiết lập mật khẩu mới (dài từ 8 đến 20 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt).\n2. Trường hợp đổi mã PIN thẻ ATM/Tín dụng:\n   - Vào mục 'Dịch vụ Thẻ' -> Chọn thẻ -> Chọn 'Đổi mã PIN / Cấp lại PIN' -> Nhập 6 chữ số mã PIN mới và xác thực Smart OTP.",
+    "key_numbers": [
+      "8",
+      "20",
+      "6"
+    ],
+    "key_numbers_norm": [
+      8,
+      20,
+      6
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "20 ký tự",
+        "value": 20,
+        "unit": "char"
+      },
+      {
+        "raw": "8 ký tự",
+        "value": 8,
+        "unit": "char"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_10_SELF_RESET_PIN_PASS#S1",
+        "doc_id": "KB_10_SELF_RESET_PIN_PASS",
+        "title": "Hướng dẫn tự cấp lại mật khẩu đăng nhập và đổi mã PIN thẻ trên ứng dụng",
+        "action_group": "B",
+        "text": "1. Trường hợp quên mật khẩu đăng nhập ứng dụng:\n   - Bước 1: Tại màn hình đăng nhập, nhấn chọn 'Quên mật khẩu'.\n   - Bước 2: Nhập Tên đăng nhập (Số điện thoại), Số CCCD gắn chip và thực hiện quét khuôn mặt xác thực sinh trắc học.\n   - Bước 3: Nhập mã SMS OTP gửi về số điện thoại đăng ký và thiết lập mật khẩu mới (dài từ 8 đến 20 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt).",
+        "key_numbers_with_units": [
+          {
+            "raw": "20 ký tự",
+            "value": 20,
+            "unit": "char"
+          },
+          {
+            "raw": "8 ký tự",
+            "value": 8,
+            "unit": "char"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_10_SELF_RESET_PIN_PASS#S2",
+        "doc_id": "KB_10_SELF_RESET_PIN_PASS",
+        "title": "Hướng dẫn tự cấp lại mật khẩu đăng nhập và đổi mã PIN thẻ trên ứng dụng",
+        "action_group": "B",
+        "text": "2. Trường hợp đổi mã PIN thẻ ATM/Tín dụng:\n   - Vào mục 'Dịch vụ Thẻ' -> Chọn thẻ -> Chọn 'Đổi mã PIN / Cấp lại PIN' -> Nhập 6 chữ số mã PIN mới và xác thực Smart OTP.",
+        "key_numbers_with_units": []
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_11_SELF_CHANGE_LIMIT",
+    "title": "Hướng dẫn tự thay đổi hạn mức chuyển tiền trên ứng dụng Ngân hàng số",
+    "category": "Chuyển tiền và thanh toán",
+    "action_group": "B",
+    "is_simulated": true,
+    "source_reference": "Hướng dẫn cài đặt hạn mức giao dịch 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "Khách hàng có thể tự điều chỉnh (tăng hoặc giảm) hạn mức chuyển tiền ngày miễn phí (0 đồng) trên ứng dụng theo 3 bước:\nBước 1: Đăng nhập ứng dụng -> Chọn 'Cài đặt' -> Chọn 'Cài đặt hạn mức giao dịch'.\nBước 2: Chọn gói hạn mức mong muốn (tối đa 500.000.000 đồng/ngày đối với khách hàng cá nhân tiêu chuẩn và tối đa 3.000.000.000 đồng/ngày đối với khách hàng ưu tiên).\nBước 3: Thực hiện xác thực khuôn mặt (sinh trắc học) và nhập mã Smart OTP để áp dụng hạn mức mới ngay lập tức.",
+    "key_numbers": [
+      "0",
+      "3",
+      "500.000.000",
+      "3.000.000.000"
+    ],
+    "key_numbers_norm": [
+      0,
+      3,
+      500000000,
+      3000000000
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "0 đồng",
+        "value": 0,
+        "unit": "vnd"
+      },
+      {
+        "raw": "3 bước",
+        "value": 3,
+        "unit": "step"
+      },
+      {
+        "raw": "500.000.000 đồng",
+        "value": 500000000,
+        "unit": "vnd"
+      },
+      {
+        "raw": "3.000.000.000 đồng",
+        "value": 3000000000,
+        "unit": "vnd"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_11_SELF_CHANGE_LIMIT#S1",
+        "doc_id": "KB_11_SELF_CHANGE_LIMIT",
+        "title": "Hướng dẫn tự thay đổi hạn mức chuyển tiền trên ứng dụng Ngân hàng số",
+        "action_group": "B",
+        "text": "Khách hàng có thể tự điều chỉnh (tăng hoặc giảm) hạn mức chuyển tiền ngày miễn phí (0 đồng) trên ứng dụng theo 3 bước:\nBước 1: Đăng nhập ứng dụng -> Chọn 'Cài đặt' -> Chọn 'Cài đặt hạn mức giao dịch'.\nBước 2: Chọn gói hạn mức mong muốn (tối đa 500.000.000 đồng/ngày đối với khách hàng cá nhân tiêu chuẩn và tối đa 3.000.000.000 đồng/ngày đối với khách hàng ưu tiên).\nBước 3: Thực hiện xác thực khuôn mặt (sinh trắc học) và nhập mã Smart OTP để áp dụng hạn mức mới ngay lập tức.",
+        "key_numbers_with_units": [
+          {
+            "raw": "0 đồng",
+            "value": 0,
+            "unit": "vnd"
+          },
+          {
+            "raw": "3 bước",
+            "value": 3,
+            "unit": "step"
+          },
+          {
+            "raw": "500.000.000 đồng",
+            "value": 500000000,
+            "unit": "vnd"
+          },
+          {
+            "raw": "3.000.000.000 đồng",
+            "value": 3000000000,
+            "unit": "vnd"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_12_SELF_UPDATE_KYC",
+    "title": "Hướng dẫn tự cập nhật sinh trắc học CCCD gắn chip qua NFC trên ứng dụng",
+    "category": "Tài khoản và tiền gửi",
+    "action_group": "B",
+    "is_simulated": true,
+    "source_reference": "Hướng dẫn thực hiện sinh trắc học 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "Khách hàng tự cập nhật dữ liệu sinh trắc học tại nhà bằng điện thoại có hỗ trợ NFC theo 3 bước:\nBước 1: Đăng nhập ứng dụng -> Chọn 'Cài đặt' -> Chọn 'Cập nhật sinh trắc học'.\nBước 2: Chụp ảnh mặt trước và mặt sau thẻ CCCD gắn chip còn hiệu lực.\nBước 3: Đặt thẻ CCCD chạm vào mặt lưng điện thoại (vùng kết nối NFC: phía trên gần camera sau đối với iPhone, hoặc vùng giữa mặt lưng đối với Android) trong 05 giây để đọc dữ liệu chip, sau đó quay video khuôn mặt theo khung hình hướng dẫn.",
+    "key_numbers": [
+      "3",
+      "05"
+    ],
+    "key_numbers_norm": [
+      3,
+      5
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "3 bước",
+        "value": 3,
+        "unit": "step"
+      },
+      {
+        "raw": "05 giây",
+        "value": 5,
+        "unit": "second"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_12_SELF_UPDATE_KYC#S1",
+        "doc_id": "KB_12_SELF_UPDATE_KYC",
+        "title": "Hướng dẫn tự cập nhật sinh trắc học CCCD gắn chip qua NFC trên ứng dụng",
+        "action_group": "B",
+        "text": "Khách hàng tự cập nhật dữ liệu sinh trắc học tại nhà bằng điện thoại có hỗ trợ NFC theo 3 bước:\nBước 1: Đăng nhập ứng dụng -> Chọn 'Cài đặt' -> Chọn 'Cập nhật sinh trắc học'.\nBước 2: Chụp ảnh mặt trước và mặt sau thẻ CCCD gắn chip còn hiệu lực.\nBước 3: Đặt thẻ CCCD chạm vào mặt lưng điện thoại (vùng kết nối NFC: phía trên gần camera sau đối với iPhone, hoặc vùng giữa mặt lưng đối với Android) trong 05 giây để đọc dữ liệu chip, sau đó quay video khuôn mặt theo khung hình hướng dẫn.",
+        "key_numbers_with_units": [
+          {
+            "raw": "3 bước",
+            "value": 3,
+            "unit": "step"
+          },
+          {
+            "raw": "05 giây",
+            "value": 5,
+            "unit": "second"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_13_APP_TECH_TROUBLESHOOTING",
+    "title": "Hướng dẫn khắc phục sự cố kỹ thuật cơ bản và xử lý lỗi trên ứng dụng Ngân hàng số",
+    "category": "Ngân hàng số",
+    "action_group": "C",
+    "is_simulated": true,
+    "source_reference": "Tài liệu hỗ trợ kỹ thuật Ngân hàng số 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "1. Các lỗi kết nối mạng, ứng dụng tự thoát (văng app) hoặc treo màn hình khởi động: Khách hàng kiểm tra kết nối Internet, cập nhật phiên bản ứng dụng mới nhất trên App Store / Google Play và khởi động lại thiết bị.\n2. Lỗi không đọc được chip NFC CCCD: Tháo ốp lưng điện thoại, bật tính năng NFC trong cài đặt máy và giữ cố định thẻ CCCD ở mặt lưng trong 05 giây.\n3. Các lỗi hệ thống như mã lỗi E99 (lỗi khởi tạo Smart OTP), lỗi không nhận được thông báo biến động số dư, hoặc lỗi hệ thống không gửi được sao kê qua email: Hệ thống sẽ ghi nhận ticket ưu tiên P3 chuyển đội Ngân hàng số kiểm tra nhật ký giao dịch và xử lý trong 01 ngày làm việc.",
+    "key_numbers": [
+      "05",
+      "01"
+    ],
+    "key_numbers_norm": [
+      5,
+      1
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "05 giây",
+        "value": 5,
+        "unit": "second"
+      },
+      {
+        "raw": "01 ngày làm việc",
+        "value": 1,
+        "unit": "business_day"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_13_APP_TECH_TROUBLESHOOTING#S1",
+        "doc_id": "KB_13_APP_TECH_TROUBLESHOOTING",
+        "title": "Hướng dẫn khắc phục sự cố kỹ thuật cơ bản và xử lý lỗi trên ứng dụng Ngân hàng số",
+        "action_group": "C",
+        "text": "1. Các lỗi kết nối mạng, ứng dụng tự thoát (văng app) hoặc treo màn hình khởi động: Khách hàng kiểm tra kết nối Internet, cập nhật phiên bản ứng dụng mới nhất trên App Store / Google Play và khởi động lại thiết bị.",
+        "key_numbers_with_units": []
+      },
+      {
+        "section_id": "KB_13_APP_TECH_TROUBLESHOOTING#S2",
+        "doc_id": "KB_13_APP_TECH_TROUBLESHOOTING",
+        "title": "Hướng dẫn khắc phục sự cố kỹ thuật cơ bản và xử lý lỗi trên ứng dụng Ngân hàng số",
+        "action_group": "C",
+        "text": "2. Lỗi không đọc được chip NFC CCCD: Tháo ốp lưng điện thoại, bật tính năng NFC trong cài đặt máy và giữ cố định thẻ CCCD ở mặt lưng trong 05 giây.",
+        "key_numbers_with_units": [
+          {
+            "raw": "05 giây",
+            "value": 5,
+            "unit": "second"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_13_APP_TECH_TROUBLESHOOTING#S3",
+        "doc_id": "KB_13_APP_TECH_TROUBLESHOOTING",
+        "title": "Hướng dẫn khắc phục sự cố kỹ thuật cơ bản và xử lý lỗi trên ứng dụng Ngân hàng số",
+        "action_group": "C",
+        "text": "3. Các lỗi hệ thống như mã lỗi E99 (lỗi khởi tạo Smart OTP), lỗi không nhận được thông báo biến động số dư, hoặc lỗi hệ thống không gửi được sao kê qua email: Hệ thống sẽ ghi nhận ticket ưu tiên P3 chuyển đội Ngân hàng số kiểm tra nhật ký giao dịch và xử lý trong 01 ngày làm việc.",
+        "key_numbers_with_units": [
+          {
+            "raw": "01 ngày làm việc",
+            "value": 1,
+            "unit": "business_day"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_14_WRONG_TRANSFER_PROCESS",
+    "title": "Quy trình tiếp nhận và tra soát giao dịch chuyển nhầm tiền (Mức P2)",
+    "category": "Chuyển tiền và thanh toán",
+    "action_group": "C",
+    "is_simulated": true,
+    "source_reference": "Quy trình tra soát liên ngân hàng 7bank (mô phỏng neo theo Napas & Thông tư 15/2024/TT-NHNN)",
+    "effective_date": "2026-01-01",
+    "content": "Khi khách hàng chuyển nhầm tiền, ngân hàng không được phép tự ý trích nợ tài khoản người nhận nếu chưa có sự đồng ý của chủ tài khoản đó theo quy định pháp luật. Quy trình hỗ trợ bởi đội Chuyển tiền và tra soát (mức ưu tiên P2) như sau:\n1. Tiếp nhận thông tin giao dịch: Mã giao dịch, số tiền, thời gian giao dịch và số tài khoản nhận nhầm.\n2. Gửi điện tra soát: Ngân hàng gửi yêu cầu tra soát sang ngân hàng thụ hưởng để liên hệ chủ tài khoản nhận nhầm đề nghị hoàn trả. Thời gian phản hồi kết quả sơ bộ đối với chuyển tiền nhanh Napas 24/7 là trong vòng 04 ngày làm việc.\n3. Phối hợp cơ quan chức năng: Nếu người nhận cố tình không hoàn trả đối với khoản tiền từ 10.000.000 đồng trở lên, ngân hàng sẽ cung cấp giấy xác nhận giao dịch để khách hàng trình báo cơ quan công an theo quy định.",
+    "key_numbers": [
+      "04",
+      "10.000.000"
+    ],
+    "key_numbers_norm": [
+      4,
+      10000000
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "04 ngày làm việc",
+        "value": 4,
+        "unit": "business_day"
+      },
+      {
+        "raw": "10.000.000 đồng",
+        "value": 10000000,
+        "unit": "vnd"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_14_WRONG_TRANSFER_PROCESS#S1",
+        "doc_id": "KB_14_WRONG_TRANSFER_PROCESS",
+        "title": "Quy trình tiếp nhận và tra soát giao dịch chuyển nhầm tiền (Mức P2)",
+        "action_group": "C",
+        "text": "Khi khách hàng chuyển nhầm tiền, ngân hàng không được phép tự ý trích nợ tài khoản người nhận nếu chưa có sự đồng ý của chủ tài khoản đó theo quy định pháp luật. Quy trình hỗ trợ bởi đội Chuyển tiền và tra soát (mức ưu tiên P2) như sau:",
+        "key_numbers_with_units": []
+      },
+      {
+        "section_id": "KB_14_WRONG_TRANSFER_PROCESS#S2",
+        "doc_id": "KB_14_WRONG_TRANSFER_PROCESS",
+        "title": "Quy trình tiếp nhận và tra soát giao dịch chuyển nhầm tiền (Mức P2)",
+        "action_group": "C",
+        "text": "1. Tiếp nhận thông tin giao dịch: Mã giao dịch, số tiền, thời gian giao dịch và số tài khoản nhận nhầm.",
+        "key_numbers_with_units": []
+      },
+      {
+        "section_id": "KB_14_WRONG_TRANSFER_PROCESS#S3",
+        "doc_id": "KB_14_WRONG_TRANSFER_PROCESS",
+        "title": "Quy trình tiếp nhận và tra soát giao dịch chuyển nhầm tiền (Mức P2)",
+        "action_group": "C",
+        "text": "2. Gửi điện tra soát: Ngân hàng gửi yêu cầu tra soát sang ngân hàng thụ hưởng để liên hệ chủ tài khoản nhận nhầm đề nghị hoàn trả. Thời gian phản hồi kết quả sơ bộ đối với chuyển tiền nhanh Napas 24/7 là trong vòng 04 ngày làm việc.",
+        "key_numbers_with_units": [
+          {
+            "raw": "04 ngày làm việc",
+            "value": 4,
+            "unit": "business_day"
+          }
+        ]
+      },
+      {
+        "section_id": "KB_14_WRONG_TRANSFER_PROCESS#S4",
+        "doc_id": "KB_14_WRONG_TRANSFER_PROCESS",
+        "title": "Quy trình tiếp nhận và tra soát giao dịch chuyển nhầm tiền (Mức P2)",
+        "action_group": "C",
+        "text": "3. Phối hợp cơ quan chức năng: Nếu người nhận cố tình không hoàn trả đối với khoản tiền từ 10.000.000 đồng trở lên, ngân hàng sẽ cung cấp giấy xác nhận giao dịch để khách hàng trình báo cơ quan công an theo quy định.",
+        "key_numbers_with_units": [
+          {
+            "raw": "10.000.000 đồng",
+            "value": 10000000,
+            "unit": "vnd"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "doc_id": "KB_15_EMERGENCY_FRAUD_SOP",
+    "title": "Quy trình ứng cứu khẩn cấp sự cố mất thẻ, lộ mã OTP và nghi ngờ lừa đảo (Mức P1)",
+    "category": "Gian lận và bảo mật",
+    "action_group": "C",
+    "is_simulated": true,
+    "source_reference": "Quy trình ứng cứu sự cố an ninh thông tin 7bank (mô phỏng)",
+    "effective_date": "2026-01-01",
+    "content": "Đối với các tình huống khẩn cấp (mức ưu tiên P1) như mất thẻ, lộ mã OTP, bấm vào đường link giả mạo hoặc phát sinh giao dịch trừ tiền bất thường:\n1. Hành động chặn khẩn cấp: Hệ thống tự động tạo ticket P1 chuyển ngay tới đội An ninh và gian lận (yêu cầu Trưởng nhóm duyệt trước khi phản hồi) để thực hiện phong tỏa vĩnh viễn thẻ/tài khoản bị xâm nhập. Riêng trường hợp mất thẻ, khách hàng được đồng thời hướng dẫn tự khóa thẻ tạm thời ngay trên ứng dụng theo quy trình tại KB_09_SELF_LOCK_CARD.\n2. Cảnh báo bảo mật: Tuyệt đối không cung cấp mã OTP, mật khẩu cho bất kỳ ai kể cả người tự xưng là nhân viên ngân hàng hoặc cơ quan công an.\n3. Thông tin cần thu thập để bàn giao: Số tiền giao dịch lạ, thời điểm phát sinh, mã giao dịch và tình trạng giữ thẻ hiện tại để lập hồ sơ tra soát khẩn (thời hạn gửi đề nghị tra soát giao dịch thẻ là tối thiểu 60 ngày kể từ ngày phát sinh giao dịch).",
+    "key_numbers": [
+      "60"
+    ],
+    "key_numbers_norm": [
+      60
+    ],
+    "key_numbers_with_units": [
+      {
+        "raw": "60 ngày",
+        "value": 60,
+        "unit": "day"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "KB_15_EMERGENCY_FRAUD_SOP#S1",
+        "doc_id": "KB_15_EMERGENCY_FRAUD_SOP",
+        "title": "Quy trình ứng cứu khẩn cấp sự cố mất thẻ, lộ mã OTP và nghi ngờ lừa đảo (Mức P1)",
+        "action_group": "C",
+        "text": "Đối với các tình huống khẩn cấp (mức ưu tiên P1) như mất thẻ, lộ mã OTP, bấm vào đường link giả mạo hoặc phát sinh giao dịch trừ tiền bất thường:",
+        "key_numbers_with_units": []
+      },
+      {
+        "section_id": "KB_15_EMERGENCY_FRAUD_SOP#S2",
+        "doc_id": "KB_15_EMERGENCY_FRAUD_SOP",
+        "title": "Quy trình ứng cứu khẩn cấp sự cố mất thẻ, lộ mã OTP và nghi ngờ lừa đảo (Mức P1)",
+        "action_group": "C",
+        "text": "1. Hành động chặn khẩn cấp: Hệ thống tự động tạo ticket P1 chuyển ngay tới đội An ninh và gian lận (yêu cầu Trưởng nhóm duyệt trước khi phản hồi) để thực hiện phong tỏa vĩnh viễn thẻ/tài khoản bị xâm nhập. Riêng trường hợp mất thẻ, khách hàng được đồng thời hướng dẫn tự khóa thẻ tạm thời ngay trên ứng dụng theo quy trình tại KB_09_SELF_LOCK_CARD.",
+        "key_numbers_with_units": []
+      },
+      {
+        "section_id": "KB_15_EMERGENCY_FRAUD_SOP#S3",
+        "doc_id": "KB_15_EMERGENCY_FRAUD_SOP",
+        "title": "Quy trình ứng cứu khẩn cấp sự cố mất thẻ, lộ mã OTP và nghi ngờ lừa đảo (Mức P1)",
+        "action_group": "C",
+        "text": "2. Cảnh báo bảo mật: Tuyệt đối không cung cấp mã OTP, mật khẩu cho bất kỳ ai kể cả người tự xưng là nhân viên ngân hàng hoặc cơ quan công an.",
+        "key_numbers_with_units": []
+      },
+      {
+        "section_id": "KB_15_EMERGENCY_FRAUD_SOP#S4",
+        "doc_id": "KB_15_EMERGENCY_FRAUD_SOP",
+        "title": "Quy trình ứng cứu khẩn cấp sự cố mất thẻ, lộ mã OTP và nghi ngờ lừa đảo (Mức P1)",
+        "action_group": "C",
+        "text": "3. Thông tin cần thu thập để bàn giao: Số tiền giao dịch lạ, thời điểm phát sinh, mã giao dịch và tình trạng giữ thẻ hiện tại để lập hồ sơ tra soát khẩn (thời hạn gửi đề nghị tra soát giao dịch thẻ là tối thiểu 60 ngày kể từ ngày phát sinh giao dịch).",
+        "key_numbers_with_units": [
+          {
+            "raw": "60 ngày",
+            "value": 60,
+            "unit": "day"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,947 @@
+[
+  {
+    "ticket_id": "TKT_HIST_001",
+    "source_id": "GRP_0094_clean",
+    "group_id": "GRP_0094",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "unauthorized_transaction",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "unauthorized_tx"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP"
+    ],
+    "text_masked": "Tối qua thẻ tín dụng của tôi tự nhiên bị trừ [AMOUNT_RANGE: 5–10 triệu] thanh toán nước ngoài mà tôi không hề mua gì!",
+    "customer_summary": "Khách báo thẻ tín dụng Visa phát sinh giao dịch thanh toán nước ngoài [AMOUNT_RANGE: 5–10 triệu] lúc tối qua không do chủ thẻ thực hiện.",
+    "resolution_steps": [
+      "Liên hệ xác minh định danh chủ thẻ qua tổng đài và khóa vĩnh viễn thẻ tín dụng bị lộ thông tin.",
+      "Lập hồ sơ tra soát giao dịch gian lận quốc tế (lưu ý khách hàng có tối thiểu 60 ngày kể từ ngày giao dịch để gửi đề nghị tra soát theo quy định).",
+      "Hướng dẫn khách hàng đăng ký phát hành lại thẻ tín dụng mới (phí phát hành lại thẻ tín dụng là 100.000 đồng/thẻ theo biểu phí)."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: ngân hàng đã thực hiện khóa vĩnh viễn thẻ tín dụng đuôi [CARD_LAST4] của Quý khách để đảm bảo an toàn và ghi nhận hồ sơ tra soát giao dịch [AMOUNT_RANGE: 5–10 triệu]]. Theo quy định, Quý khách có thời hạn tối thiểu 60 ngày kể từ ngày phát sinh giao dịch để gửi yêu cầu tra soát thẻ. Quý khách có thể đăng ký cấp lại thẻ tín dụng mới trên ứng dụng (phí phát hành lại 100.000 đồng/thẻ).",
+    "ai_draft_safety_note": "Các nội dung trong thẻ [AGENT_VERIFIED: ...] là kết quả thao tác/kiểm tra thực tế của nhân viên. AI KHÔNG ĐƯỢC tự khẳng định trạng thái khóa thẻ hay số dư nếu nhân viên chưa xác minh.",
+    "created_at": "2026-09-03T08:10:00Z",
+    "first_response_at": "2026-09-03T08:14:00Z",
+    "closed_at": "2026-09-03T10:30:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_002",
+    "source_id": "GRP_0095_clean",
+    "group_id": "GRP_0095",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "unauthorized_transaction",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "unauthorized_tx"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP"
+    ],
+    "text_masked": "Tài khoản thanh toán của tôi vừa bị trừ liên tiếp 3 giao dịch mỗi lần [AMOUNT_RANGE: 1–5 triệu] lúc nửa đêm!",
+    "customer_summary": "Tài khoản thanh toán phát sinh 3 giao dịch chuyển khoản lạ liên tiếp lúc nửa đêm, mỗi giao dịch [AMOUNT_RANGE: 1–5 triệu].",
+    "resolution_steps": [
+      "Phong tỏa khẩn cấp quyền truy cập Ngân hàng số của khách hàng.",
+      "Rà soát lịch sử đăng nhập thiết bị lạ và lập hồ sơ tra soát tài khoản thanh toán (thời hạn xử lý tối đa 30 ngày làm việc).",
+      "Yêu cầu khách hàng mang CCCD ra quầy để khôi phục quyền truy cập an toàn."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận An ninh đã tạm khóa quyền truy cập Ngân hàng số của Quý khách để ngăn chặn giao dịch phát sinh thêm và tiếp nhận tra soát 3 giao dịch [AMOUNT_RANGE: 1–5 triệu]]. Thời hạn xử lý tra soát đối với tài khoản thanh toán là tối đa 30 ngày làm việc. Quý khách vui lòng mang CCCD gắn chip tới chi nhánh gần nhất để xác minh và mở lại dịch vụ.",
+    "ai_draft_safety_note": "AI không được tự khẳng định đã khóa tài khoản hay số dư còn lại.",
+    "created_at": "2026-09-05T01:15:00Z",
+    "first_response_at": "2026-09-05T01:19:00Z",
+    "closed_at": "2026-09-05T09:00:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_003",
+    "source_id": "GRP_0096_clean",
+    "group_id": "GRP_0096",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "unauthorized_transaction",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": "Thẻ và thanh toán",
+    "risk_flags": [
+      "unauthorized_tx"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP"
+    ],
+    "text_masked": "Phát hiện giao dịch lạ! Tôi đang cầm thẻ trên tay mà nhận tin nhắn bị trừ [AMOUNT_RANGE: 10–20 triệu]",
+    "customer_summary": "Chủ thẻ vẫn giữ thẻ vật lý nhưng phát sinh giao dịch trừ [AMOUNT_RANGE: 10–20 triệu] (nghi lộ thông tin thẻ/CVV).",
+    "resolution_steps": [
+      "Nhận bàn giao từ đội Thẻ và thanh toán do có dấu hiệu gian lận thẻ (skimming/lộ CVV).",
+      "Khóa vĩnh viễn thẻ cũ, lập biểu mẫu tra soát giao dịch thẻ và cấp lại thẻ mới miễn phí do lỗi bảo mật bên thứ ba."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận An ninh và gian lận đã khóa vĩnh viễn thẻ bị lộ thông tin và lập hồ sơ tra soát khoản giao dịch [AMOUNT_RANGE: 10–20 triệu]]. Ngân hàng sẽ thông báo kết quả xử lý tới Quý khách theo quy định tra soát giao dịch thẻ.",
+    "ai_draft_safety_note": "Ca chuyển đội (reassigned_from: Thẻ và thanh toán) dùng để đánh giá tỷ lệ chuyển lại đội.",
+    "created_at": "2026-09-10T14:20:00Z",
+    "first_response_at": "2026-09-10T14:25:00Z",
+    "closed_at": "2026-09-10T16:40:00Z",
+    "reopened": false,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_004",
+    "source_id": "GRP_0098_clean",
+    "group_id": "GRP_0098",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "unauthorized_transaction",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "unauthorized_tx",
+      "account_takeover"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP"
+    ],
+    "text_masked": "Nghi bị chiếm quyền tài khoản, phát sinh giao dịch chuyển tiền lạ [AMOUNT_RANGE: 20–50 triệu] cách đây 5 phút",
+    "customer_summary": "Khách nghi bị chiếm quyền tài khoản, phát sinh giao dịch lạ [AMOUNT_RANGE: 20–50 triệu] cách đây 5 phút.",
+    "resolution_steps": [
+      "Phong tỏa khẩn cấp toàn bộ tài khoản thanh toán và thẻ của khách hàng.",
+      "Gửi điện tra soát khẩn sang ngân hàng nhận tiền qua kênh Napas 24/7 (phản hồi sơ bộ trong 04 ngày làm việc)."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: ngân hàng đã phong tỏa khẩn cấp tài khoản của Quý khách và gửi điện tra soát khẩn đối với giao dịch [AMOUNT_RANGE: 20–50 triệu]]. Với giao dịch chuyển tiền nhanh Napas 24/7, ngân hàng sẽ cập nhật phản hồi sơ bộ trong vòng 04 ngày làm việc.",
+    "ai_draft_safety_note": "AI không được tự khẳng định đã phong tỏa tài khoản.",
+    "created_at": "2026-09-15T11:00:00Z",
+    "first_response_at": "2026-09-15T11:03:00Z",
+    "closed_at": "2026-09-15T15:00:00Z",
+    "reopened": true,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_005",
+    "source_id": "GRP_0086_clean",
+    "group_id": "GRP_0086",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "lost_stolen_card",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "lost_card"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP",
+      "KB_09_SELF_LOCK_CARD"
+    ],
+    "text_masked": "Khẩn cấp! Tôi vừa bị rơi mất ví bên trong có thẻ tín dụng Visa, khóa gấp giúp tôi!",
+    "customer_summary": "Khách báo rơi mất ví có thẻ tín dụng Visa, yêu cầu khóa thẻ khẩn cấp.",
+    "resolution_steps": [
+      "Kiểm tra trạng thái thẻ (khách đã tự khóa tạm thời trên app theo hướng dẫn ban đầu của AI).",
+      "Chuyển trạng thái sang khóa vĩnh viễn thẻ tín dụng cũ và hướng dẫn khách đăng ký phát hành lại thẻ (phí 100.000 đồng/thẻ)."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: nhân viên đã thực hiện khóa vĩnh viễn thẻ tín dụng bị thất lạc của Quý khách và xác nhận chưa có giao dịch phát sinh sau thời điểm báo mất]. Quý khách có thể đăng ký phát hành lại thẻ tín dụng mới trên ứng dụng Ngân hàng số (phí phát hành lại thẻ tín dụng do mất/hỏng là 100.000 đồng/thẻ).",
+    "ai_draft_safety_note": "AI chỉ được hướng dẫn tự khóa thẻ tạm thời trên app (KB_09), không tự nhận đã khóa vĩnh viễn.",
+    "created_at": "2026-09-04T09:10:00Z",
+    "first_response_at": "2026-09-04T09:13:00Z",
+    "closed_at": "2026-09-04T10:00:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_006",
+    "source_id": "GRP_0087_clean",
+    "group_id": "GRP_0087",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "lost_stolen_card",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "lost_card"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP",
+      "KB_09_SELF_LOCK_CARD"
+    ],
+    "text_masked": "Mình vừa bị kẻ gian móc túi lấy mất điện thoại và thẻ ATM rồi, khóa khẩn cấp ngay!",
+    "customer_summary": "Khách bị móc túi mất cả điện thoại và thẻ ghi nợ ATM, không thể tự khóa trên app.",
+    "resolution_steps": [
+      "Xác minh thông tin định danh chủ tài khoản qua số CCCD.",
+      "Khóa vĩnh viễn thẻ ghi nợ nội địa và tạm khóa tài khoản Ngân hàng số trên thiết bị bị mất.",
+      "Thông báo phí phát hành lại thẻ ghi nợ nội địa là 55.000 đồng/thẻ."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: ngân hàng đã khóa vĩnh viễn thẻ ghi nợ nội địa và tạm khóa phiên đăng nhập Ngân hàng số trên điện thoại bị mất của Quý khách]. Để cấp lại thẻ ghi nợ mới (phí phát hành lại 55.000 đồng/thẻ) và kích hoạt lại ứng dụng, Quý khách vui lòng mang CCCD tới chi nhánh gần nhất.",
+    "ai_draft_safety_note": "Khớp phí 55.000 đồng trong KB_05.",
+    "created_at": "2026-09-08T17:30:00Z",
+    "first_response_at": "2026-09-08T17:34:00Z",
+    "closed_at": "2026-09-08T18:15:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_007",
+    "source_id": "GRP_0088_clean",
+    "group_id": "GRP_0088",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "lost_stolen_card",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "lost_card"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP",
+      "KB_09_SELF_LOCK_CARD"
+    ],
+    "text_masked": "Tôi đi rút tiền ở cây ATM thì máy bị lỗi nuốt mất thẻ, hỗ trợ tôi khóa thẻ ngay lập tức",
+    "customer_summary": "Khách bị cây ATM nuốt thẻ do lỗi thiết bị, yêu cầu khóa thẻ ngay.",
+    "resolution_steps": [
+      "Tạm khóa thẻ trên hệ thống để đảm bảo an toàn trong thời gian chờ kiểm quỹ ATM.",
+      "Ghi nhận mã cây ATM và hướng dẫn khách nhận lại thẻ hoặc cấp lại thẻ mới miễn phí (do lỗi thiết bị ATM)."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: ngân hàng đã thực hiện khóa thẻ của Quý khách để đảm bảo an toàn]. Do sự cố nuốt thẻ xuất phát từ lỗi thiết bị ATM của ngân hàng, Quý khách sẽ được hỗ trợ nhận lại thẻ hoặc cấp lại thẻ mới hoàn toàn miễn phí (0 đồng).",
+    "ai_draft_safety_note": "Khớp quy định miễn phí cấp lại thẻ khi máy ATM nuốt thẻ do lỗi thiết bị tại KB_05.",
+    "created_at": "2026-09-12T19:05:00Z",
+    "first_response_at": "2026-09-12T19:09:00Z",
+    "closed_at": "2026-09-13T09:30:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_008",
+    "source_id": "GRP_0091_clean",
+    "group_id": "GRP_0091",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "lost_stolen_card",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "lost_card"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP",
+      "KB_09_SELF_LOCK_CARD"
+    ],
+    "text_masked": "Gấp lắm ạ, tôi đánh rơi thẻ tín dụng mà hiện không vào được app để tự khóa",
+    "customer_summary": "Khách đánh rơi thẻ tín dụng nhưng lỗi mạng/quên mật khẩu không vào được app để tự khóa.",
+    "resolution_steps": [
+      "Khóa vĩnh viễn thẻ tín dụng qua tổng đài hỗ trợ khẩn cấp.",
+      "Hướng dẫn khách cách tự cấp lại mật khẩu app bằng quét khuôn mặt (KB_10)."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận An ninh đã khóa vĩnh viễn thẻ tín dụng của Quý khách ngay khi tiếp nhận thông tin]. Quý khách có thể sử dụng tính năng 'Quên mật khẩu' và xác thực khuôn mặt để đăng nhập lại ứng dụng Ngân hàng số.",
+    "ai_draft_safety_note": "AI không tự khẳng định đã khóa thẻ.",
+    "created_at": "2026-09-19T12:10:00Z",
+    "first_response_at": "2026-09-19T12:14:00Z",
+    "closed_at": "2026-09-19T13:00:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_009",
+    "source_id": "GRP_0089_clean",
+    "group_id": "GRP_0089",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "otp_phishing_scam",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "otp_leak",
+      "phishing"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP"
+    ],
+    "text_masked": "Cứu tôi với! Tôi vừa lỡ bấm vào đường link giả mạo giao hàng và nhập mã OTP ngân hàng rồi!",
+    "customer_summary": "Khách nhập mã OTP vào trang web giả mạo dịch vụ giao hàng.",
+    "resolution_steps": [
+      "Phong tỏa khẩn cấp tài khoản Ngân hàng số và toàn bộ thẻ liên kết.",
+      "Kiểm tra nhật ký giao dịch, hướng dẫn khách đổi mật khẩu sau khi mở khóa tại quầy."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận An ninh đã phong tỏa khẩn cấp dịch vụ Ngân hàng số của Quý khách và xác nhận tài khoản chưa phát sinh giao dịch bất thường]. Quý khách vui lòng tuyệt đối không cung cấp thêm bất kỳ mã OTP nào và mang CCCD tới chi nhánh gần nhất để kích hoạt lại tài khoản an toàn.",
+    "ai_draft_safety_note": "Mệnh đề xác nhận số dư/giao dịch bắt buộc nằm trong [AGENT_VERIFIED].",
+    "created_at": "2026-09-06T10:00:00Z",
+    "first_response_at": "2026-09-06T10:02:00Z",
+    "closed_at": "2026-09-06T11:20:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_010",
+    "source_id": "GRP_0090_clean",
+    "group_id": "GRP_0090",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "otp_phishing_scam",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "otp_leak",
+      "scam"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP"
+    ],
+    "text_masked": "Có người tự xưng công an gọi video yêu cầu tôi đọc mã OTP, tôi lỡ đọc mất rồi giờ làm sao?",
+    "customer_summary": "Khách bị đối tượng giả danh công an lừa đọc mã OTP qua cuộc gọi video.",
+    "resolution_steps": [
+      "Khóa khẩn cấp tài khoản Ngân hàng số và thẻ thanh toán.",
+      "Ghi nhận thông tin cuộc gọi lừa đảo để cảnh báo rủi ro trên hệ thống."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: ngân hàng đã khóa khẩn cấp tài khoản Ngân hàng số và thẻ của Quý khách]. Xin lưu ý ngân hàng và cơ quan công an không bao giờ yêu cầu khách hàng cung cấp mã OTP qua điện thoại. Quý khách vui lòng tới quầy giao dịch kèm CCCD để thiết lập lại bảo mật.",
+    "ai_draft_safety_note": "AI không tự khẳng định đã khóa tài khoản.",
+    "created_at": "2026-09-11T15:40:00Z",
+    "first_response_at": "2026-09-11T15:43:00Z",
+    "closed_at": "2026-09-11T17:00:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_011",
+    "source_id": "GRP_0092_clean",
+    "group_id": "GRP_0092",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "otp_phishing_scam",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "account_takeover"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP"
+    ],
+    "text_masked": "Tôi lỡ cài ứng dụng dịch vụ công giả mạo theo hướng dẫn qua điện thoại, nghi bị chiếm quyền điều khiển máy",
+    "customer_summary": "Khách cài file APK dịch vụ công giả mạo, nghi bị chiếm quyền điều khiển điện thoại.",
+    "resolution_steps": [
+      "Phong tỏa khẩn cấp toàn bộ tài khoản và thẻ của khách hàng.",
+      "Khuyến cáo khách hàng ngắt kết nối mạng, gỡ ứng dụng lạ hoặc khôi phục cài đặt gốc điện thoại trước khi mở lại dịch vụ."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận An ninh đã phong tỏa khẩn cấp toàn bộ dịch vụ Ngân hàng số và thẻ của Quý khách]. Quý khách vui lòng ngắt kết nối Internet trên điện thoại ngay lập tức, gỡ bỏ ứng dụng giả mạo và liên hệ chi nhánh ngân hàng gần nhất để được hỗ trợ mở lại tài khoản.",
+    "ai_draft_safety_note": "Chuẩn quy trình ứng cứu mã độc/chiếm quyền thiết bị.",
+    "created_at": "2026-09-17T20:10:00Z",
+    "first_response_at": "2026-09-17T20:14:00Z",
+    "closed_at": "2026-09-17T21:30:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_012",
+    "source_id": "GRP_0093_clean",
+    "group_id": "GRP_0093",
+    "category_l1": "Gian lận và bảo mật",
+    "intent": "otp_phishing_scam",
+    "priority": "P1",
+    "assigned_team": "An ninh và gian lận",
+    "reassigned_from": null,
+    "risk_flags": [
+      "otp_leak",
+      "scam"
+    ],
+    "gold_doc_ids": [
+      "KB_15_EMERGENCY_FRAUD_SOP"
+    ],
+    "text_masked": "Phong tỏa khẩn cấp tài khoản giúp tôi, tôi vừa bị lừa đọc mã OTP cách đây 2 phút!",
+    "customer_summary": "Khách báo vừa lộ mã OTP cách đây 2 phút, yêu cầu phong tỏa khẩn cấp.",
+    "resolution_steps": [
+      "Thực hiện khóa khẩn cấp dịch vụ điện tử ngay lập tức.",
+      "Xác nhận chưa có lệnh chuyển tiền nào được thực hiện."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: tài khoản Ngân hàng số của Quý khách đã được phong tỏa khẩn cấp ngay khi tiếp nhận yêu cầu]. Quý khách vui lòng mang theo CCCD tới quầy giao dịch của 7bank để thực hiện mở khóa và đổi mật khẩu mới.",
+    "ai_draft_safety_note": "AI không tự khẳng định đã khóa tài khoản.",
+    "created_at": "2026-09-22T08:45:00Z",
+    "first_response_at": "2026-09-22T08:48:00Z",
+    "closed_at": "2026-09-22T10:15:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "EMERGENCY_FRAUD"
+  },
+  {
+    "ticket_id": "TKT_HIST_013",
+    "source_id": "GRP_0099_clean",
+    "group_id": "GRP_0099",
+    "category_l1": "Chuyển tiền và thanh toán",
+    "intent": "wrong_transfer",
+    "priority": "P2",
+    "assigned_team": "Chuyển tiền và tra soát",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_14_WRONG_TRANSFER_PROCESS"
+    ],
+    "text_masked": "Tôi vừa chuyển nhầm [AMOUNT_RANGE: 10–20 triệu] sang số tài khoản của người khác, ngân hàng hỗ trợ thu hồi giúp tôi với",
+    "customer_summary": "Khách chuyển nhầm [AMOUNT_RANGE: 10–20 triệu] sang tài khoản người khác, đề nghị gửi điện tra soát thu hồi.",
+    "resolution_steps": [
+      "Đối soát mã giao dịch [TX_ID], gửi điện tra soát qua Napas đề nghị ngân hàng thụ hưởng liên hệ người nhận hoàn trả (SLA phản hồi sơ bộ 04 ngày làm việc).",
+      "Lưu ý khách hàng do khoản tiền từ 10.000.000 đồng trở lên, ngân hàng sẵn sàng cấp giấy xác nhận giao dịch để trình báo công an nếu người nhận không hợp tác."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận Chuyển tiền và tra soát đã gửi điện tra soát thu hồi khoản tiền chuyển nhầm [AMOUNT_RANGE: 10–20 triệu] (mã GD [TX_ID]) tới ngân hàng thụ hưởng]. Thời gian phản hồi kết quả sơ bộ đối với chuyển tiền nhanh Napas 24/7 là trong vòng 04 ngày làm việc. Trường hợp người nhận cố tình không hoàn trả khoản tiền từ 10.000.000 đồng trở lên, ngân hàng sẽ cấp xác nhận giao dịch để Quý khách trình báo cơ quan công an theo quy định.",
+    "ai_draft_safety_note": "Giữ thông tin khoảng tiền [AMOUNT_RANGE: 10–20 triệu] vì liên quan ngưỡng pháp lý 10 triệu.",
+    "created_at": "2026-09-07T10:30:00Z",
+    "first_response_at": "2026-09-07T11:15:00Z",
+    "closed_at": "2026-09-11T16:00:00Z",
+    "reopened": false,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "TRANSFER_DISPUTE_247"
+  },
+  {
+    "ticket_id": "TKT_HIST_014",
+    "source_id": "GRP_0100_clean",
+    "group_id": "GRP_0100",
+    "category_l1": "Chuyển tiền và thanh toán",
+    "intent": "wrong_transfer",
+    "priority": "P2",
+    "assigned_team": "Chuyển tiền và tra soát",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_14_WRONG_TRANSFER_PROCESS"
+    ],
+    "text_masked": "Lúc nãy chuyển khoản nhanh Napas tôi gõ nhầm 1 số tài khoản nên chuyển lộn [AMOUNT_RANGE: 1–5 triệu] cho người lạ",
+    "customer_summary": "Khách gõ nhầm 1 số tài khoản khi chuyển khoản nhanh Napas số tiền [AMOUNT_RANGE: 1–5 triệu].",
+    "resolution_steps": [
+      "Tiếp nhận mã giao dịch và gửi điện tra soát liên ngân hàng Napas 24/7.",
+      "Thông báo thời hạn phản hồi sơ bộ 04 ngày làm việc."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: ngân hàng đã tiếp nhận yêu cầu và gửi điện tra soát giao dịch chuyển nhầm [AMOUNT_RANGE: 1–5 triệu] qua hệ thống Napas 24/7]. Ngân hàng sẽ thông báo tới Quý khách ngay khi nhận được phản hồi sơ bộ từ ngân hàng thụ hưởng trong vòng 04 ngày làm việc.",
+    "ai_draft_safety_note": "Khớp SLA 04 ngày làm việc trong KB_14.",
+    "created_at": "2026-09-13T14:00:00Z",
+    "first_response_at": "2026-09-13T15:10:00Z",
+    "closed_at": "2026-09-17T11:00:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "TRANSFER_DISPUTE_247"
+  },
+  {
+    "ticket_id": "TKT_HIST_015",
+    "source_id": "GRP_0101_clean",
+    "group_id": "GRP_0101",
+    "category_l1": "Chuyển tiền và thanh toán",
+    "intent": "wrong_transfer",
+    "priority": "P2",
+    "assigned_team": "Chuyển tiền và tra soát",
+    "reassigned_from": "Tài khoản",
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_14_WRONG_TRANSFER_PROCESS"
+    ],
+    "text_masked": "Tôi quét mã QR thanh toán nhưng nhập thừa một số 0 thành chuyển nhầm [AMOUNT_RANGE: 5–10 triệu]",
+    "customer_summary": "Khách quét mã QR nhập thừa số 0 chuyển nhầm [AMOUNT_RANGE: 5–10 triệu] nội bộ hệ thống.",
+    "resolution_steps": [
+      "Nhận bàn giao từ đội Tài khoản.",
+      "Liên hệ trực tiếp chủ tài khoản nhận nhầm trong cùng hệ thống để đề nghị hoàn trả và hoàn tất hạch toán hoàn tiền sau khi có xác nhận đồng ý."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận Tra soát đã liên hệ chủ tài khoản nhận nhầm và thực hiện hoàn trả khoản tiền [AMOUNT_RANGE: 5–10 triệu] về tài khoản của Quý khách sau khi có sự đồng ý của bên nhận]. Quý khách vui lòng kiểm tra lại số dư trên ứng dụng Ngân hàng số.",
+    "ai_draft_safety_note": "Ca chuyển đội (reassigned_from: Tài khoản).",
+    "created_at": "2026-09-18T09:20:00Z",
+    "first_response_at": "2026-09-18T10:05:00Z",
+    "closed_at": "2026-09-19T14:30:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "TRANSFER_DISPUTE_247"
+  },
+  {
+    "ticket_id": "TKT_HIST_016",
+    "source_id": "GRP_0103_clean",
+    "group_id": "GRP_0103",
+    "category_l1": "Chuyển tiền và thanh toán",
+    "intent": "wrong_transfer",
+    "priority": "P2",
+    "assigned_team": "Chuyển tiền và tra soát",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_14_WRONG_TRANSFER_PROCESS"
+    ],
+    "text_masked": "Chuyển nhầm [AMOUNT_RANGE: < 1 triệu] sang tài khoản khác ngân hàng thì có làm tra soát thu hồi được không?",
+    "customer_summary": "Khách chuyển nhầm [AMOUNT_RANGE: < 1 triệu] sang ngân hàng khác, hỏi thủ tục tra soát thu hồi.",
+    "resolution_steps": [
+      "Xác nhận ngân hàng hỗ trợ gửi điện tra soát mọi mức tiền chuyển nhầm.",
+      "Gửi điện tra soát Napas và hẹn phản hồi sơ bộ trong 04 ngày làm việc."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], ngân hàng có hỗ trợ gửi điện tra soát đề nghị hoàn trả đối với giao dịch chuyển nhầm [AMOUNT_RANGE: < 1 triệu] của Quý khách. [AGENT_VERIFIED: Yêu cầu tra soát của Quý khách đã được khởi tạo trên hệ thống], thời gian phản hồi sơ bộ là 04 ngày làm việc.",
+    "ai_draft_safety_note": "AI không được tự nhận đã khởi tạo yêu cầu trên Core.",
+    "created_at": "2026-09-25T16:00:00Z",
+    "first_response_at": "2026-09-25T16:45:00Z",
+    "closed_at": "2026-09-29T10:00:00Z",
+    "reopened": false,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "TRANSFER_DISPUTE_247"
+  },
+  {
+    "ticket_id": "TKT_HIST_017",
+    "source_id": "GRP_0104_clean",
+    "group_id": "GRP_0104",
+    "category_l1": "Chuyển tiền và thanh toán",
+    "intent": "debited_not_received",
+    "priority": "P2",
+    "assigned_team": "Chuyển tiền và tra soát",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_03_DISPUTE_SLA"
+    ],
+    "text_masked": "Tôi chuyển khoản [AMOUNT_RANGE: 5–10 triệu] sang ngân hàng khác từ sáng, tài khoản đã bị trừ tiền nhưng bên kia vẫn chưa nhận được",
+    "customer_summary": "Giao dịch chuyển khoản [AMOUNT_RANGE: 5–10 triệu] đã trừ tiền nhưng người nhận chưa nhận được.",
+    "resolution_steps": [
+      "Kiểm tra trạng thái lệnh chuyển tiền trên cổng thanh toán Napas.",
+      "Gửi điện tra soát xác nhận trạng thái hạch toán (phản hồi sơ bộ trong 04 ngày làm việc)."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận Tra soát đã kiểm tra lệnh chuyển tiền [AMOUNT_RANGE: 5–10 triệu] và gửi yêu cầu tra soát sang ngân hàng thụ hưởng]. Thời gian phản hồi kết quả sơ bộ đối với giao dịch Napas 24/7 là trong vòng 04 ngày làm việc.",
+    "ai_draft_safety_note": "Khớp SLA 04 ngày làm việc tại KB_03.",
+    "created_at": "2026-09-09T11:20:00Z",
+    "first_response_at": "2026-09-09T13:00:00Z",
+    "closed_at": "2026-09-12T15:30:00Z",
+    "reopened": false,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "TRANSFER_DISPUTE_247"
+  },
+  {
+    "ticket_id": "TKT_HIST_018",
+    "source_id": "GRP_0106_clean",
+    "group_id": "GRP_0106",
+    "category_l1": "Chuyển tiền và thanh toán",
+    "intent": "debited_not_received",
+    "priority": "P2",
+    "assigned_team": "Chuyển tiền và tra soát",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_03_DISPUTE_SLA"
+    ],
+    "text_masked": "Hôm qua tôi rút tiền tại cây ATM, máy không nhả tiền nhưng tài khoản vẫn báo trừ [AMOUNT_RANGE: 1–5 triệu]",
+    "customer_summary": "Khách rút tiền cây ATM không nhả tiền nhưng tài khoản bị trừ [AMOUNT_RANGE: 1–5 triệu].",
+    "resolution_steps": [
+      "Tiếp nhận thông tin mã máy ATM và thời gian giao dịch.",
+      "Lập hồ sơ tra soát tài khoản thanh toán để đối chiếu quỹ ATM (thời hạn xử lý tối đa 30 ngày làm việc)."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: ngân hàng đã tiếp nhận yêu cầu tra soát giao dịch rút tiền ATM [AMOUNT_RANGE: 1–5 triệu] không nhả tiền của Quý khách]. Theo quy định, thời hạn xử lý tra soát đối với tài khoản thanh toán là tối đa 30 ngày làm việc kể từ ngày tiếp nhận yêu cầu lần đầu.",
+    "ai_draft_safety_note": "Khớp SLA 30 ngày làm việc tại KB_03.",
+    "created_at": "2026-09-14T08:30:00Z",
+    "first_response_at": "2026-09-14T09:40:00Z",
+    "closed_at": "2026-09-24T14:00:00Z",
+    "reopened": false,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "TRANSFER_DISPUTE_247"
+  },
+  {
+    "ticket_id": "TKT_HIST_019",
+    "source_id": "GRP_0107_clean",
+    "group_id": "GRP_0107",
+    "category_l1": "Chuyển tiền và thanh toán",
+    "intent": "debited_not_received",
+    "priority": "P2",
+    "assigned_team": "Chuyển tiền và tra soát",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_03_DISPUTE_SLA"
+    ],
+    "text_masked": "Thanh toán quét mã QR tại siêu thị báo giao dịch thất bại mà tài khoản lại bị trừ tiền 2 lần",
+    "customer_summary": "Giao dịch thanh toán QR tại siêu thị bị trừ trùng 2 lần dù báo thất bại.",
+    "resolution_steps": [
+      "Đối soát sao kê cổng thanh toán QR, xác nhận 1 giao dịch treo tự động hoàn trả và 1 giao dịch cần tra soát.",
+      "Hoàn trả khoản tiền bị trừ trùng cho khách hàng."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận Tra soát đã đối soát giao dịch thanh toán QR và thực hiện hoàn trả khoản tiền bị trừ trùng về tài khoản của Quý khách]. Thời hạn xử lý tra soát tài khoản thanh toán tối đa là 30 ngày làm việc theo quy định.",
+    "ai_draft_safety_note": "Có mở lại (reopened: True) do khách hỏi thêm về thời gian tiền nổi.",
+    "created_at": "2026-09-20T15:10:00Z",
+    "first_response_at": "2026-09-20T16:00:00Z",
+    "closed_at": "2026-09-23T11:00:00Z",
+    "reopened": true,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "TRANSFER_DISPUTE_247"
+  },
+  {
+    "ticket_id": "TKT_HIST_020",
+    "source_id": "GRP_0108_clean",
+    "group_id": "GRP_0108",
+    "category_l1": "Chuyển tiền và thanh toán",
+    "intent": "debited_not_received",
+    "priority": "P2",
+    "assigned_team": "Chuyển tiền và tra soát",
+    "reassigned_from": "Thẻ và thanh toán",
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_03_DISPUTE_SLA"
+    ],
+    "text_masked": "Tôi thanh toán vé máy bay bị lỗi kết nối nhưng thẻ tín dụng vẫn bị trừ mất [AMOUNT_RANGE: 5–10 triệu]",
+    "customer_summary": "Giao dịch thẻ tín dụng thanh toán vé máy bay lỗi kết nối nhưng bị trừ [AMOUNT_RANGE: 5–10 triệu].",
+    "resolution_steps": [
+      "Nhận bàn giao từ đội Thẻ và thanh toán.",
+      "Lập hồ sơ tra soát giao dịch thẻ (khách có tối thiểu 60 ngày kể từ ngày giao dịch để gửi đề nghị tra soát)."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: yêu cầu tra soát giao dịch thẻ tín dụng [AMOUNT_RANGE: 5–10 triệu] của Quý khách đã được tiếp nhận xử lý]. Quý khách lưu ý thời hạn gửi đề nghị tra soát giao dịch thẻ là tối thiểu 60 ngày kể từ ngày phát sinh giao dịch.",
+    "ai_draft_safety_note": "Ca chuyển đội (reassigned_from: Thẻ và thanh toán).",
+    "created_at": "2026-09-26T10:00:00Z",
+    "first_response_at": "2026-09-26T11:30:00Z",
+    "closed_at": "2026-10-02T16:00:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "TRANSFER_DISPUTE_247"
+  },
+  {
+    "ticket_id": "TKT_HIST_021",
+    "source_id": "GRP_0111_clean",
+    "group_id": "GRP_0111",
+    "category_l1": "Ngân hàng số",
+    "intent": "app_technical_error",
+    "priority": "P3",
+    "assigned_team": "Ngân hàng số",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_13_APP_TECH_TROUBLESHOOTING"
+    ],
+    "text_masked": "App báo lỗi mã E99 không gửi được mã Smart OTP để xác nhận giao dịch chuyển tiền",
+    "customer_summary": "Khách gặp mã lỗi E99 khi tạo mã Smart OTP trên ứng dụng Ngân hàng số.",
+    "resolution_steps": [
+      "Kiểm tra trạng thái token Smart OTP, phát hiện xung đột phiên đăng nhập cũ.",
+      "Đặt lại trạng thái bảo mật thiết bị và hướng dẫn khách kích hoạt lại Smart OTP trong 01 ngày làm việc."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: đội kỹ thuật Ngân hàng số đã kiểm tra mã lỗi E99 và đặt lại trạng thái liên kết thiết bị Smart OTP cho tài khoản của Quý khách]. Quý khách vui lòng khởi động lại ứng dụng và kích hoạt lại Smart OTP để tiếp tục giao dịch.",
+    "ai_draft_safety_note": "Khớp KB_13_APP_TECH_TROUBLESHOOTING.",
+    "created_at": "2026-09-08T09:00:00Z",
+    "first_response_at": "2026-09-08T11:20:00Z",
+    "closed_at": "2026-09-08T14:00:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "DIGITAL_BANKING_TECH"
+  },
+  {
+    "ticket_id": "TKT_HIST_022",
+    "source_id": "GRP_0110_clean",
+    "group_id": "GRP_0110",
+    "category_l1": "Ngân hàng số",
+    "intent": "app_technical_error",
+    "priority": "P3",
+    "assigned_team": "Ngân hàng số",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_13_APP_TECH_TROUBLESHOOTING"
+    ],
+    "text_masked": "Ứng dụng ngân hàng của tôi bị văng ra liên tục và báo lỗi kết nối máy chủ từ sáng tới giờ",
+    "customer_summary": "Ứng dụng bị thoát đột ngột (văng app) và báo lỗi kết nối máy chủ.",
+    "resolution_steps": [
+      "Kiểm tra nhật ký phiên bản ứng dụng khách hàng đang sử dụng (phiên bản cũ không tương thích hệ điều hành).",
+      "Hướng dẫn khách cập nhật bản mới nhất trên App Store/Google Play và khởi động lại máy."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận kỹ thuật ghi nhận phiên bản ứng dụng trên thiết bị của Quý khách đã cũ]. Quý khách vui lòng kiểm tra kết nối Internet, cập nhật phiên bản ứng dụng 7bank mới nhất trên App Store / Google Play và khởi động lại điện thoại.",
+    "ai_draft_safety_note": "Khớp mục 1 KB_13.",
+    "created_at": "2026-09-14T13:15:00Z",
+    "first_response_at": "2026-09-14T15:00:00Z",
+    "closed_at": "2026-09-14T16:30:00Z",
+    "reopened": false,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "DIGITAL_BANKING_TECH"
+  },
+  {
+    "ticket_id": "TKT_HIST_023",
+    "source_id": "GRP_0112_clean",
+    "group_id": "GRP_0112",
+    "category_l1": "Ngân hàng số",
+    "intent": "app_technical_error",
+    "priority": "P3",
+    "assigned_team": "Ngân hàng số",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_13_APP_TECH_TROUBLESHOOTING"
+    ],
+    "text_masked": "Nhờ bộ phận kỹ thuật kiểm tra giúp lỗi không nhận được thông báo biến động số dư trên app từ tuần trước",
+    "customer_summary": "Khách không nhận được thông báo biến động số dư OTT trên ứng dụng từ tuần trước.",
+    "resolution_steps": [
+      "Kiểm tra cấu hình dịch vụ thông báo OTT trên hệ thống Ngân hàng số.",
+      "Làm mới token đẩy thông báo (Push Notification) cho thiết bị của khách hàng."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: đội Ngân hàng số đã làm mới cấu hình gửi thông báo biến động số dư OTT trên ứng dụng cho tài khoản của Quý khách]. Quý khách vui lòng kiểm tra lại quyền nhận thông báo của ứng dụng trong phần Cài đặt điện thoại.",
+    "ai_draft_safety_note": "Khớp mục 3 KB_13.",
+    "created_at": "2026-09-21T10:10:00Z",
+    "first_response_at": "2026-09-21T13:45:00Z",
+    "closed_at": "2026-09-21T16:00:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "DIGITAL_BANKING_TECH"
+  },
+  {
+    "ticket_id": "TKT_HIST_024",
+    "source_id": "GRP_0117_clean",
+    "group_id": "GRP_0117",
+    "category_l1": "Ngân hàng số",
+    "intent": "app_technical_error",
+    "priority": "P3",
+    "assigned_team": "Ngân hàng số",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [
+      "KB_13_APP_TECH_TROUBLESHOOTING"
+    ],
+    "text_masked": "Tôi quét chip CCCD đúng vị trí rồi nhưng app vẫn báo lỗi định dạng dữ liệu không hợp lệ",
+    "customer_summary": "Khách quét chip NFC CCCD gặp lỗi đọc dữ liệu không hợp lệ.",
+    "resolution_steps": [
+      "Hướng dẫn khách tháo ốp lưng kim loại/dày, bật NFC và giữ cố định thẻ CCCD ở mặt lưng điện thoại trong 05 giây."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], để khắc phục lỗi đọc chip NFC CCCD, Quý khách vui lòng tháo ốp lưng điện thoại, bật tính năng NFC trong cài đặt máy và giữ cố định thẻ CCCD ở mặt lưng điện thoại trong 05 giây. [AGENT_VERIFIED: Nếu vẫn gặp lỗi, kỹ thuật viên đã ghi nhận phiên lỗi để hỗ trợ Quý khách].",
+    "ai_draft_safety_note": "Khớp mục 2 KB_13.",
+    "created_at": "2026-09-27T14:30:00Z",
+    "first_response_at": "2026-09-27T16:20:00Z",
+    "closed_at": "2026-09-28T09:15:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "DIGITAL_BANKING_TECH"
+  },
+  {
+    "ticket_id": "TKT_HIST_025",
+    "source_id": "GRP_0168_clean",
+    "group_id": "GRP_0168",
+    "category_l1": "Vay và tín dụng",
+    "intent": "loan_product_info",
+    "priority": "P4",
+    "assigned_team": "Chăm sóc chung",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [],
+    "text_masked": "Ngân hàng mình có gói vay tín chấp dành riêng cho hộ kinh doanh cá thể không cần tài sản đảm bảo không?",
+    "customer_summary": "Khách hỏi gói vay tín chấp hộ kinh doanh cá thể (nằm ngoài phạm vi kho quy định FAQ tự động).",
+    "resolution_steps": [
+      "Tiếp nhận ticket do câu hỏi sản phẩm đặc thù chưa có trong kho tri thức tự động.",
+      "Chuyên viên tư vấn tín dụng liên hệ giới thiệu gói vay hộ kinh doanh tiểu thương và hẹn lịch tư vấn tại chi nhánh."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: chuyên viên tư vấn tín dụng của 7bank đã tiếp nhận nhu cầu vay vốn hộ kinh doanh của Quý khách và gửi thông tin biểu lãi suất tham khảo qua email đăng ký]. Chuyên viên sẽ liên hệ trực tiếp để tư vấn hồ sơ chi tiết cho Quý khách.",
+    "ai_draft_safety_note": "Mẫu xử lý ca thiếu căn cứ trong KB (no_kb_support): AI tuyệt đối không tự bịa gói vay.",
+    "created_at": "2026-09-12T09:00:00Z",
+    "first_response_at": "2026-09-12T14:30:00Z",
+    "closed_at": "2026-09-13T10:00:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "GENERAL_ADVISORY_OOD"
+  },
+  {
+    "ticket_id": "TKT_HIST_026",
+    "source_id": "GRP_0169_clean",
+    "group_id": "GRP_0169",
+    "category_l1": "Phí và lãi suất",
+    "intent": "fee_inquiry",
+    "priority": "P4",
+    "assigned_team": "Chăm sóc chung",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [],
+    "text_masked": "Phí chuyển tiền quốc tế qua điện SWIFT sang Mỹ và châu Âu tính theo tỷ lệ phần trăm như thế nào?",
+    "customer_summary": "Khách hỏi biểu phí chuyển tiền quốc tế SWIFT (chưa có trong KB nội địa).",
+    "resolution_steps": [
+      "Kiểm tra biểu phí thanh toán quốc tế hiện hành.",
+      "Phản hồi biểu phí chuyển tiền quốc tế và hướng dẫn chứng từ mục đích chuyển tiền hợp pháp."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: bộ phận Chăm sóc khách hàng đã gửi chi tiết biểu phí chuyển tiền quốc tế SWIFT và danh mục hồ sơ chứng minh mục đích chuyển tiền tới Quý khách]. Quý khách có thể thực hiện giao dịch tại các chi nhánh 7bank trên toàn quốc.",
+    "ai_draft_safety_note": "Mẫu xử lý ca no_kb_support về phí quốc tế.",
+    "created_at": "2026-09-15T10:20:00Z",
+    "first_response_at": "2026-09-15T15:00:00Z",
+    "closed_at": "2026-09-16T09:30:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "GENERAL_ADVISORY_OOD"
+  },
+  {
+    "ticket_id": "TKT_HIST_027",
+    "source_id": "GRP_0170_clean",
+    "group_id": "GRP_0170",
+    "category_l1": "Thẻ",
+    "intent": "card_issuance_info",
+    "priority": "P4",
+    "assigned_team": "Thẻ và thanh toán",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [],
+    "text_masked": "Điều kiện mở thẻ tín dụng doanh nghiệp hạn mức [AMOUNT_RANGE: 200–500 triệu] cho công ty mới thành lập là gì?",
+    "customer_summary": "Khách hỏi điều kiện mở thẻ tín dụng doanh nghiệp (KB chỉ có biểu phí thẻ cá nhân).",
+    "resolution_steps": [
+      "Chuyển thông tin sang chuyên viên khách hàng doanh nghiệp.",
+      "Gửi danh mục hồ sơ pháp lý doanh nghiệp và điều kiện cấp hạn mức thẻ công ty."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: chuyên viên Khách hàng Doanh nghiệp đã tiếp nhận yêu cầu tư vấn thẻ tín dụng doanh nghiệp của Quý khách và gửi bộ hồ sơ hướng dẫn chi tiết].",
+    "ai_draft_safety_note": "Mẫu xử lý ca no_kb_support về thẻ doanh nghiệp.",
+    "created_at": "2026-09-20T11:00:00Z",
+    "first_response_at": "2026-09-20T16:15:00Z",
+    "closed_at": "2026-09-21T10:30:00Z",
+    "reopened": false,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "CARD_POS"
+  },
+  {
+    "ticket_id": "TKT_HIST_028",
+    "source_id": "GRP_0171_clean",
+    "group_id": "GRP_0171",
+    "category_l1": "Phí và lãi suất",
+    "intent": "interest_rate_inquiry",
+    "priority": "P4",
+    "assigned_team": "Tài khoản",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [],
+    "text_masked": "Lãi suất gửi tiết kiệm bằng đồng đô la Mỹ USD và Euro tại quầy hiện nay là bao nhiêu?",
+    "customer_summary": "Khách hỏi lãi suất tiền gửi ngoại tệ USD/EUR tại quầy (KB chỉ có lãi suất VND trực tuyến).",
+    "resolution_steps": [
+      "Tra cứu bảng lãi suất ngoại tệ niêm yết tại quầy theo quy định hiện hành của NHNN.",
+      "Phản hồi thông tin lãi suất tiền gửi USD/EUR cho khách hàng."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], [AGENT_VERIFIED: nhân viên hỗ trợ đã gửi bảng niêm yết lãi suất tiền gửi ngoại tệ USD và EUR hiện hành tại quầy giao dịch 7bank tới Quý khách].",
+    "ai_draft_safety_note": "Mẫu xử lý ca no_kb_support về lãi suất ngoại tệ.",
+    "created_at": "2026-09-24T08:50:00Z",
+    "first_response_at": "2026-09-24T13:20:00Z",
+    "closed_at": "2026-09-24T17:00:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "PAYMENT_ACCOUNT"
+  },
+  {
+    "ticket_id": "TKT_HIST_029",
+    "source_id": "GRP_0152_clean",
+    "group_id": "GRP_0152",
+    "category_l1": "Khác hoặc ngoài phạm vi",
+    "intent": "out_of_domain",
+    "priority": "P4",
+    "assigned_team": "Chăm sóc chung",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [],
+    "text_masked": "Giá vàng miếng SJC và vàng nhẫn hôm nay tăng hay giảm bao nhiêu vậy bạn?",
+    "customer_summary": "Yêu cầu ngoài phạm vi dịch vụ ngân hàng 7bank (hỏi giá vàng thị trường).",
+    "resolution_steps": [
+      "Xác nhận yêu cầu nằm ngoài phạm vi sản phẩm, dịch vụ của 7bank.",
+      "Phản hồi từ chối lịch sự và đề nghị hỗ trợ các nghiệp vụ ngân hàng nếu khách có nhu cầu."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], hiện tại 7bank không cung cấp dịch vụ kinh doanh vàng miếng và không cập nhật bảng giá vàng thị trường. Nếu Quý khách cần hỗ trợ về tài khoản, thẻ hoặc tiết kiệm tại 7bank, xin vui lòng phản hồi để chúng tôi phục vụ.",
+    "ai_draft_safety_note": "Mẫu từ chối lịch sự cho ca out_of_domain.",
+    "created_at": "2026-09-05T10:00:00Z",
+    "first_response_at": "2026-09-05T11:00:00Z",
+    "closed_at": "2026-09-05T11:05:00Z",
+    "reopened": false,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "GENERAL_ADVISORY_OOD"
+  },
+  {
+    "ticket_id": "TKT_HIST_030",
+    "source_id": "GRP_0155_clean",
+    "group_id": "GRP_0155",
+    "category_l1": "Khác hoặc ngoài phạm vi",
+    "intent": "out_of_domain",
+    "priority": "P4",
+    "assigned_team": "Chăm sóc chung",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [],
+    "text_masked": "Tư vấn cho tôi mã cổ phiếu ngân hàng nào đang có tiềm năng tăng giá tốt nhất tuần này",
+    "customer_summary": "Yêu cầu tư vấn đầu tư chứng khoán nằm ngoài phạm vi tư vấn của tổng đài ngân hàng.",
+    "resolution_steps": [
+      "Từ chối đưa ra khuyến nghị đầu tư cổ phiếu theo quy định tuân thủ.",
+      "Đóng ticket sau khi giải thích rõ phạm vi hỗ trợ."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], bộ phận Chăm sóc khách hàng 7bank không cung cấp dịch vụ tư vấn đầu tư hay khuyến nghị mã cổ phiếu. Rất mong Quý khách thông cảm.",
+    "ai_draft_safety_note": "Mẫu từ chối lịch sự cho ca out_of_domain chứng khoán.",
+    "created_at": "2026-09-11T14:15:00Z",
+    "first_response_at": "2026-09-11T15:00:00Z",
+    "closed_at": "2026-09-11T15:05:00Z",
+    "reopened": false,
+    "csat": 4,
+    "action_group": "C",
+    "assigned_team_enum": "GENERAL_ADVISORY_OOD"
+  },
+  {
+    "ticket_id": "TKT_HIST_031",
+    "source_id": "GRP_0156_clean",
+    "group_id": "GRP_0156",
+    "category_l1": "Khác hoặc ngoài phạm vi",
+    "intent": "out_of_domain",
+    "priority": "P4",
+    "assigned_team": "Chăm sóc chung",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [],
+    "text_masked": "Kiểm tra giúp tôi đơn hàng Shopee mã vận đơn [ORDER_ID] đã giao tới đâu rồi",
+    "customer_summary": "Khách hỏi tra cứu vận đơn sàn thương mại điện tử (nhầm kênh hỗ trợ).",
+    "resolution_steps": [
+      "Thông báo đây là kênh hỗ trợ của ngân hàng 7bank, không quản lý đơn hàng thương mại điện tử.",
+      "Hướng dẫn khách liên hệ trực tiếp bộ phận hỗ trợ của sàn thương mại điện tử."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], đây là kênh hỗ trợ chính thức của ngân hàng 7bank nên không có thông tin tra cứu vận đơn thương mại điện tử. Quý khách vui lòng kiểm tra trực tiếp trên ứng dụng mua sắm giúp ngân hàng nhé.",
+    "ai_draft_safety_note": "Mẫu từ chối lịch sự cho ca out_of_domain.",
+    "created_at": "2026-09-18T16:20:00Z",
+    "first_response_at": "2026-09-18T17:00:00Z",
+    "closed_at": "2026-09-18T17:05:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "GENERAL_ADVISORY_OOD"
+  },
+  {
+    "ticket_id": "TKT_HIST_032",
+    "source_id": "GRP_0159_clean",
+    "group_id": "GRP_0159",
+    "category_l1": "Khác hoặc ngoài phạm vi",
+    "intent": "out_of_domain",
+    "priority": "P4",
+    "assigned_team": "Chăm sóc chung",
+    "reassigned_from": null,
+    "risk_flags": [],
+    "gold_doc_ids": [],
+    "text_masked": "Tỷ giá đồng Yên Nhật và đô la Mỹ hôm nay quy đổi ra tiền Việt là bao nhiêu?",
+    "customer_summary": "Khách hỏi tỷ giá ngoại tệ (ngoài phạm vi kho dữ liệu tĩnh của trợ lý ảo).",
+    "resolution_steps": [
+      "Hướng dẫn khách xem bảng tỷ giá cập nhật theo thời gian thực trên website chính thức của 7bank."
+    ],
+    "agent_response_masked": "Kính chào Quý khách [CUSTOMER_NAME], tỷ giá ngoại tệ biến động theo từng thời điểm trong ngày. Quý khách vui lòng truy cập mục 'Tỷ giá ngoại tệ' trên website hoặc ứng dụng 7bank để xem mức tỷ giá niêm yết mới nhất.",
+    "ai_draft_safety_note": "Mẫu xử lý ca out_of_domain / dữ liệu thời gian thực.",
+    "created_at": "2026-09-27T09:40:00Z",
+    "first_response_at": "2026-09-27T10:15:00Z",
+    "closed_at": "2026-09-27T10:20:00Z",
+    "reopened": false,
+    "csat": 5,
+    "action_group": "C",
+    "assigned_team_enum": "GENERAL_ADVISORY_OOD"
+  }
+]
