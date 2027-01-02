@@ -111,11 +111,12 @@ DA_HMNC/
      - `AI_INTERNAL_API_KEY`: Khóa xác thực giao tiếp giữa `backend` và `AIService`.
      - `SUPPORT_VAULT_SECRET`: Khóa mã hóa PII Vault phía `backend`.
      - `AI_REQUIREMENTS_FILE`:
-       - `requirements.txt` + `AI_TRIAGE_BACKEND=tfidf` + `AI_RAG_BACKEND=bm25`: Chế độ **Lite** (phù hợp VPS ~2GB RAM).
+       - `requirements.txt` + `AI_TRIAGE_BACKEND=tfidf` + `AI_RAG_BACKEND=bm25`: Chế độ **Lite**.
+       - `requirements.onnx.txt` + `AI_TRIAGE_BACKEND=phobert` + `AI_RAG_BACKEND=bm25`: Chế độ **Nâng cấp cho máy yếu**.
        - `requirements-ml.txt` + `AI_TRIAGE_BACKEND=auto` + `AI_RAG_BACKEND=auto`: Chế độ **Full ML** (Demo / GPU / >8GB RAM).
 
 ---
-
+3. Trước khi chạy dự án hãy tải phần mô hình sau đó giải nén ra và đưa vào trong thư mục AIService. Link tải: https://drive.google.com/file/d/16HxQL3mLvoKfH_mzoMJZl5-na9KGvel-/view?usp=sharing
 ## Cài đặt & Khởi chạy
 
 ### Cách 1: Chạy hạ tầng lõi bằng Docker Compose (PostgreSQL, Backend, AI Service, Mailpit)
