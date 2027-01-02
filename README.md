@@ -1,6 +1,6 @@
-# VinaTrust Digital Banking & AI Helpdesk
+# 7 Digital Banking & AI Helpdesk
 
-Hệ thống ngân hàng số **VinaTrust Bank** tích hợp nền tảng hỗ trợ khách hàng thông minh (**AI Helpdesk**) theo kiến trúc tách biệt dữ liệu lõi ngân hàng và dịch vụ AI phi trạng thái (stateless), đi kèm ứng dụng di động cho khách hàng và cổng quản trị cho nhân viên hỗ trợ.
+Hệ thống ngân hàng số **7 Bank** tích hợp nền tảng hỗ trợ khách hàng thông minh (**AI Helpdesk**) theo kiến trúc tách biệt dữ liệu lõi ngân hàng và dịch vụ AI phi trạng thái (stateless), đi kèm ứng dụng di động cho khách hàng và cổng quản trị cho nhân viên hỗ trợ.
 
 ## Mục lục
 - [Tính năng chính](#tính-năng-chính)
