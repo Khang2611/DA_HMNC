@@ -585,12 +585,12 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               <View style={styles.headerSpacer} />
             </View>
 
-            {/* Segmented Step Progress Indicator (Steps 1–5) */}
+            {/* Segmented Step Progress Indicator (Steps 1–6) */}
             {currentStepInfo && (
               <View style={styles.progressContainer}>
                 <View style={styles.progressHeaderRow}>
                   <Text style={styles.progressStepTag}>
-                    BƯỚC {currentStepInfo.stepNum}/5
+                    BƯỚC {currentStepInfo.stepNum}/6
                   </Text>
                   <Text style={styles.progressStepName}>
                     {currentStepInfo.title}
@@ -598,7 +598,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                 </View>
 
                 <View style={styles.progressSegmentsRow}>
-                  {[1, 2, 3, 4, 5].map((segIndex) => {
+                  {[1, 2, 3, 4, 5, 6].map((segIndex) => {
                     const isCompleted = segIndex < currentStepInfo.stepNum;
                     const isCurrent = segIndex === currentStepInfo.stepNum;
                     return (

@@ -9,9 +9,12 @@ export function formatVND(amount: number): string {
 }
 
 /**
- * Mask account number for security (e.g. 9988 7766 5544 -> 9988 •••• 5544)
+ * Format or optionally mask account number.
+ * Customers can view their own full account number by default;
+ * masking middle digits is only applied when shouldMask=true (e.g. agent/lead views).
  */
-export function maskAccountNumber(accNo: string): string {
+export function maskAccountNumber(accNo: string, shouldMask = false): string {
+  if (!shouldMask) return accNo;
   const clean = accNo.replace(/\s+/g, '');
   if (clean.length < 8) return accNo;
   const start = clean.slice(0, 4);

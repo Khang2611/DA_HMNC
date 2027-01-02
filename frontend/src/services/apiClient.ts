@@ -34,10 +34,25 @@ export async function apiRequest<T>(
     }
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch (err) {
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    if (
+      rawMsg.includes('java.net.') ||
+      rawMsg.toLowerCase().includes('network') ||
+      rawMsg.toLowerCase().includes('failed to fetch')
+    ) {
+      throw new Error(
+        `Network error: Không thể kết nối tới máy chủ (${API_BASE_URL}). Vui lòng kiểm tra lại tunnel hoặc kết nối mạng.`,
+      );
+    }
+    throw err;
+  }
 
   const payload = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
 
